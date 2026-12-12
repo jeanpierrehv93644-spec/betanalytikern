@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetAnalytikern AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f4f6fb;font-family:Arial,sans-serif}
+header{padding:25px 18px;background:#121b30;border-bottom:1px solid #293650}
+h1{margin:0;color:#69d5a5;font-size:26px}
+header p{color:#aab5c8;margin-bottom:0}
+main{padding:16px;max-width:760px;margin:auto}
+nav{display:flex;gap:8px;margin-bottom:18px}
+button{border:0;border-radius:10px;padding:12px;background:#26344e;color:white;font-weight:bold}
+nav button{flex:1}
+button.active,.primary{background:#159568;color:white}
+.panel{background:#141e32;border:1px solid #293650;border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:20px;margin-top:0}
+h3{font-size:16px;color:#69d5a5}
+label{display:block;color:#b9c5d8;font-size:13px;margin:12px 0 5px}
+input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #394963;background:#0b1425;color:white;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result{padding:14px;background:#0b1425;border-radius:10px;margin-top:12px}
+.good{color:#69d5a5}.bad{color:#ff8585}
+.small{font-size:12px;color:#9eabc0;line-height:1.5}
+.hidden{display:none}
+footer{color:#8190a8;font-size:12px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>BetAnalytikern AI</h1>
+<p>Fotboll • Trav • Statistik • Spelvärde</p>
+</header>
+<main>
+<nav>
+<button class="active" onclick="show('football',this)">⚽ Fotboll</button>
+<button onclick="show('trav',this)">🏇 Trav</button>
+<button onclick="show('history',this)">Historik</button>
+</nav>
+
+<section id="football">
+<div class="panel">
+<h2>Fotbollsanalys</h2>
+<label>Liga</label>
+<select id="league">
+<option>Premier League</option><option>La Liga</option>
+<option>Bundesliga</option><option>Serie A</option>
+<option>Ligue 1</option><option>Champions League</option>
+</select>
+<div class="grid">
+<div><label>Hemmalag</label><input id="home" placeholder="Hemmalag"></div>
+<div><label>Bortalag</label><input id="away" placeholder="Bortalag"></div>
+</div>
+<h3>1X2 – odds</h3>
+<div class="grid">
+<div><label>Odds 1</label><input id="o1" type="number" step=".01" placeholder="2.00"></div>
+<div><label>Odds X</label><input id="ox" type="number" step=".01" placeholder="3.40"></div>
+<div><label>Odds 2</label><input id="o2" type="number" step=".01" placeholder="3.80"></div>
+</div>
+<h3>Din sannolikhetsbedömning (%)</h3>
+<div class="grid">
+<div><label>Chans 1</label><input id="p1" type="number" placeholder="50"></div>
+<div><label>Chans X</label><input id="px" type="number" placeholder="25"></div>
+<div><label>Chans 2</label><input id="p2" type="number" placeholder="25"></div>
+</div>
+<button class="primary" style="width:100%;margin-top:16px" onclick="football()">Analysera match</button>
+<div id="footballResult" class="result">Fyll i odds och sannolikheter för att beräkna spelvärdet.</div>
+</div>
+</section>
+
+<section id="trav" class="hidden">
+<div class="panel">
+<h2>Travsystem</h2>
+<label>Spelform</label>
+<select id="game"><option>V75</option><option>V85</option></select>
+<label>Insats per rad (kr)</label>
+<input id="stake" type="number" value="0.50" step=".01">
+<p class="small">Ange hur många hästar du vill ha med i varje avdelning.</p>
+<div id="legs"></div>
+<button class="primary" style="width:100%;margin-top:16px" onclick="trav()">Beräkna system</button>
+<div id="travResult" class="result">Fyll i antal hästar per avdelning.</div>
+</div>
+</section>
+
+<section id="history" class="hidden">
+<div class="panel">
+<h2>Analyslogg</h2>
+<div id="logs">Inga analyser sparade ännu.</div>
+<button onclick="clearLogs()">Rensa historik</button>
+</div>
+</section>
+
+<div class="panel">
+<h3>Viktigt om analysen</h3>
+<p class="small">Detta är en första kalkylator, inte en färdig AI-modell. Den hämtar inte automatiskt liveodds, lagnyheter, startlistor eller hästdata. Resultaten bygger på uppgifter du själv matar in. Spel innebär risk att förlora hela insatsen.</p>
+</div>
+</main>
+<footer>BetAnalytikern AI • Version 1.0</footer>
+<script>
+function show(id,btn){
+document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+btn.classList.add('active');
+}
+function number(id){return Number(document.getElementById(id).value)}
+function saveLog(text){
+let a=JSON.parse(localStorage.getItem('betLogs')||'[]');
+a.unshift(new Date().toLocaleString('sv-SE')+' – '+text);
+localStorage.setItem('betLogs',JSON.stringify(a.slice(0,50)));
+renderLogs();
+}
+function renderLogs(){
+let a=JSON.parse(localStorage.getItem('betLogs')||'[]');
+document.getElementById('logs').innerHTML=a.length?a.map(x=>'<p class="small">'+x+'</p>').join(''):'Inga analyser sparade ännu.';
+}
+function football(){
+let odds=[number('o1'),number('ox'),number('o2')];
+let probs=[number('p1'),number('px'),number('p2')];
+if(odds.some(x=>x<=1)||probs.some(x=>x<0)||Math.abs(probs.reduce((a,b)=>a+b,0)-100)>0.1){
+document.getElementById('footballResult').innerHTML='<span class="bad">Kontrollera oddsen och att sannolikheterna tillsammans blir 100 %.</span>';return;
+}
+let names=['1 – Hemmaseger','X – Oavgjort','2 – Bortaseger'];
+let html='<h3>Resultat</h3>';
+odds.forEach((o,i)=>{
+let ev=(probs[i]/100*o-1)*100;
+html+='<p>'+names[i]+': <b>'+ev.toFixed(1)+' % EV</b> '+(ev>0?'<span class="good">Möjligt spelvärde</span>':'<span class="bad">Inget positivt EV</span>')+'</p>';
+});
+html+='<p class="small">Beräkningen bygger på dina egna sannolikheter. Positivt EV är inte en garanti för vinst.</p>';
+document.getElementById('footballResult').innerHTML=html;
+saveLog('Fotboll: '+(document.getElementById('home').value||'Hemmalag')+' – '+(document.getElementById('away').value||'Bortalag'));
+}
+function makeLegs(){
+let n=document.getElementById('game').value==='V75'?7:8;
+document.getElementById('legs').innerHTML=Array.from({length:n},(_,i)=>'<label>Avdelning '+(i+1)+'</label><input class="leg" type="number" min="1" step="1" value="1">').join('');
+}
+document.getElementById('game').addEventListener('change',makeLegs);
+function trav(){
+let counts=[...document.querySelectorAll('.leg')].map(x=>Math.max(1,Math.floor(Number(x.value)||1)));
+let rows=counts.reduce((a,b)=>a*b,1);
+let cost=rows*number('stake');
+document.getElementById('travResult').innerHTML='<h3>Systemresultat</h3><p>Antal rader: <b>'+rows.toLocaleString('sv-SE')+'</b></p><p>Systemkostnad: <b>'+cost.toLocaleString('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr</b></p>';
+saveLog(document.getElementById('game').value+': '+rows+' rader, '+cost.toFixed(2)+' kr');
+}
+function clearLogs(){localStorage.removeItem('betLogs');renderLogs()}
+makeLegs();renderLogs();
+</script>
+</body>
+</html>
