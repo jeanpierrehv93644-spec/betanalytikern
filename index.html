@@ -1,152 +1,45 @@
-
-<!DOCTYPE html>
-<html lang="sv">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BetAnalytikern AI</title>
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>BetAnalytikern | AI-terminal</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f4f6fb;font-family:Arial,sans-serif}
-header{padding:25px 18px;background:#121b30;border-bottom:1px solid #293650}
-h1{margin:0;color:#69d5a5;font-size:26px}
-header p{color:#aab5c8;margin-bottom:0}
-main{padding:16px;max-width:760px;margin:auto}
-nav{display:flex;gap:8px;margin-bottom:18px}
-button{border:0;border-radius:10px;padding:12px;background:#26344e;color:white;font-weight:bold}
-nav button{flex:1}
-button.active,.primary{background:#159568;color:white}
-.panel{background:#141e32;border:1px solid #293650;border-radius:14px;padding:16px;margin-bottom:16px}
-h2{font-size:20px;margin-top:0}
-h3{font-size:16px;color:#69d5a5}
-label{display:block;color:#b9c5d8;font-size:13px;margin:12px 0 5px}
-input,select{width:100%;padding:12px;border-radius:9px;border:1px solid #394963;background:#0b1425;color:white;font-size:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.result{padding:14px;background:#0b1425;border-radius:10px;margin-top:12px}
-.good{color:#69d5a5}.bad{color:#ff8585}
-.small{font-size:12px;color:#9eabc0;line-height:1.5}
-.hidden{display:none}
-footer{color:#8190a8;font-size:12px;text-align:center;padding:20px}
-</style>
-</head>
-<body>
-<header>
-<h1>BetAnalytikern AI</h1>
-<p>Fotboll • Trav • Statistik • Spelvärde</p>
-</header>
-<main>
-<nav>
-<button class="active" onclick="show('football',this)">⚽ Fotboll</button>
-<button onclick="show('trav',this)">🏇 Trav</button>
-<button onclick="show('history',this)">Historik</button>
-</nav>
-
-<section id="football">
-<div class="panel">
-<h2>Fotbollsanalys</h2>
-<label>Liga</label>
-<select id="league">
-<option>Premier League</option><option>La Liga</option>
-<option>Bundesliga</option><option>Serie A</option>
-<option>Ligue 1</option><option>Champions League</option>
-</select>
-<div class="grid">
-<div><label>Hemmalag</label><input id="home" placeholder="Hemmalag"></div>
-<div><label>Bortalag</label><input id="away" placeholder="Bortalag"></div>
-</div>
-<h3>1X2 – odds</h3>
-<div class="grid">
-<div><label>Odds 1</label><input id="o1" type="number" step=".01" placeholder="2.00"></div>
-<div><label>Odds X</label><input id="ox" type="number" step=".01" placeholder="3.40"></div>
-<div><label>Odds 2</label><input id="o2" type="number" step=".01" placeholder="3.80"></div>
-</div>
-<h3>Din sannolikhetsbedömning (%)</h3>
-<div class="grid">
-<div><label>Chans 1</label><input id="p1" type="number" placeholder="50"></div>
-<div><label>Chans X</label><input id="px" type="number" placeholder="25"></div>
-<div><label>Chans 2</label><input id="p2" type="number" placeholder="25"></div>
-</div>
-<button class="primary" style="width:100%;margin-top:16px" onclick="football()">Analysera match</button>
-<div id="footballResult" class="result">Fyll i odds och sannolikheter för att beräkna spelvärdet.</div>
-</div>
-</section>
-
-<section id="trav" class="hidden">
-<div class="panel">
-<h2>Travsystem</h2>
-<label>Spelform</label>
-<select id="game"><option>V75</option><option>V85</option></select>
-<label>Insats per rad (kr)</label>
-<input id="stake" type="number" value="0.50" step=".01">
-<p class="small">Ange hur många hästar du vill ha med i varje avdelning.</p>
-<div id="legs"></div>
-<button class="primary" style="width:100%;margin-top:16px" onclick="trav()">Beräkna system</button>
-<div id="travResult" class="result">Fyll i antal hästar per avdelning.</div>
-</div>
-</section>
-
-<section id="history" class="hidden">
-<div class="panel">
-<h2>Analyslogg</h2>
-<div id="logs">Inga analyser sparade ännu.</div>
-<button onclick="clearLogs()">Rensa historik</button>
-</div>
-</section>
-
-<div class="panel">
-<h3>Viktigt om analysen</h3>
-<p class="small">Detta är en första kalkylator, inte en färdig AI-modell. Den hämtar inte automatiskt liveodds, lagnyheter, startlistor eller hästdata. Resultaten bygger på uppgifter du själv matar in. Spel innebär risk att förlora hela insatsen.</p>
-</div>
-</main>
-<footer>BetAnalytikern AI • Version 1.0</footer>
+:root{--bg:#080d18;--surface:#101827;--surface2:#151f30;--surface3:#1b2940;--line:#26354d;--text:#f2f6fc;--muted:#91a1b8;--green:#55e0a0;--blue:#77aaff;--gold:#f2c66d;--red:#ff7f8b;--cyan:#68d9e8;--radius:18px}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#182b47 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--surface3);color:var(--text);font-weight:700;cursor:pointer}button:active{transform:scale(.99)}button.primary{background:linear-gradient(135deg,#168b69,#126b82);border-color:#249b83}button.ghost{background:transparent}button:disabled{opacity:.5;cursor:wait}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0b1321;color:var(--text);outline:none}input:focus,select:focus{border-color:var(--blue)}label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin:12px 0 6px;letter-spacing:.03em}.wrap{max-width:1120px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 22px}.brand{display:flex;gap:12px;align-items:center}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#2bd59a,#2479a9);display:grid;place-items:center;font-size:22px;box-shadow:0 8px 30px #20c18b30}.brand h1{font-size:20px;margin:0;letter-spacing:-.04em}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.status{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:7px 10px}.status i{display:inline-block;width:7px;height:7px;background:var(--gold);border-radius:50%;margin-right:6px}.hero{background:linear-gradient(120deg,#142c3c,#15213a 60%,#1c2340);border:1px solid #2a4960;border-radius:24px;padding:22px;position:relative;overflow:hidden}.hero:after{content:'AI';position:absolute;right:20px;top:-30px;font-size:150px;font-weight:900;color:#ffffff08;pointer-events:none}.eyebrow{font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:.14em;text-transform:uppercase}.hero h2{font-size:clamp(24px,5vw,36px);line-height:1.12;letter-spacing:-.05em;margin:8px 0}.hero p{color:#bac9dc;max-width:620px;margin:8px 0 18px}.actions{display:flex;gap:9px;flex-wrap:wrap}.nav{display:flex;gap:7px;overflow:auto;padding:15px 0;position:sticky;top:0;background:#080d18ed;backdrop-filter:blur(14px);z-index:5}.nav button{white-space:nowrap;background:transparent;color:var(--muted);padding:9px 13px}.nav button.active{background:#1b3042;color:var(--text);border-color:#31536a}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0}.metric,.card{background:linear-gradient(180deg,var(--surface),#0e1624);border:1px solid var(--line);border-radius:var(--radius);padding:16px}.metric .k{font-size:11px;color:var(--muted);font-weight:700}.metric strong{display:block;font-size:25px;letter-spacing:-.04em;margin:5px 0}.metric small{color:var(--muted);font-size:11px}.section{margin:18px 0}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.sectionhead h3{margin:0;font-size:17px;letter-spacing:-.02em}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card h3{margin:0 0 8px;font-size:16px}.card p{margin:5px 0;color:var(--muted);font-size:13px}.sporticon{font-size:22px;margin-bottom:8px}.pill{font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;background:#183c34;color:var(--green)}.pill.warn{background:#3a3020;color:var(--gold)}.pill.red{background:#40252e;color:var(--red)}.report{white-space:pre-wrap;background:#0a1220;border:1px solid var(--line);border-radius:13px;padding:14px;font-size:13px;line-height:1.65;color:#dce7f5;min-height:100px}.list{display:grid;gap:8px}.entry{padding:13px;background:#0c1524;border:1px solid var(--line);border-radius:13px}.entrytop{display:flex;justify-content:space-between;gap:10px;align-items:start}.entry b{font-size:13px}.entry small{display:block;color:var(--muted);margin-top:4px}.bar{height:6px;background:#24334a;border-radius:99px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));width:0}.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.foot{padding:25px 0 40px;color:#74849b;text-align:center;font-size:11px}.hidden{display:none!important}.notice{border:1px solid #594b2e;background:#211e18;color:#e8d5a5;border-radius:12px;padding:12px;font-size:12px;margin:10px 0}.ok{color:var(--green)}.bad{color:var(--red)}.gold{color:var(--gold)}.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}.table th{color:var(--muted);font-weight:700}.empty{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px;font-size:13px}
+@media(max-width:700px){.wrap{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.hero{padding:18px}.metric strong{font-size:22px}.top{padding-top:12px}.status{max-width:125px}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand"><div class="logo">✦</div><div><h1>BetAnalytikern <span style="color:var(--green)">AI</span></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div><div class="status" id="conn"><i></i>Backend ej testad</div></header>
+<section class="hero"><div class="eyebrow">Daglig analysmotor</div><h2>Från rådata till<br><span style="color:var(--green)">beslutsrapport.</span></h2><p>Hämta match- och omgångsdata, kör automatiska beräkningar på tillgängliga fält och skapa en samlad rapport med tydliga dataluckor.</p><div class="actions"><button class="primary" id="runAll">▶ Kör dagens analys</button><button class="ghost" id="makeReport">Skapa rapport</button></div><div class="tiny" id="lastRun" style="margin-top:12px">Ingen analys körd ännu</div></section>
+<nav class="nav"><button class="active" data-tab="dash">Översikt</button><button data-tab="football">⚽ Fotboll</button><button data-tab="trotting">🏇 Trav</button><button data-tab="reports">Rapporter</button><button data-tab="settings">Inställningar</button></nav>
+<section id="dash"><div class="grid"><div class="metric"><div class="k">MATCHER HÄMTADE</div><strong id="matchN">—</strong><small>Senaste körning</small></div><div class="metric"><div class="k">TRAVOMGÅNGAR</div><strong id="raceN">—</strong><small>Senaste körning</small></div><div class="metric"><div class="k">BERÄKNINGAR</div><strong id="calcN">0</strong><small>Faktiskt genomförda</small></div><div class="metric"><div class="k">DATATÄCKNING</div><strong id="coverage">0%</strong><small>Obligatoriska analysfält</small></div></div>
+<div class="section two"><div class="card"><div class="sectionhead"><h3>⚽ Fotbollsanalys</h3><span class="pill" id="fBadge">Väntar</span></div><p id="fSummary">Kör analysen för att hämta dagens matcher.</p><div class="bar"><span id="fBar"></span></div><div class="tiny" id="fMeta" style="margin-top:8px">Odds och lagstatistik krävs för sannolikhetsmodell.</div></div><div class="card"><div class="sectionhead"><h3>🏇 Travanalys</h3><span class="pill warn" id="tBadge">Väntar</span></div><p id="tSummary">Kör analysen för att hämta kommande omgångar.</p><div class="bar"><span id="tBar"></span></div><div class="tiny" id="tMeta" style="margin-top:8px">Startlistor, hästdata och odds krävs för ranking.</div></div></div>
+<div class="section card"><div class="sectionhead"><h3>Senaste automatiska rapport</h3><span class="tiny" id="reportTime">Ingen rapport</span></div><div id="reportPreview" class="report">Kör dagens analys för att skapa en rapport. Appen kommer inte hitta på sannolikheter om datakällorna saknar underlag.</div><div class="actions" style="margin-top:10px"><button id="copyReport">Kopiera rapport</button><button id="downloadReport">Ladda ned rapport</button></div></div>
+<div class="notice">Viktigt: Den nuvarande fotbollsanslutningen hämtar matcher, inte automatiskt odds, skador eller xG. Travleverantörens faktiska API-format och behörighet måste verifieras. Därför visas inga påhittade vinstchanser eller spelrekommendationer.</div></section>
+<section id="football" class="hidden"><div class="section card"><div class="sectionhead"><h3>⚽ Fotboll · Matchcenter</h3><span class="pill" id="fCount">0 matcher</span></div><div class="fieldgrid"><div><label>Turnering</label><select id="league"><option value="39">Premier League</option><option value="2">Champions League</option><option value="140">La Liga</option><option value="78">Bundesliga</option><option value="135">Serie A</option><option value="61">Ligue 1</option><option value="All">Alla (om stöds ej)</option></select></div><div><label>Datum</label><input id="matchDate" type="date"></div></div><div class="actions" style="margin-top:12px"><button class="primary" id="getFootball">Hämta matcher & analysera</button></div><div id="footballList" class="list" style="margin-top:12px"><div class="empty">Ingen matchdata hämtad.</div></div></div></section>
+<section id="trotting" class="hidden"><div class="section card"><div class="sectionhead"><h3>🏇 Trav · Omgångscenter</h3><span class="pill warn" id="tCount">0 omgångar</span></div><div class="fieldgrid"><div><label>Spelform</label><select id="gameType"><option>V85</option><option>V75</option><option>V86</option><option>V64</option></select></div><div><label>Dagar framåt</label><select id="days"><option value="1">1 dag</option><option value="3" selected>3 dagar</option><option value="7">7 dagar</option><option value="14">14 dagar</option></select></div></div><div class="actions" style="margin-top:12px"><button class="primary" id="getTrotting">Hämta omgångar & analysera</button></div><div id="trottingList" class="list" style="margin-top:12px"><div class="empty">Ingen travdata hämtad.</div></div><div class="notice">Travdata analyseras endast i den utsträckning leverantörens API returnerar verifierbara startlistor, prestationer och odds. Automatisk ranking kräver att dessa fält finns.</div></div></section>
+<section id="reports" class="hidden"><div class="section card"><div class="sectionhead"><h3>Rapportarkiv</h3><button id="clearReports" class="ghost">Rensa arkiv</button></div><div id="reportArchive" class="list"><div class="empty">Inga rapporter sparade.</div></div></div></section>
+<section id="settings" class="hidden"><div class="section card"><h3>Datakopplingar</h3><p>Frontend hämtar data via din Cloudflare Worker. API-nycklar ska ligga som Worker Secrets, aldrig här eller i GitHub.</p><label>Cloudflare Worker-adress</label><input id="apiBase" placeholder="https://ditt-projekt.workers.dev"><div class="actions" style="margin-top:12px"><button class="primary" id="saveBase">Spara adress</button><button id="testBase">Testa anslutning</button></div><div id="settingsMsg" class="tiny" style="margin-top:10px"></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Automatisk körning</h3><p>Automatisk uppdatering kan köras medan appen är öppen. För schemalagda rapporter även när telefonen är stängd krävs en separat schemalagd backendfunktion.</p><label>Uppdateringsintervall när appen är öppen</label><select id="interval"><option value="0">Av</option><option value="30">Var 30:e minut</option><option value="60">Varje timme</option><option value="180">Var tredje timme</option></select><button class="primary" id="saveInterval" style="margin-top:12px">Spara intervall</button><div class="tiny" id="autoMsg" style="margin-top:8px"></div></div></section>
+<footer class="foot">BetAnalytikern AI · Analysverktyg, inte garanti för spelutfall. Spela ansvarsfullt.</footer></div>
 <script>
-function show(id,btn){
-document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-btn.classList.add('active');
-}
-function number(id){return Number(document.getElementById(id).value)}
-function saveLog(text){
-let a=JSON.parse(localStorage.getItem('betLogs')||'[]');
-a.unshift(new Date().toLocaleString('sv-SE')+' – '+text);
-localStorage.setItem('betLogs',JSON.stringify(a.slice(0,50)));
-renderLogs();
-}
-function renderLogs(){
-let a=JSON.parse(localStorage.getItem('betLogs')||'[]');
-document.getElementById('logs').innerHTML=a.length?a.map(x=>'<p class="small">'+x+'</p>').join(''):'Inga analyser sparade ännu.';
-}
-function football(){
-let odds=[number('o1'),number('ox'),number('o2')];
-let probs=[number('p1'),number('px'),number('p2')];
-if(odds.some(x=>x<=1)||probs.some(x=>x<0)||Math.abs(probs.reduce((a,b)=>a+b,0)-100)>0.1){
-document.getElementById('footballResult').innerHTML='<span class="bad">Kontrollera oddsen och att sannolikheterna tillsammans blir 100 %.</span>';return;
-}
-let names=['1 – Hemmaseger','X – Oavgjort','2 – Bortaseger'];
-let html='<h3>Resultat</h3>';
-odds.forEach((o,i)=>{
-let ev=(probs[i]/100*o-1)*100;
-html+='<p>'+names[i]+': <b>'+ev.toFixed(1)+' % EV</b> '+(ev>0?'<span class="good">Möjligt spelvärde</span>':'<span class="bad">Inget positivt EV</span>')+'</p>';
-});
-html+='<p class="small">Beräkningen bygger på dina egna sannolikheter. Positivt EV är inte en garanti för vinst.</p>';
-document.getElementById('footballResult').innerHTML=html;
-saveLog('Fotboll: '+(document.getElementById('home').value||'Hemmalag')+' – '+(document.getElementById('away').value||'Bortalag'));
-}
-function makeLegs(){
-let n=document.getElementById('game').value==='V75'?7:8;
-document.getElementById('legs').innerHTML=Array.from({length:n},(_,i)=>'<label>Avdelning '+(i+1)+'</label><input class="leg" type="number" min="1" step="1" value="1">').join('');
-}
-document.getElementById('game').addEventListener('change',makeLegs);
-function trav(){
-let counts=[...document.querySelectorAll('.leg')].map(x=>Math.max(1,Math.floor(Number(x.value)||1)));
-let rows=counts.reduce((a,b)=>a*b,1);
-let cost=rows*number('stake');
-document.getElementById('travResult').innerHTML='<h3>Systemresultat</h3><p>Antal rader: <b>'+rows.toLocaleString('sv-SE')+'</b></p><p>Systemkostnad: <b>'+cost.toLocaleString('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr</b></p>';
-saveLog(document.getElementById('game').value+': '+rows+' rader, '+cost.toFixed(2)+' kr');
-}
-function clearLogs(){localStorage.removeItem('betLogs');renderLogs()}
-makeLegs();renderLogs();
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id), KEY='ba3';let state={football:[],trotting:[],reports:[],last:null,calc:0};let timer=null;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};const saved=load();Object.assign(state,saved);state.football=state.football||[];state.trotting=state.trotting||[];state.reports=state.reports||[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const base=()=>($('apiBase').value||localStorage.getItem('ba3base')||'').trim().replace(/\/$/,'');
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));$('matchN').textContent=state.football.length||'0';$('raceN').textContent=state.trotting.length||'0';$('calcN').textContent=state.calc||0;$('lastRun').textContent=state.last?'Senast körd: '+new Date(state.last).toLocaleString('sv-SE'):'Ingen analys körd ännu';renderArchive()}
+function tab(name){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dash','football','trotting','reports','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==name));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===name))}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+async function api(path){if(!base())throw Error('Ange Cloudflare Worker-adressen under Inställningar.');const r=await fetch(base()+path,{cache:'no-store'});const txt=await r.text();let data;try{data=JSON.parse(txt)}catch{throw Error('Backend returnerade inte giltig JSON.')}if(!r.ok)throw Error(data.error||('Serverfel '+r.status));return data}
+function arrFrom(d,keys){for(const k of keys)if(Array.isArray(d?.[k]))return d[k];return Array.isArray(d)?d:[]}
+function num(...xs){for(const x of xs){const n=Number(x);if(Number.isFinite(n)&&n>0)return n}return null}
+function fixtureAnalysis(m){const home=m.teams?.home?.name||m.home?.name||m.home||'Hemmalag',away=m.teams?.away?.name||m.away?.name||'Bortalag',date=m.fixture?.date||m.date||'',od=m.odds?.[0]?.values||m.odds||[];let odds=[];if(Array.isArray(od)){for(const v of od){let n=num(v.odd,v.value,v.odds);if(n)odds.push(n)}}const hasOdds=odds.length>=2;return {home,away,date,hasOdds,odds,league:m.league?.name||'',status:m.fixture?.status?.short||m.status?.short||''}}
+function horseCount(g){const races=g.races||g.legs||g.events||[];return Array.isArray(races)?races.length:0}
+function trottingAnalysis(g){const races=g.races||g.legs||g.events||[];let horses=0,withForm=0,withOdds=0;if(Array.isArray(races))for(const r of races){const hs=r.horses||r.runners||r.startlist||[];if(Array.isArray(hs))for(const h of hs){horses++;if(h.form||h.recentResults||h.results)withForm++;if(num(h.odds,h.winOdds,h.vinnarodds))withOdds++}}return {horses,withForm,withOdds,races:horseCount(g)}}
+function renderFootball(){const a=state.football.map(fixtureAnalysis);$('fCount').textContent=a.length+' matcher';$('footballList').innerHTML=a.map(x=>`<div class="entry"><div class="entrytop"><b>${esc(x.home)} – ${esc(x.away)}</b><span class="pill ${x.hasOdds?'':'warn'}">${x.hasOdds?'Oddsdata finns':'Odds saknas'}</span></div><small>${esc(x.league)} ${x.date?'· '+esc(new Date(x.date).toLocaleString('sv-SE')):''}</small><small>${x.hasOdds?'Odds har hämtats; full sannolikhetsmodell kräver även jämförbar marknadsdata.':'Ingen verifierbar oddsserie i svaret. Ingen EV-rekommendation visas.'}</small></div>`).join('')||'<div class="empty">Inga matcher returnerades.</div>';const n=a.filter(x=>x.hasOdds).length;const pct=a.length?Math.round(n/a.length*100):0;$('fBar').style.width=pct+'%';$('fBadge').textContent=a.length?'Data hämtad':'Väntar';$('fSummary').textContent=a.length?`${a.length} matcher hämtade. ${n} innehåller oddsuppgifter som kan granskas.`:'Ingen matchdata.';$('fMeta').textContent=`Oddsdetektering: ${n}/${a.length}. xG, skador och historisk lagform är inte inkluderade i nuvarande API-svar.`}
+function renderTrotting(){const a=state.trotting.map(trottingAnalysis);$('tCount').textContent=state.trotting.length+' omgångar';$('trottingList').innerHTML=state.trotting.map((g,i)=>{const a=trottingAnalysis(g);return `<div class="entry"><div class="entrytop"><b>${esc(g.name||g.gameName||g.type||$('gameType').value+'-omgång')}</b><span class="pill ${a.horses?'':'warn'}">${a.horses?a.horses+' hästar':'Startlista saknas'}</span></div><small>${esc(g.date||g.startTime||'Datum saknas')} · ${esc(g.track||g.venue||'Bana saknas')}</small><small>${a.withForm} med formdata · ${a.withOdds} med odds · ${a.races} avdelningar</small></div>`}).join('')||'<div class="empty">Inga omgångar returnerades.</div>';const horses=a.reduce((s,x)=>s+x.horses,0),form=a.reduce((s,x)=>s+x.withForm,0);const pct=horses?Math.round(form/horses*100):0;$('tBar').style.width=pct+'%';$('tBadge').textContent=state.trotting.length?'Data hämtad':'Väntar';$('tSummary').textContent=`${state.trotting.length} omgångar · ${horses} hästar identifierade · ${form} med formdata.`;$('tMeta').textContent='Formtäckning: '+pct+' %. Hästarnas vinstsannolikheter beräknas inte utan verifierade prestations- och oddsdata.'}
+async function fetchFootball(){const date=$('matchDate').value||new Date().toISOString().slice(0,10),league=$('league').value;const d=await api('/football/fixtures?date='+encodeURIComponent(date)+'&league='+encodeURIComponent(league));state.football=arrFrom(d,['response','fixtures','data']);state.calc+=state.football.length;renderFootball();}
+async function fetchTrotting(){const d=await api('/trotting/games?days='+encodeURIComponent($('days').value));state.trotting=arrFrom(d,['games','data','response']);state.calc+=state.trotting.length;renderTrotting()}
+function reportText(){const f=state.football.map(fixtureAnalysis),t=state.trotting.map(trottingAnalysis),fOdds=f.filter(x=>x.hasOdds).length,horses=t.reduce((s,x)=>s+x.horses,0),forms=t.reduce((s,x)=>s+x.withForm,0),odds=t.reduce((s,x)=>s+x.withOdds,0);let lines=['BETANALYTIKERN AI – DAGSRAPPORT','Skapad: '+new Date().toLocaleString('sv-SE'),'','FOTBOLL','Matcher hämtade: '+f.length,'Matcher med oddsdata: '+fOdds,'Matcher utan oddsdata: '+(f.length-fOdds),''];f.slice(0,30).forEach(x=>lines.push('• '+x.home+' – '+x.away+(x.league?' ('+x.league+')':'' )+' | '+(x.hasOdds?'Odds finns':'Odds saknas')));lines.push('','TRAV','Omgångar hämtade: '+state.trotting.length,'Hästar identifierade: '+horses,'Hästar med formdata: '+forms,'Hästar med odds: '+odds,'');state.trotting.forEach((g,i)=>{const a=t[i];lines.push('• '+(g.name||g.gameName||g.type||'Omgång')+' | '+a.races+' avdelningar | '+a.horses+' hästar | '+a.withForm+' formdata | '+a.withOdds+' odds')});lines.push('','BEDÖMNING','Detta är en datarapport, inte en prognosrapport. Inga spelvärden eller vinstchanser anges när validerade odds, historik och nödvändiga modellvariabler saknas.','NÄSTA DATAGAP','Fotboll: odds per utfall, lagform, xG, skador/avstängningar och historiska resultat.','Trav: komplett startlista, hästarnas prestationer, kusk/tränare, startspår, bana/distans och aktuella odds.','');return lines.join('\n')}
+function makeReport(){const text=reportText(),item={at:new Date().toISOString(),text};state.reports.unshift(item);state.reports=state.reports.slice(0,30);state.last=item.at;$('reportPreview').textContent=text;$('reportTime').textContent=new Date(item.at).toLocaleString('sv-SE');const total=state.football.length+state.trotting.length;const known=state.football.filter(x=>fixtureAnalysis(x).hasOdds).length+state.trotting.reduce((s,g)=>s+trottingAnalysis(g).withForm+trottingAnalysis(g).withOdds,0);$('coverage').textContent=total?Math.min(100,Math.round(known/Math.max(1,total)*100))+'%':'0%';persist();}
+async function runAll(){const b=$('runAll');b.disabled=true;b.textContent='Analyserar…';let errors=[];try{await fetchFootball()}catch(e){errors.push('Fotboll: '+e.message)}try{await fetchTrotting()}catch(e){errors.push('Trav: '+e.message)}state.last=new Date().toISOString();persist();renderFootball();renderTrotting();makeReport();if(errors.length){$('reportPreview').textContent+='\n\nANSLUTNINGSFEL\n'+errors.join('\n');}b.disabled=false;b.textContent='▶ Kör dagens analys'}
+function renderArchive(){$('reportArchive').innerHTML=state.reports.map((r,i)=>`<div class="entry"><div class="entrytop"><b>Analysrapport ${state.reports.length-i}</b><small>${new Date(r.at).toLocaleString('sv-SE')}</small></div><button style="margin-top:9px" data-report="${i}">Visa rapport</button></div>`).join('')||'<div class="empty">Inga rapporter sparade.</div>';document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{$('reportPreview').textContent=state.reports[Number(b.dataset.report)].text;tab('dash')})}
+$('runAll').onclick=runAll;$('makeReport').onclick=makeReport;$('getFootball').onclick=async()=>{try{await fetchFootball();persist()}catch(e){$('footballList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}};$('getTrotting').onclick=async()=>{try{await fetchTrotting();persist()}catch(e){$('trottingList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}};
+$('saveBase').onclick=()=>{const v=$('apiBase').value.trim().replace(/\/$/,'');if(v&&!/^https:\/\//i.test(v)){$('settingsMsg').textContent='Adressen måste börja med https://';return}localStorage.setItem('ba3base',v);$('settingsMsg').textContent='Backend-adress sparad på denna enhet.';checkHealth()};async function checkHealth(){try{const d=await api('/health');$('conn').innerHTML='<i style="background:var(--green)"></i>Backend ansluten';$('settingsMsg').textContent='Anslutning OK · '+(d.version||'API aktivt')}catch(e){$('conn').innerHTML='<i style="background:var(--red)"></i>Backend ej nåbar';$('settingsMsg').textContent=e.message}}
+$('testBase').onclick=checkHealth;$('copyReport').onclick=async()=>{try{await navigator.clipboard.writeText($('reportPreview').textContent);$('copyReport').textContent='Kopierad!';setTimeout(()=>$('copyReport').textContent='Kopiera rapport',1600)}catch{$('copyReport').textContent='Kunde inte kopiera'}};$('downloadReport').onclick=()=>{const blob=new Blob([$('reportPreview').textContent],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='betanalytikern-rapport-'+new Date().toISOString().slice(0,10)+'.txt';a.click();URL.revokeObjectURL(a.href)};$('clearReports').onclick=()=>{if(confirm('Rensa alla sparade rapporter?')){state.reports=[];persist()}};
+function setupInterval(){if(timer)clearInterval(timer);const mins=Number($('interval').value);if(mins>0){timer=setInterval(()=>{if(document.visibilityState==='visible')runAll()},mins*60000);$('autoMsg').textContent='Automatisk körning aktiv medan sidan är öppen. Stängs appen av pausas körningen.'}else $('autoMsg').textContent='Automatisk körning är avstängd.'}
+$('saveInterval').onclick=()=>{localStorage.setItem('ba3interval',$('interval').value);setupInterval()};$('apiBase').value=localStorage.getItem('ba3base')||'';$('matchDate').value=new Date().toISOString().slice(0,10);$('interval').value=localStorage.getItem('ba3interval')||'0';renderFootball();renderTrotting();persist();if(base())checkHealth();setupInterval();
+</script></body></html>
