@@ -706,7 +706,7 @@ function renderLiveScoreboard(){
   const score=m.score||'– : –',clock=m.clock||m.status||'PÅGÅR';
   return '<div class="v12-live-match"><div class="v12-live-teams"><b>'+esc(m.home)+' — '+esc(m.away)+'</b><small>'+esc(m.league||'Fotboll')+'</small></div><div class="v12-score-box"><strong>'+esc(score.replace('-', ' – '))+'</strong><small>'+esc(clock)+'</small></div></div>';
  }).join(''):'<div class="v12-live-none">'+(liveBoard.error?'Livescore kunde inte hämtas just nu.':'Inga matcher pågår just nu. Nästa matcher visas nedan.')+'</div>';
- upcoming.innerHTML=liveBoard.upcoming.length?liveBoard.upcoming.slice(0,6).map(m=>{
+ upcoming.innerHTML=liveBoard.upcoming.length?liveBoard.upcoming.map(m=>{
   const time=m.date?new Date(m.date).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'—';
   const date=m.date?new Date(m.date).toLocaleDateString('sv-SE',{weekday:'short',day:'numeric',month:'short'}):'Datum saknas';
   const odds=(m.oddsProviders||[]).find(o=>o.decimal?.home&&o.decimal?.draw&&o.decimal?.away);
@@ -745,7 +745,7 @@ async function refreshLiveScoreboard(){
 }
 function renderV11Hero(){
  if(typeof renderLiveScoreboard==='function'&&$('v12LiveList')){renderLiveScoreboard();return;}
- const matches=state.football.map(fixtureAnalysis).filter(x=>x.home&&x.away).slice(0,4),node=$('openingHeroMatches');if(!node)return;
+ const matches=state.football.map(fixtureAnalysis).filter(x=>x.home&&x.away),node=$('openingHeroMatches');if(!node)return;
  node.innerHTML=matches.length?matches.map(x=>{const time=x.date?new Date(x.date).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'TID EJ ANGIVEN';const market=x.market&&Array.isArray(x.market.p)?'MARKNAD '+Math.round(Math.max(...x.market.p)*100)+'%':'MARKNAD EJ HÄMTAD';return '<div class="v11-matchrow"><b>'+esc(x.home)+' <span style="color:#78918b">—</span> '+esc(x.away)+'</b><small>'+esc(x.league||'FOTBOLL')+' · '+time+'</small><strong>'+market+'</strong></div>'}).join(''):'<div class="v11-empty">Ingen matchdata hämtad ännu.<br>Starta dagens analys för att fylla analysradarn.</div>';
 }
 function renderOpeningIntelligence(){
@@ -760,7 +760,7 @@ function renderOpeningIntelligence(){
  $('openingFeedStatus').textContent=state.last?'Senast synkad '+new Date(state.last).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'Väntar på synkronisering';
  $('openingFootballMeta').textContent=state.football.length?state.football.length+' MATCHER':'INVÄNTAR DATA';
  $('openingTrottingMeta').textContent=state.trotting.length?state.trotting.length+' OMGÅNGAR':'INVÄNTAR DATA';
- const upcoming=matches.filter(x=>x.home&&x.away).slice(0,3);
+ const upcoming=matches.filter(x=>x.home&&x.away);
  $('openingMatches').innerHTML=upcoming.length?upcoming.map(x=>'<div class="opening-event"><b>'+esc(x.home)+' – '+esc(x.away)+'</b><small>'+esc(x.league||'Fotboll')+' · '+(x.date?new Date(x.date).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'Tid saknas')+'</small><strong>'+(x.state==='live'?'LIVE':x.market?'ODDS':'DATA')+'</strong></div>').join(''):'<div class="opening-placeholder">Starta analysen för att hämta dagens matcher.</div>';
  const races=state.trotting.slice(0,2);
  $('openingRaces').innerHTML=races.length?races.map(g=>'<div class="opening-event"><b>'+esc(g.name||g.title||g.type||'Travomgång')+'</b><small>'+esc(g.date||g.startTime||'Datum enligt ATG-data')+'</small><strong>'+((g.races||g.legs||[]).length||'—')+' LOPP</strong></div>').join(''):'<div class="opening-placeholder">Kommande omgångar visas när de hämtats.</div>';
