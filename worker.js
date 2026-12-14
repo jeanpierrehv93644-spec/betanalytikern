@@ -31,7 +31,12 @@ export default {
     }
 
     if (url.pathname === "/football/fixtures") {
-      const requestedDate = dateKey(url.searchParams.get("date"));
+      const requestedDate = dateKey(url.searchParams.get("date")) || new Date().toISOString().slice(0, 10);
+      const daysRaw = Number(url.searchParams.get("days") || 7);
+      const days = Number.isInteger(daysRaw) ? Math.min(14, Math.max(1, daysRaw)) : 7;
+      const endDate = new Date(requestedDate + "T00:00:00Z");
+      endDate.setUTCDate(endDate.getUTCDate() + days - 1);
+      const endKey = endDate.toISOString().slice(0, 10);
       const league = url.searchParams.get("league") || "78";
       // OpenLigaDB's free public feed does not cover every league in the app's selector.
       if (league !== "78") {
@@ -52,7 +57,10 @@ export default {
         const matches = await upstream.json();
         if (!Array.isArray(matches)) return json({ error: "Datakällan returnerade ett oväntat format." }, 502);
         const normalized = matches
-          .filter(m => !requestedDate || dateKey(m.matchDateTimeUTC || m.matchDateTime) === requestedDate)
+          .filter(m => {
+            const matchDate = dateKey(m.matchDateTimeUTC || m.matchDateTime);
+            return matchDate >= requestedDate && matchDate <= endKey;
+          })
           .map(m => ({
             id: m.matchID,
             home: m.team1?.teamName || "Okänt hemmalag",
@@ -64,7 +72,7 @@ export default {
             result: m.matchResults?.length ? m.matchResults[m.matchResults.length - 1].pointsTeam1 + "-" + m.matchResults[m.matchResults.length - 1].pointsTeam2 : null,
             odds: null
           }));
-        return json({ response: normalized, source: "OpenLigaDB", count: normalized.length, note: "Matcher och eventuella slutresultat. Inga odds, xG, skador eller vinstsannolikheter ingår." });
+        return json({ response: normalized, source: "OpenLigaDB", count: normalized.length, note: `Matcher från ${requestedDate} till ${endKey}. Inga odds, xG, skador eller vinstsannolikheter ingår.` });
       } catch (error) {
         return json({ error: "Kunde inte hämta fotbollsdata.", detail: String(error?.message || error) }, 502);
       }
