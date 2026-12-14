@@ -1,0 +1,6 @@
+name = "betanalytikern-api-v2-test"
+main = "worker.js"
+compatibility_date = "2026-12-14"
+
+[observability]
+enabled = true
