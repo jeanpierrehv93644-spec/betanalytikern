@@ -751,7 +751,8 @@ function renderLiveScoreboard(){
 }
 let couponPicks={};
 try{couponPicks=JSON.parse(localStorage.getItem('ba13CouponPicks')||'{}')||{};}catch{couponPicks={};}
-let couponStake=Number(localStorage.getItem('ba13CouponStake'))||50;\nlet activeCouponProfile=localStorage.getItem('ba13ActiveProfile')||'manual';
+let couponStake=Number(localStorage.getItem('ba13CouponStake'))||50;
+let activeCouponProfile=localStorage.getItem('ba13ActiveProfile')||'manual';
 function saveCoupon(){localStorage.setItem('ba13CouponPicks',JSON.stringify(couponPicks));if(activeCouponProfile==='high'||activeCouponProfile==='safe')localStorage.setItem('ba13'+(activeCouponProfile==='high'?'High':'Safe')+'Coupon',JSON.stringify(couponPicks));localStorage.setItem('ba13CouponStake',String(couponStake));}
 function aiCouponCandidates(profile='value'){
  const now=Date.now(),out=[];
