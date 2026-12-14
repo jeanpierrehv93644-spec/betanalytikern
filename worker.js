@@ -1,147 +1,42 @@
-// BetAnalytikern AI – Cloudflare Worker API
-// Free football fixtures via OpenLigaDB. This feed does NOT provide bookmaker odds,
-// xG, injuries or predictive probabilities. Trav remains unavailable until a verified
-// and permitted data provider is configured.
-
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type"
+// BetAnalytikern AI API — free public ESPN scoreboard feed.
+// ESPN's public endpoint is undocumented and may change; odds availability varies by event.
+const CORS = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type"};
+const LEAGUES = {
+  epl:{code:"eng.1",name:"Premier League"},
+  laliga:{code:"esp.1",name:"La Liga"},
+  bundesliga:{code:"ger.1",name:"Bundesliga"},
+  seriea:{code:"ita.1",name:"Serie A"},
+  ligue1:{code:"fra.1",name:"Ligue 1"}
 };
-
-function json(data, status = 200, extra = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      ...CORS,
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      ...extra
-    }
-  });
+function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{...CORS,"Content-Type":"application/json; charset=utf-8","Cache-Control":"public, max-age=120"}})}
+function dateKey(d){return d.toISOString().slice(0,10).replaceAll("-","")}
+function decimalOdds(v){if(v==null||v==="")return null;const n=Number(String(v).replace("+",""));if(!Number.isFinite(n)||n===0)return null;return n>0?1+n/100:1+100/Math.abs(n)}
+function getOdds(event){
+ const o=event.competitions?.[0]?.odds?.[0];const m=o?.moneyline;if(!m)return null;
+ const h=m.home?.close?.odds??m.home?.open?.odds??null,d=m.draw?.close?.odds??m.draw?.open?.odds??null,a=m.away?.close?.odds??m.away?.open?.odds??null;
+ if(h==null&&d==null&&a==null)return null;
+ return {provider:o.provider?.displayName||o.provider?.name||"ESPN odds feed",format:"American",home:h==null?null:String(h),draw:d==null?null:String(d),away:a==null?null:String(a),decimal:{home:decimalOdds(h),draw:decimalOdds(d),away:decimalOdds(a)}};
 }
-
-function seasonFor(date) {
-  return date.getUTCMonth() >= 6 ? date.getUTCFullYear() : date.getUTCFullYear() - 1;
+async function fetchLeague(key,from,to){
+ const l=LEAGUES[key],u="https://site.api.espn.com/apis/site/v2/sports/soccer/"+l.code+"/scoreboard?dates="+from+"-"+to+"&limit=100";
+ const r=await fetch(u,{headers:{Accept:"application/json"}});if(!r.ok)throw Error(l.name+" HTTP "+r.status);
+ const p=await r.json();return (Array.isArray(p.events)?p.events:[]).map(e=>{
+  const c=e.competitions?.[0]||{},ts=c.competitors||[],h=ts.find(x=>x.homeAway==="home")||ts[0]||{},a=ts.find(x=>x.homeAway==="away")||ts[1]||{},odds=getOdds(e);
+  return {id:e.id,league:l.name,leagueCode:key,home:h.team?.displayName||h.team?.name||"Okänt hemmalag",away:a.team?.displayName||a.team?.name||"Okänt bortalag",date:e.date||c.date||null,status:c.status?.type?.shortDetail||e.status?.type?.shortDetail||"Okänd status",state:c.status?.type?.state||"pre",score:c.status?.type?.completed?(h.score||"0")+"-"+(a.score||"0"):null,odds,oddsAvailable:Boolean(odds),source:"ESPN public scoreboard"};
+ });
 }
-
-export default {
-  async fetch(request) {
-    const url = new URL(request.url);
-
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: CORS });
-    }
-    if (request.method !== "GET") {
-      return json({ ok: false, error: "Endast GET-anrop stöds." }, 405);
-    }
-
-    if (url.pathname === "/health") {
-      return json({
-        ok: true,
-        service: "BetAnalytikern API",
-        version: "2.1-free",
-        footballSource: "OpenLigaDB",
-        footballCoverage: "Se tillgängliga ligor via /football/leagues",
-        trotting: "not-configured"
-      });
-    }
-
-    if (url.pathname === "/football/leagues") {
-      try {
-        const response = await fetch("https://api.openligadb.de/getavailableleagues", {
-          headers: { "Accept": "application/json" },
-          cf: { cacheTtl: 3600, cacheEverything: true }
-        });
-        if (!response.ok) return json({ ok: false, error: "OpenLigaDB HTTP " + response.status }, 502);
-        const leagues = await response.json();
-        return json({ ok: true, source: "OpenLigaDB", leagues });
-      } catch (error) {
-        return json({ ok: false, error: "Kunde inte hämta ligor.", detail: String(error) }, 502);
-      }
-    }
-
-    if (url.pathname === "/football/fixtures") {
-      const requestedDate = url.searchParams.get("date") || new Date().toISOString().slice(0, 10);
-      const daysValue = Number(url.searchParams.get("days") || 7);
-      const days = Number.isInteger(daysValue) ? Math.min(14, Math.max(1, daysValue)) : 7;
-
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)) {
-        return json({ ok: false, error: "Datum måste anges som YYYY-MM-DD." }, 400);
-      }
-
-      // OpenLigaDB uses league shortcuts. 78 is kept as a compatibility alias
-      // for the original app's Bundesliga selector.
-      const requestedLeague = (url.searchParams.get("league") || "78").toLowerCase();
-      const league = requestedLeague === "78" ? "bl1" : requestedLeague;
-      if (!/^[a-z0-9_-]{2,12}$/.test(league)) {
-        return json({ ok: false, error: "Ogiltig ligakod." }, 400);
-      }
-
-      const start = new Date(requestedDate + "T00:00:00Z");
-      const end = new Date(start.getTime() + days * 86400000);
-      const season = Number(url.searchParams.get("season") || seasonFor(start));
-
-      try {
-        const response = await fetch(
-          "https://api.openligadb.de/getmatchdata/" + encodeURIComponent(league) + "/" + season,
-          { headers: { "Accept": "application/json" }, cf: { cacheTtl: 300, cacheEverything: true } }
-        );
-        if (!response.ok) {
-          return json({ ok: false, error: "OpenLigaDB kunde inte leverera vald liga och säsong.", sourceStatus: response.status, league, season }, 502);
-        }
-
-        const raw = await response.json();
-        if (!Array.isArray(raw)) return json({ ok: false, error: "Datakällan returnerade oväntat format." }, 502);
-
-        const matches = raw
-          .filter(match => {
-            if (!match.matchDateTime) return false;
-            const time = new Date(match.matchDateTime).getTime();
-            return Number.isFinite(time) && time >= start.getTime() && time < end.getTime();
-          })
-          .map(match => ({
-            id: match.matchID,
-            home: match.team1?.teamName || "Okänt hemmalag",
-            away: match.team2?.teamName || "Okänt bortalag",
-            date: match.matchDateTimeUTC || match.matchDateTime,
-            league: match.leagueName || league.toUpperCase(),
-            status: match.matchIsFinished ? "FT" : "NS",
-            source: "OpenLigaDB",
-            result: match.matchResults?.length
-              ? match.matchResults[match.matchResults.length - 1].pointsTeam1 + "-" + match.matchResults[match.matchResults.length - 1].pointsTeam2
-              : null,
-            odds: null
-          }));
-
-        return json({
-          ok: true,
-          source: "OpenLigaDB",
-          league,
-          season,
-          dateFrom: requestedDate,
-          days,
-          count: matches.length,
-          response: matches,
-          limitations: [
-            "Matchschema och resultat kan hämtas.",
-            "Bookmakerodds, xG, skador och avstängningar ingår inte.",
-            "Ingen vinstsannolikhet eller spelrekommendation beräknas utan tillräckligt underlag."
-          ]
-        });
-      } catch (error) {
-        return json({ ok: false, error: "Kunde inte hämta fotbollsdata.", detail: String(error?.message || error) }, 502);
-      }
-    }
-
-    if (url.pathname === "/trotting/games") {
-      return json({
-        ok: false,
-        status: "not-configured",
-        error: "Ingen verifierad kostnadsfri travdatakälla är ansluten. Inga omgångar eller hästchanser hittas på."
-      }, 503);
-    }
-
-    return json({ ok: false, error: "Endpoint hittades inte.", available: ["/health", "/football/leagues", "/football/fixtures", "/trotting/games"] }, 404);
-  }
-};
+export default {async fetch(request){
+ const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"2.2-free",footballSource:"ESPN public scoreboard",leagues:Object.keys(LEAGUES),odds:"Only where ESPN provides bookmaker lines",trotting:"not-configured"});
+ if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
+ if(u.pathname==="/football/fixtures"){
+  const lp=(u.searchParams.get("league")||"all").toLowerCase(),keys=lp==="all"?Object.keys(LEAGUES):[lp];if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Välj epl, laliga, bundesliga, seriea, ligue1 eller all."},400);
+  const start=u.searchParams.get("date")||new Date().toISOString().slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
+  const n=Number(u.searchParams.get("days")||7),days=Number.isInteger(n)?Math.min(14,Math.max(1,n)):7,from=new Date(start+"T00:00:00Z");if(!Number.isFinite(from.getTime()))return json({ok:false,error:"Ogiltigt datum."},400);const to=new Date(from.getTime()+(days-1)*86400000);
+  const results=await Promise.all(keys.map(async k=>{try{return {key:k,matches:await fetchLeague(k,dateKey(from),dateKey(to))}}catch(e){return {key:k,error:String(e.message||e),matches:[]}}}));
+  const matches=results.flatMap(x=>x.matches).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  return json({ok:true,source:"ESPN public scoreboard",dateFrom:start,days,leagues:keys.map(k=>LEAGUES[k].name),count:matches.length,oddsCount:matches.filter(m=>m.oddsAvailable).length,response:matches,sourceErrors:results.filter(x=>x.error).map(x=>({league:LEAGUES[x.key].name,error:x.error})),limitations:["ESPN:s publika, odokumenterade datakälla kan ändras.","Odds finns endast där ESPN returnerar bookmakerdata; full täckning garanteras inte.","Oddsleverantör kan vara USA-baserad och priserna behöver inte motsvara svenska spelbolag."]});
+ }
+ if(u.pathname==="/trotting/games")return json({ok:false,status:"not-configured",error:"Ingen verifierad kostnadsfri travdatakälla är ansluten."},503);
+ return json({ok:false,error:"Endpoint hittades inte.",available:["/health","/football/leagues","/football/fixtures?league=all&days=7","/trotting/games"]},404);
+}};
