@@ -351,15 +351,15 @@ $('runBacktest').onclick=async()=>{
  const b=$('runBacktest'),out=$('backtestReport'),type=$('gameType').value.toUpperCase();
  b.disabled=true;b.textContent='Testar historiska lopp…';out.textContent='Hämtar historiska omgångar och kontrollerar modellens prognoser mot faktiska resultat.';
  try{
-  const d=await api('/trotting/backtest?days=30&type='+encodeURIComponent(type));
-  if(!d.validRaces){out.innerHTML='<b>Inget tillräckligt historiskt underlag ännu.</b><br>Omgångar hittade: '+d.gamesFound+' · Lopp kontrollerade: '+d.racesChecked+'. Försök med en annan spelform eller längre period.';return}
+  const d=await api('/trotting/backtest?days=60&type='+encodeURIComponent(type));
+  if(!d.validRaces){const s=d.skipped||{};out.innerHTML='<b>Inget godkänt historiskt lopp i urvalet ännu.</b><br>Omgångar hittade: '+d.gamesFound+' · Lopp kontrollerade: '+d.racesChecked+'.<br>Orsaker: för lite formhistorik '+(s.noHistory||0)+', saknat resultat '+(s.noResults||0)+', otillräcklig datatäckning '+(s.lowCoverage||0)+', saknad startlista '+(s.noStarters||0)+'. Vi har utökat sökningen till 60 dagar.';return}
   out.innerHTML='<b>Historiskt test · '+esc(d.type)+' · senaste '+d.lookbackDays+' dagarna</b><br>'+
    'Godkända lopp: '+d.validRaces+' · Datatäckning: '+d.coverage+'%<br>'+
    'Modellens förstaval vann: <b>'+d.modelWinRate+'%</b><br>'+
-   'Marknadsfavoriten vann: <b>'+d.marketFavoriteWinRate+'%</b><br>'+
    'Modellens förstaval topp-3: '+d.modelTop3Rate+'%<br>'+
-   'Marknadsfavoriten topp-3: '+d.marketFavoriteTop3Rate+'%<br>'+
-   'Brier score: '+(d.meanBrier==null?'Saknas':d.meanBrier)+'<br><small>Första utvärdering, inte bevis på framtida avkastning. Bara lopp med minst 80% historiktäckning och streckdata ingår.</small>';
+   'Lopp med jämförbar streckdata: '+d.marketComparableRaces+'<br>'+
+   (d.marketComparableRaces?'Marknadsfavoriten vann: <b>'+d.marketFavoriteWinRate+'%</b><br>Marknadsfavoriten topp-3: '+d.marketFavoriteTop3Rate+'%<br>':'Marknadsjämförelse saknas i historikurvalet.<br>')+
+   'Brier score: '+(d.meanBrier==null?'Saknas':d.meanBrier)+'<br><small>Formmodellen kan testas utan streckdata. Marknadsjämförelse visas bara där historisk streckdata finns. Första utvärdering, inte bevis på framtida avkastning.</small>';
  }catch(e){out.textContent='Backtestet kunde inte slutföras: '+e.message}
  finally{b.disabled=false;b.textContent='Testa modellen mot historiska lopp'}
 };
