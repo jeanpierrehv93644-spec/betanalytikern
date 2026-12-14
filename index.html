@@ -539,6 +539,7 @@ button{border-radius:7px;font-size:10px}.notice{border-radius:8px;font-size:9px}
 .v12-upcoming-card{padding:7px 0 9px;border-bottom:1px solid #ffffff14}.v12-upcoming-card .v12-upcoming-row{border:0;padding:2px 0 3px}.v12-match-meta{font-size:7px;color:#8da69c;margin:1px 0 5px}.v12-match-facts{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}.v12-match-facts span{font-size:6px;line-height:1.35;color:#a8b9b1;overflow-wrap:anywhere}
 @media(max-width:760px){.v12-match-facts span{font-size:6px}.v12-match-meta{font-size:6px}}
 
+.v12-match-more{margin-top:7px;border-top:1px solid #ffffff12;padding-top:5px}.v12-match-more summary{cursor:pointer;color:#b9ef63;font-size:7px;font-weight:800;letter-spacing:.08em}.v12-match-more p{margin:5px 0;color:#91a69e;font-size:7px;line-height:1.45}.v12-live-match{position:relative}.v12-live-match:before{content:"";position:absolute;left:-4px;top:15px;width:2px;height:24px;background:#b9ef63;box-shadow:0 0 12px #b9ef6377}
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top">
  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
@@ -638,10 +639,11 @@ function renderLiveScoreboard(){
   const date=m.date?new Date(m.date).toLocaleDateString('sv-SE',{weekday:'short',day:'numeric',month:'short'}):'Datum saknas';
   const odds=(m.oddsProviders||[]).find(o=>o.decimal?.home&&o.decimal?.draw&&o.decimal?.away);
   const model=m.model?('Modell 1/X/2: '+m.model.home+'/'+m.model.draw+'/'+m.model.away+'%'):'Lagform: otillräckligt underlag';
+  const goal=m.model?('Förväntade mål: '+m.model.lambdaHome+' – '+m.model.lambdaAway):'Förväntade mål: saknas';
   const market=odds?('Odds 1/X/2: '+odds.decimal.home+' / '+odds.decimal.draw+' / '+odds.decimal.away):'Odds: ej tillgängliga';
   const injuries=m.injuries?('Skador: '+((m.injuries.home?.count||0)+(m.injuries.away?.count||0))+' rapporterade'):'Skador: ej verifierade';
   const lineup=m.lineups?.status==='available'?'Startelvor: data tillgänglig':'Startelvor: ej bekräftade';
-  return '<div class="v12-upcoming-card"><div class="v12-upcoming-row"><b>'+esc(m.home)+' — '+esc(m.away)+'</b><span>'+esc(time)+'</span></div><div class="v12-match-meta">'+esc(m.league||'Fotboll')+' · '+esc(date)+'</div><div class="v12-match-facts"><span>'+esc(model)+'</span><span>'+esc(market)+'</span><span>'+esc(injuries)+'</span><span>'+esc(lineup)+'</span></div></div>';
+  return '<div class="v12-upcoming-card"><div class="v12-upcoming-row"><b>'+esc(m.home)+' — '+esc(m.away)+'</b><span>'+esc(time)+'</span></div><div class="v12-match-meta">'+esc(m.league||'Fotboll')+' · '+esc(date)+'</div><div class="v12-match-facts"><span>'+esc(model)+'</span><span>'+esc(goal)+'</span><span>'+esc(market)+'</span><span>'+esc(injuries)+'</span><span>'+esc(lineup)+'</span></div><details class="v12-match-more"><summary>Visa analysunderlag</summary><p>'+esc(m.model?.confidence||m.modelError||'Ingen verifierad modellbedömning.')+'</p><p>'+esc((m.model?.reasons||[]).join(' '))+'</p><p>Oddsleverantör: '+esc(odds?.provider||'Ingen tillgänglig')+'</p></details></div>';
  }).join(''):'<div class="v12-live-none">Inga fler matcher schemalagda i de bevakade ligorna de närmaste dagarna.</div>';
  $('v12Updated').textContent='ESPN · Senast kontrollerad '+(liveBoard.updatedAt?new Date(liveBoard.updatedAt).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—');
 }
@@ -651,6 +653,7 @@ async function refreshLiveScoreboard(){
  renderLiveScoreboard();
 }
 function renderV11Hero(){
+ if(typeof renderLiveScoreboard==='function'&&$('v12LiveList')){renderLiveScoreboard();return;}
  const matches=state.football.map(fixtureAnalysis).filter(x=>x.home&&x.away).slice(0,4),node=$('openingHeroMatches');if(!node)return;
  node.innerHTML=matches.length?matches.map(x=>{const time=x.date?new Date(x.date).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'TID EJ ANGIVEN';const market=x.market&&Array.isArray(x.market.p)?'MARKNAD '+Math.round(Math.max(...x.market.p)*100)+'%':'MARKNAD EJ HÄMTAD';return '<div class="v11-matchrow"><b>'+esc(x.home)+' <span style="color:#78918b">—</span> '+esc(x.away)+'</b><small>'+esc(x.league||'FOTBOLL')+' · '+time+'</small><strong>'+market+'</strong></div>'}).join(''):'<div class="v11-empty">Ingen matchdata hämtad ännu.<br>Starta dagens analys för att fylla analysradarn.</div>';
 }
