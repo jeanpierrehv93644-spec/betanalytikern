@@ -41,7 +41,7 @@ for (const match of payload.response) {
     }
   }
   if (row && row.actual === null && state === "post") {
-    const score = String(match.score || "").match(/(\\d+)\\s*[-:]\\s*(\\d+)/);
+    const score = String(match.score || "").match(/(\d+)\s*[-:]\s*(\d+)/);
     if (score) {
       const home = Number(score[1]), away = Number(score[2]);
       row.actual = home > away ? 0 : home === away ? 1 : 2;
