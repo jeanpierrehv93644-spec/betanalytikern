@@ -394,7 +394,12 @@ export default {async fetch(request,env){
  if(u.pathname==="/football/live"){
   const requested=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
-  const from=new Date(requested+"T00:00:00Z"),to=new Date(from.getTime()+2*86400000).toISOString().slice(0,10),keys=Object.keys(LEAGUES);
+  const league=(u.searchParams.get("league")||"all").toLowerCase(),keys=league==="all"?Object.keys(LEAGUES):[league];
+  if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
+  const rawDays=Number(u.searchParams.get("days")||3),days=Number.isInteger(rawDays)?Math.min(14,Math.max(1,rawDays)):3;
+  const from=new Date(requested+"T00:00:00Z");
+  if(!Number.isFinite(from.getTime()))return json({ok:false,error:"Ogiltigt datum."},400);
+  const to=new Date(from.getTime()+(days-1)*86400000).toISOString().slice(0,10);
   const results=await Promise.all(keys.map(async k=>{try{return await espnFixtures(k,requested,to)}catch(e){return [{_sourceError:LEAGUES[k].name+": "+e.message}]}}));
   const all=results.flat().filter(x=>!x._sourceError).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const live=all.filter(x=>x.state==="in"),upcoming=all.filter(x=>x.state==="pre");
