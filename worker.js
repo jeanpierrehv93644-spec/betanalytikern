@@ -381,6 +381,14 @@ async function fetchAtgBacktest(days,gameType){
 export default {async fetch(request,env){
  const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
  try{
+ if(u.pathname==="/v10/status")return json({
+  ok:true,product:"BetAnalytikern",productTrack:"10.0",apiVersion:"5.1",releaseStage:"foundation",generatedAt:new Date().toISOString(),
+  sources:{football:{provider:"ESPN",status:"available",markets:env.ODDS_API_KEY?"The Odds API configured":"No bookmaker API key configured"},trotting:{provider:"ATG Racinginfo",status:"available_unofficial",warning:"Public undocumented endpoint; coverage may vary"}},
+  engines:{football:{method:"Weighted Poisson goal model",status:"experimental",usesXg:false,usesConfirmedLineups:false,calibrated:false},trotting:{method:"Historical form ranking",status:"experimental",calibrated:false}},
+  evaluation:{football:{status:"scheduled_collection_enabled",cadence:"Every 6 hours",metrics:["top-pick accuracy","Brier score"],automatedWeightUpdates:false},trotting:{status:"manual_backtest_endpoint_available",automatedCollection:false}},
+  roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
+  principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
+ });
  if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"5.0",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/fixtures"){
