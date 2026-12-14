@@ -152,12 +152,24 @@ async function normalizeAtgGame(g,day){
   const starts=race.starts||race.starters||race.horses||[];
   const horses=starts.map(s=>atgHorse({...s,distance:race.distance??race.raceDistance})),eligible=horses.filter(h=>!h.scratched&&h.formSample>=3&&h.formIndex!=null);
   const ranked=[...eligible].sort((a,b)=>b.formIndex-a.formIndex),rankMap=new Map(ranked.map((h,index)=>[String(h.number),index+1]));
-  for(const horse of horses){const rank=rankMap.get(String(horse.number));horse.formRank=rank||null;horse.formSignal=rank?(rank===1?"Högst formindex i avdelningen":rank<=3?"Topp 3 i avdelningens formindex":"Lägre formindex i avdelningen"):null;horse.analysisBasis=horse.formSample>=3?"Viktad resultatform, senaste starter väger tyngre":"Otillräcklig historisk resultatform";}
+  const withModel=eligible.filter(h=>h.formIndex!=null),formRaw=withModel.map(h=>Math.exp((h.formIndex-75)/18)),formSum=formRaw.reduce((a,b)=>a+b,0);
+  const marketRaw=withModel.map(h=>Math.max(0,Number(h.poolPct)||0)),marketSum=marketRaw.reduce((a,b)=>a+b,0);
+  withModel.forEach((h,i)=>{
+   const formProb=formSum?formRaw[i]/formSum:null,marketProb=marketSum?marketRaw[i]/marketSum:null;
+   h.formModelProbability=formProb==null?null:+(formProb*100).toFixed(1);
+   h.marketShareProbability=marketProb==null?null:+(marketProb*100).toFixed(1);
+   h.estimatedWinProbability=formProb==null?null:+((marketProb==null?formProb:formProb*.5+marketProb*.5)*100).toFixed(1);
+   h.valueEdge=marketProb==null||formProb==null?null:+((formProb-marketProb)*100).toFixed(1);
+   h.probabilityMethod=marketProb==null?"Experimentell formbaserad softmax, ej kalibrerad":"50% formmodell och 50% normaliserad streckandel, ej kalibrerad";
+   h.probabilityConfidence=h.formSample>=6?"Låg–medel": "Låg";
+  });
+  const probabilityRank=new Map([...withModel].sort((a,b)=>(b.estimatedWinProbability||0)-(a.estimatedWinProbability||0)).map((h,i)=>[String(h.number),i+1]));
+  for(const horse of horses){const rank=rankMap.get(String(horse.number));horse.formRank=rank||null;horse.probabilityRank=probabilityRank.get(String(horse.number))||null;horse.formSignal=rank?(rank===1?"Högst formindex i avdelningen":rank<=3?"Topp 3 i avdelningens formindex":"Lägre formindex i avdelningen"):null;horse.analysisBasis=horse.formSample>=3?"Viktad resultatform, senaste starter väger tyngre":"Otillräcklig historisk resultatform";}
   return {id:race.id||race.raceId||null,number:race.number||i+1,name:race.name||("Avdelning "+(race.number||i+1)),startTime:race.startTime||race.scheduledStartTime||null,distance:race.distance??null,startMethod:race.startMethod||null,track:race.track?.name||null,trackCondition:race.track?.condition||null,historyError:race.historyError||null,horses};
  });
  const firstRace=expanded[0]||{};
  const horseCount=races.reduce((sum,r)=>sum+r.horses.length,0),rankedCount=races.reduce((sum,r)=>sum+r.horses.filter(h=>h.formRank).length,0),historyErrors=races.filter(r=>r.historyError).length;
- return {...g,id:g.id||g.gameId||null,name:g.name||g.type||g.gameType||"Travomgång",type:g.type||g.gameType||"",date:g.date||firstRace.date||day,track:firstRace.track?.name||g.track?.name||g.track||null,races,analysis:{horseCount,rankedCount,historyErrors,coverage:horseCount?Math.round(rankedCount/horseCount*100):0,method:"Formindex 0–100: recency-viktade placeringar och galoppavdrag; minst tre resultat krävs. Ej vinstchans."},source:"ATG Racinginfo"};
+ return {...g,id:g.id||g.gameId||null,name:g.name||g.type||g.gameType||"Travomgång",type:g.type||g.gameType||"",date:g.date||firstRace.date||day,track:firstRace.track?.name||g.track?.name||g.track||null,races,analysis:{horseCount,rankedCount,historyErrors,coverage:horseCount?Math.round(rankedCount/horseCount*100):0,method:"Formindex plus experimentell sannolikhetsfördelning; ej kalibrerad mot historiska lopp och får inte tolkas som säker vinstchans."},source:"ATG Racinginfo"};
 }
 async function fetchAtgTrotting(days,gameType){
  const today=new Date(),dates=[];
@@ -185,7 +197,7 @@ async function fetchAtgTrotting(days,gameType){
 export default {async fetch(request,env){
  const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
  try{
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"3.4",footballSource:"ESPN fixtures + optional odds",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"Inte anslutet – odds kan saknas",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Viktad Poissonmodell med förklaringar"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"3.5",footballSource:"ESPN fixtures + optional odds",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"Inte anslutet – odds kan saknas",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Viktad Poissonmodell med förklaringar"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/fixtures"){
   const lp=(u.searchParams.get("league")||"all").toLowerCase(),keys=lp==="all"?Object.keys(LEAGUES):[lp];if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
