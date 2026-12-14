@@ -433,15 +433,15 @@ function setupInterval(){if(timer)clearInterval(timer);const mins=Number($('inte
 $('saveInterval').onclick=()=>{localStorage.setItem('ba3interval',$('interval').value);setupInterval()};$('buildSlips').onclick=buildSlipSuggestions;$('apiBase').value=localStorage.getItem('ba3base')||DEFAULT_API;$('matchDate').value=new Date().toISOString().slice(0,10);$('interval').value=localStorage.getItem('ba3interval')||'15';renderFootball();renderTrotting();renderTopPicks();persist();checkHealth();setupInterval();
 
 function renderTopPicks(){
- const selectedDay=$('matchDate')?.value||new Date().toLocaleDateString('sv-SE');
- const picks=state.football.map(fixtureAnalysis).filter(x=>(x.model||x.market)&&x.date&&new Date(x.date).toLocaleDateString('sv-SE')===selectedDay).sort((a,b)=>{
-  const score=x=>x.model?Math.max(x.model.home,x.model.draw,x.model.away):Math.max(...x.market.p)*100;
-  return score(b)-score(a);
- }).slice(0,5);
+ const now=Date.now(),selectedDay=$('matchDate')?.value||new Date().toLocaleDateString('sv-SE');
+ const picks=state.football.map(fixtureAnalysis).filter(x=>{
+  const kickoff=Date.parse(x.date||'');
+  return x.market&&Number.isFinite(kickoff)&&kickoff>now&&new Date(kickoff).toLocaleDateString('sv-SE')===selectedDay;
+ }).sort((a,b)=>Math.max(...b.market.p)-Math.max(...a.market.p)).slice(0,5);
  $('topPicksList').innerHTML=picks.map((x,i)=>{
-  const m=x.market,mod=x.model,ps=mod?[mod.home,mod.draw,mod.away]:m.p.map(v=>v*100),winner=ps.indexOf(Math.max(...ps)),names=['1 · '+x.home,'X · Oavgjort','2 · '+x.away],best=m?.best?.[winner];
-  return '<div class="entry"><div><b>'+(i+1)+'. '+esc(x.home)+' – '+esc(x.away)+'</b><small>'+esc(x.league||'Fotboll')+' · '+esc(names[winner])+'</small></div><div class="pickprob">'+Math.round(ps[winner])+'%</div><small class="pickmeta">'+(mod?'Poissonmodell · '+esc(mod.confidence||'osäkerhet ej angiven'):'Marknadsbedömning från '+m.books+' spelbolag')+(best?' · Bästa odds '+best.toFixed(2):' · Odds saknas')+'. Modellprognos är inte en spelsignal och garanterar inget utfall.</small></div>';
- }).join('')||'<div class="empty">Ingen match med tillräckligt historiskt modellunderlag eller fullständiga marknadsodds för valt datum.</div>';
+  const m=x.market,winner=m.winner,names=['1 · '+x.home,'X · Oavgjort','2 · '+x.away],best=m.best?.[winner];
+  return '<div class="entry"><div><b>'+(i+1)+'. '+esc(x.home)+' – '+esc(x.away)+'</b><small>'+esc(x.league||'Fotboll')+' · '+esc(names[winner])+'</small></div><div class="pickprob">'+Math.round(m.p[winner]*100)+'%</div><small class="pickmeta">Marknadsbedömning från '+m.books+' spelbolag'+(best?' · Bästa odds '+best.toFixed(2):'')+'. Endast kommande matcher med kompletta 1–X–2-odds visas här. Marknadsfavorit är inte automatiskt spelvärde.</small></div>';
+ }).join('')||'<div class="empty">Inga kommande matcher med kompletta 1–X–2-odds för valt datum. Modellprognoser utan marknadsodds visas inte som spelförslag.</div>';
 }
 const renderFootballBase=renderFootball;
 renderFootball=function(){renderFootballBase();renderTopPicks()};
