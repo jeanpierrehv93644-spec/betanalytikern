@@ -63,28 +63,34 @@ async function atgJson(path){
 }
 function collectAtgGames(calendar){
  const found=new Map();
- const add=(type,item)=>{
-  if(!item||typeof item!=="object")return;
-  const id=item.id||item.gameId||item.game_id;
-  if(id&&GAME_TYPES.has(String(type||item.type||item.gameType||"").toUpperCase())){
-   const t=String(type||item.type||item.gameType).toUpperCase();
-   found.set(String(id),{id:String(id),type:t,...item});
+ const types=GAME_TYPES;
+ const add=(type,item,keyHint)=>{
+  const t=String(type||item?.type||item?.gameType||item?.game_type||"").toUpperCase();
+  if(!types.has(t))return;
+  const rawId=item?.id||item?.gameId||item?.game_id||item?.game?.id||keyHint;
+  if(rawId==null)return;
+  const id=String(rawId);
+  if(!id.startsWith(t+"_")&&!/^\d+$/.test(id))return;
+  found.set(id,{...item,id,type:t});
+ };
+ const walk=(node,inheritedType="",keyHint="")=>{
+  if(Array.isArray(node)){for(const value of node)walk(value,inheritedType,"");return;}
+  if(!node||typeof node!=="object")return;
+  const ownType=String(node.type||node.gameType||node.game_type||inheritedType||"").toUpperCase();
+  const keyType=types.has(String(keyHint).toUpperCase())?String(keyHint).toUpperCase():ownType;
+  const possibleId=node.id||node.gameId||node.game_id;
+  if(types.has(keyType)&&possibleId!=null)add(keyType,node);
+  for(const [key,value] of Object.entries(node)){
+   if(types.has(key.toUpperCase())){
+    walk(value,key.toUpperCase(),"");
+   }else if(types.has(keyType)&&/^[A-Z0-9]+_\d{4}-\d{2}-\d{2}_/.test(key)){
+    add(keyType,value,key);
+   }else{
+    walk(value,keyType,key);
+   }
   }
  };
- const games=calendar.games||{};
- if(Array.isArray(games)){for(const g of games)add(g.type||g.gameType,g);}
- else for(const [type,value] of Object.entries(games)){
-  if(Array.isArray(value))value.forEach(g=>add(type,g));
-  else if(value&&typeof value==="object"){
-   if(value.id||value.gameId)add(type,value);
-   else Object.values(value).forEach(v=>Array.isArray(v)?v.forEach(g=>add(type,g)):add(type,v));
-  }
- }
- for(const track of calendar.tracks||[]){
-  const tg=track.games||{};
-  if(Array.isArray(tg))tg.forEach(g=>add(g.type||g.gameType,g));
-  else for(const [type,value] of Object.entries(tg))Array.isArray(value)?value.forEach(g=>add(type,g)):add(type,value);
- }
+ walk(calendar.games||{});
  return [...found.values()];
 }
 function atgHorse(s){
