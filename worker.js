@@ -113,17 +113,36 @@ function atgHorse(s){
  const avgPlace=validPlaces.length?validPlaces.reduce((x,y)=>x+y,0)/validPlaces.length:null;
  return {number:s.startNumber??s.number??s.postPosition??null,name:h.name||s.horseName||s.name||"Okänd häst",driver:[driver.firstName,driver.lastName].filter(Boolean).join(" ")||driver.shortName||s.driverName||null,trainer:[trainer.firstName,trainer.lastName].filter(Boolean).join(" ")||trainer.shortName||s.trainerName||null,poolPct:pct==null?null:Number(pct)>100?Number(pct)/100:Number(pct),winProbability:null,impliedOdds:result.finalOdds??s.finalOdds??s.odds??null,value:null,scratched:Boolean(result.scratched||s.scratched),form:records.slice(0,5).map(x=>x.place??(x.galloped?"g":x.disqualified?"d":"—")).join("-")||null,formSample:validPlaces.length,formAveragePlace:avgPlace==null?null:+avgPlace.toFixed(2),formWins:wins,formTop3:top3,formGallops:gallops,horseId:h.id||null,record:h.record?.time||null,money:h.money??null};
 }
-function normalizeAtgGame(g,day){
+const raceHistoryCache=new Map();
+async function enrichAtgRace(race){
+ const starts=race.starts||race.starters||race.horses||[];
+ if(starts.some(s=>(s.results?.records||s.horse?.results?.records||[]).length))return race;
+ const raceId=race.id||race.raceId||race.race_id;
+ if(!raceId)return race;
+ const cached=raceHistoryCache.get(String(raceId));
+ if(cached&&Date.now()-cached.at<30*60*1000)return cached.data;
+ try{
+  const data=await atgJson("races/"+encodeURIComponent(raceId)+"/extended");
+  const enriched={...race,...data,starts:data.starts||race.starts||race.starters||race.horses||[]};
+  raceHistoryCache.set(String(raceId),{at:Date.now(),data:enriched});
+  return enriched;
+ }catch(e){
+  raceHistoryCache.set(String(raceId),{at:Date.now(),data:race});
+  return {...race,historyError:e.message};
+ }
+}
+async function normalizeAtgGame(g,day){
  const legs=g.races||g.legs||[];
- const races=legs.map((race,i)=>{
+ const expanded=await Promise.all(legs.map(enrichAtgRace));
+ const races=expanded.map((race,i)=>{
   const starts=race.starts||race.starters||race.horses||[];
   const horses=starts.map(atgHorse),eligible=horses.filter(h=>!h.scratched&&h.formSample>=3&&h.formAveragePlace!=null);
   const score=h=>((h.formWins*3+h.formTop3*1.2)/Math.max(1,h.formSample))-h.formAveragePlace*.12-h.formGallops*.7;
   const ranked=[...eligible].sort((a,b)=>score(b)-score(a)),rankMap=new Map(ranked.map((h,index)=>[String(h.number),index+1]));
   for(const horse of horses){const rank=rankMap.get(String(horse.number));horse.formRank=rank||null;horse.formSignal=rank?(rank===1?"Starkast i tillgänglig resultatform":rank<=3?"Bland de bättre i tillgänglig resultatform":"Svagare resultatform i jämförelsen"):null;horse.analysisBasis=horse.formSample>=3?"Minst tre registrerade placeringar":"Otillräcklig historisk resultatform";}
-  return {number:race.number||i+1,name:race.name||("Avdelning "+(race.number||i+1)),startTime:race.startTime||race.scheduledStartTime||null,distance:race.distance??null,track:race.track?.name||null,horses};
+  return {id:race.id||race.raceId||null,number:race.number||i+1,name:race.name||("Avdelning "+(race.number||i+1)),startTime:race.startTime||race.scheduledStartTime||null,distance:race.distance??null,startMethod:race.startMethod||null,track:race.track?.name||null,trackCondition:race.track?.condition||null,historyError:race.historyError||null,horses};
  });
- const firstRace=legs[0]||{};
+ const firstRace=expanded[0]||{};
  return {...g,id:g.id||g.gameId||null,name:g.name||g.type||g.gameType||"Travomgång",type:g.type||g.gameType||"",date:g.date||firstRace.date||day,track:firstRace.track?.name||g.track?.name||g.track||null,races,source:"ATG Racinginfo"};
 }
 async function fetchAtgTrotting(days,gameType){
@@ -143,7 +162,7 @@ async function fetchAtgTrotting(days,gameType){
   const detail=await atgJson("games/"+encodeURIComponent(item.id));
   return normalizeAtgGame({...detail,id:item.id,type:item.type},item.day);
  }));
- const rows=settledGames.filter(x=>x.status==="fulfilled").map(x=>x.value);
+ const rows=await Promise.all(settledGames.filter(x=>x.status==="fulfilled").map(x=>x.value));
  debug.gameDetailsFailed=settledGames.filter(x=>x.status==="rejected").length;
  debug.gameIdsMatched=ids.size;
  return {games:rows.sort((a,b)=>new Date(a.date)-new Date(b.date)),debug};
@@ -152,7 +171,7 @@ async function fetchAtgTrotting(days,gameType){
 export default {async fetch(request,env){
  const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
  try{
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"3.2",footballSource:"ESPN fixtures + optional odds",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"Inte anslutet – odds kan saknas",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Viktad Poissonmodell med förklaringar"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"3.3",footballSource:"ESPN fixtures + optional odds",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"Inte anslutet – odds kan saknas",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Viktad Poissonmodell med förklaringar"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/fixtures"){
   const lp=(u.searchParams.get("league")||"all").toLowerCase(),keys=lp==="all"?Object.keys(LEAGUES):[lp];if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
