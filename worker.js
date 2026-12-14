@@ -170,12 +170,15 @@ async function attachOdds(matches,keys,apiKey){
    }).filter(Boolean);
    if(providers.length){
     m.oddsProviders=providers;m.odds=providers[0];m.oddsAvailable=providers.some(p=>p.decimal.home&&p.decimal.draw&&p.decimal.away);
-    m.oddsStatus=m.oddsAvailable?"Kompletta 1-X-2-odds hämtade.":"Ofullständiga odds – minst ett utfall saknas.";
+    const updates=providers.map(p=>p.lastUpdate).filter(Boolean).map(x=>new Date(x)).filter(x=>Number.isFinite(x.getTime()));
+    m.oddsUpdatedAt=updates.length?new Date(Math.max(...updates.map(x=>x.getTime()))).toISOString():null;
+    m.oddsAgeMinutes=m.oddsUpdatedAt?Math.max(0,Math.round((Date.now()-new Date(m.oddsUpdatedAt).getTime())/60000)):null;
+    m.oddsStatus=!m.oddsAvailable?"Ofullständiga odds – minst ett utfall saknas.":m.oddsAgeMinutes===null?"Odds hämtade men uppdateringstid saknas.":m.oddsAgeMinutes>360?"Odds äldre än sex timmar – används inte för kupongförslag.":"Kompletta odds hämtade och tidsstämplade.";
     m.oddsSource="The Odds API";
    }
   }
  }
- return {configured:true,leagues:results.map(x=>({league:x.league,events:x.events.length,error:x.error}))};
+ return {configured:true,leagues:results.map(x=>({league:x.league,events:x.events.length,error:x.error})),errors:results.filter(x=>x.error).map(x=>({league:x.league,error:x.error}))};
 }
 const ATG="https://www.atg.se/services/racinginfo/v1/api/";
 const GAME_TYPES=new Set(["V85","V75","V86","V64","V65","V5","V4"]);
@@ -378,7 +381,7 @@ async function fetchAtgBacktest(days,gameType){
 export default {async fetch(request,env){
  const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
  try{
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"4.1",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Viktad Poissonmodell med förklaringar; preliminär vid 3–4 matcher"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"5.0",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/fixtures"){
   const lp=(u.searchParams.get("league")||"all").toLowerCase(),keys=lp==="all"?Object.keys(LEAGUES):[lp];if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
