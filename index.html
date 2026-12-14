@@ -352,13 +352,41 @@ function renderTrotting(){
  $('tSummary').textContent=games.length+' omgångar · '+total+' hästar · '+ranked+' med tillräcklig historisk resultatform för ranking.';
  $('tMeta').textContent='Formindex kompletteras med en experimentell sannolikhetsfördelning och jämförelse mot streck. Vinstchansen är ännu inte kalibrerad mot historiska lopp och säkerheten är låg.';
 }
-async function fetchFootball(){const date=$('matchDate').value||new Date().toLocaleDateString('sv-SE'),league=$('league').value;const utcStart=new Date(date+'T00:00:00Z');utcStart.setUTCDate(utcStart.getUTCDate()-1);const apiStart=utcStart.toISOString().slice(0,10);const d=await api('/football/fixtures?date='+encodeURIComponent(apiStart)+'&days=2&league='+encodeURIComponent(league));const rows=arrFrom(d,['response','fixtures','data']);const dayKey=x=>{if(!x)return '';const dt=new Date(x);return Number.isNaN(dt.getTime())?'':dt.toLocaleDateString('sv-SE')};state.football=rows.filter(m=>dayKey(m.date||m.fixture?.date)===date);state.calc+=state.football.length;renderFootball();}
+async function fetchFootball(){
+ const button=$('getFootball'),list=$('footballList');
+ const date=$('matchDate').value||new Date().toLocaleDateString('sv-SE'),league=$('league').value;
+ const oldText=button?.textContent;
+ if(button){button.disabled=true;button.textContent='Hämtar matcher…';}
+ list.innerHTML='<div class="empty">Kontaktar ESPN och hämtar odds. Vänta lite…</div>';
+ try{
+  const utcStart=new Date(date+'T00:00:00Z');utcStart.setUTCDate(utcStart.getUTCDate()-1);
+  const apiStart=utcStart.toISOString().slice(0,10);
+  const d=await api('/football/fixtures?date='+encodeURIComponent(apiStart)+'&days=2&league='+encodeURIComponent(league));
+  if(d?.ok===false)throw Error(d.error||'Backend kunde inte hämta matcherna.');
+  const rows=arrFrom(d,['response','fixtures','data']);
+  const dayKey=x=>{if(!x)return '';const dt=new Date(x);return Number.isNaN(dt.getTime())?'':dt.toLocaleDateString('sv-SE')};
+  state.football=rows.filter(m=>dayKey(m.date||m.fixture?.date)===date);
+  state.calc+=state.football.length;
+  renderFootball();
+  if(!state.football.length){
+   const diag=d.oddsDiagnostics?'<br>Oddsstatus: '+esc(JSON.stringify(d.oddsDiagnostics)):'';
+   const src=(d.sourceErrors||[]).length?'<br>Datakällor: '+esc(d.sourceErrors.join(' · ')):'';
+   list.innerHTML='<div class="empty">Inga matcher hittades för '+esc(date)+'. Hämtade totalt '+rows.length+' matcher från '+esc(d.source||'datakällan')+'.'+diag+src+'<br>Prova att välja ett annat datum eller Alla fem stora ligor.</div>';
+  } else if(d.sourceErrors?.length){
+   list.insertAdjacentHTML('afterbegin','<div class="notice">Vissa ligor kunde inte hämtas: '+esc(d.sourceErrors.join(' · '))+'</div>');
+  }
+  return d;
+ }catch(e){
+  list.innerHTML='<div class="empty">Kunde inte hämta matcherna: '+esc(e.message||e)+'. Kontrollera anslutningen och försök igen.</div>';
+  throw e;
+ }finally{if(button){button.disabled=false;button.textContent=oldText||'Hämta matcher & analysera';}}
+}
 async function fetchTrotting(){const type=$('gameType').value.toUpperCase();const d=await api('/trotting/games?days='+encodeURIComponent($('days').value)+'&type='+encodeURIComponent(type));state.travDiagnostics=d.diagnostics||null;state.trotting=arrFrom(d,['games','data','response']).filter(g=>String(g.type||g.gameType||'').toUpperCase()===type);state.calc+=state.trotting.length;renderTrotting()}
 function reportText(){const f=state.football.map(fixtureAnalysis),t=state.trotting.map(trottingAnalysis),fOdds=f.filter(x=>x.hasOdds).length;let lines=['BETANALYTIKERN AI – DAGSRAPPORT','Skapad: '+new Date().toLocaleString('sv-SE'),'','FOTBOLL – STATISTIKMODELL OCH MARKNAD','Matcher hämtade: '+f.length,'Matcher med odds: '+fOdds,''];f.forEach(x=>{const m=x.market;lines.push('• '+x.home+' – '+x.away+' ('+x.league+')');if(m)lines.push('  Marknadsfavorit: '+m.labels[m.winner]+' · '+Math.round(m.p[m.winner]*100)+'% ('+m.books+' spelbolag).');else lines.push('  Ingen fullständig 1-X-2-marknad tillgänglig.');if(x.model){lines.push('  Statistikmodell: 1 '+x.model.home+'% · X '+x.model.draw+'% · 2 '+x.model.away+'% · '+(x.model.confidence||'bedömning'));lines.push('  Förklaring: '+(x.model.reasons||[]).join(' '));}else lines.push('  Statistikmodell: otillräckligt verifierat matchunderlag.');});lines.push('','TRAV','Omgångar hämtade: '+state.trotting.length,'Travrankingen bygger på historiska placeringar när minst tre resultat finns per häst. Ingen vinstchans anges utan validerad modell.','');lines.push('METOD','Fotbollssannolikheter är marginaljusterade och genomsnittliga marknadsodds. De är inte en oberoende AI-modell och innebär ingen garanti. Travets formranking är experimentell och baseras endast på tillgängliga resultatplaceringar.');return lines.join('\n')}
 function makeReport(){const text=reportText(),item={at:new Date().toISOString(),text};state.reports.unshift(item);state.reports=state.reports.slice(0,30);state.last=item.at;$('reportPreview').textContent=text;$('reportTime').textContent=new Date(item.at).toLocaleString('sv-SE');const total=state.football.length+state.trotting.length;const known=state.football.filter(x=>fixtureAnalysis(x).hasOdds).length+state.trotting.reduce((s,g)=>s+trottingAnalysis(g).withForm+trottingAnalysis(g).withOdds,0);$('coverage').textContent=total?Math.min(100,Math.round(known/Math.max(1,total)*100))+'%':'0%';persist();}
 async function runAll(){const b=$('runAll');b.disabled=true;b.textContent='Analyserar…';$('reportPreview').textContent='Kontrollerar anslutningen…';let errors=[];const connected=await checkHealth();if(!connected){errors.push('Backend kunde inte nås. Öppna Inställningar för att se anslutningsfelet.');b.disabled=false;b.textContent='▶ Kör dagens analys';$('reportPreview').textContent='ANSLUTNINGSFEL\n'+errors.join('\n');return;}$('reportPreview').textContent='Hämtar fotbollsdata och kontrollerar travkällan…';try{await fetchFootball()}catch(e){errors.push('Fotboll: '+e.message)}try{await fetchTrotting()}catch(e){errors.push('Trav: '+e.message)}state.last=new Date().toISOString();persist();renderFootball();renderTrotting();makeReport();if(errors.length){$('reportPreview').textContent+='\n\nDATASOURCE-STATUS\n'+errors.join('\n');}else{$('reportPreview').textContent+='\n\nKörningen är klar.';}b.disabled=false;b.textContent='▶ Kör dagens analys'}
 function renderArchive(){$('reportArchive').innerHTML=state.reports.map((r,i)=>`<div class="entry"><div class="entrytop"><b>Analysrapport ${state.reports.length-i}</b><small>${new Date(r.at).toLocaleString('sv-SE')}</small></div><button style="margin-top:9px" data-report="${i}">Visa rapport</button></div>`).join('')||'<div class="empty">Inga rapporter sparade.</div>';document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{$('reportPreview').textContent=state.reports[Number(b.dataset.report)].text;tab('dash')})}
-$('runAll').onclick=runAll;$('makeReport').onclick=makeReport;$('getFootball').onclick=async()=>{try{await fetchFootball();persist()}catch(e){$('footballList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}};$('getTrotting').onclick=async()=>{try{await fetchTrotting();persist()}catch(e){$('trottingList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}};
+$('runAll').onclick=runAll;$('makeReport').onclick=makeReport;$('getFootball').onclick=async()=>{try{await fetchFootball();persist()}catch(e){persist()}};$('getTrotting').onclick=async()=>{try{await fetchTrotting();persist()}catch(e){$('trottingList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}};
 $('runBacktest').onclick=async()=>{
  const b=$('runBacktest'),out=$('backtestReport'),type=$('gameType').value.toUpperCase();
  b.disabled=true;b.textContent='Testar historiska lopp…';out.textContent='Hämtar historiska omgångar och kontrollerar modellens prognoser mot faktiska resultat.';
