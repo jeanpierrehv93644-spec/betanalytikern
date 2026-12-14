@@ -145,7 +145,8 @@ async function attachOdds(matches,keys,apiKey){
   byTeamDate.set(key,m);
   m.oddsStatus="Ingen matchande marknadsnotering hittades ännu.";
  }
- const oddsKeys=keys.filter(key=>LEAGUES[key]?.oddsKey);\n const results=await Promise.all(oddsKeys.map(async key=>{
+ const oddsKeys=keys.filter(key=>LEAGUES[key]?.oddsKey);
+ const results=await Promise.all(oddsKeys.map(async key=>{
   try{
    const l=LEAGUES[key];if(!l.oddsKey)return {league:key,events:[],error:null};const url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?regions=eu&markets=h2h&oddsFormat=decimal";
    const events=await getJson(url,{"x-api-key":apiKey});
