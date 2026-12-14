@@ -211,10 +211,47 @@ html,body{background:#f3f6fc!important;color:#14213a!important}body{background:l
 input,select{background:#f8faff!important;color:#172541!important;border-color:#d9e2ef!important}label{color:#66758d!important}.report{background:#f7f9fd!important;color:#24344f!important;border-color:#dfe7f1!important}.notice{background:#fff8e9!important;color:#805d20!important;border-color:#f0d9a6!important}.empty{background:#f8faff!important;color:#66758d!important;border-color:#d9e2ef!important}.foot{color:#8794a8!important}
 @media(max-width:700px){.wrap{padding:12px 12px 94px!important}.hero{padding:25px 19px!important;border-radius:23px!important}.hero h2,.hero h2 span{font-size:clamp(37px,10vw,47px)!important}.nav{position:fixed!important;left:10px!important;right:10px!important;bottom:10px!important;top:auto!important;z-index:9999!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;padding:7px!important;gap:3px!important;background:#ffffffed!important;backdrop-filter:blur(20px)!important;box-shadow:0 10px 35px #1a2e4d28!important}.nav button{font-size:9px!important;padding:10px 2px!important;color:#687791!important}.nav button.active{color:#fff!important}.metric{background:#fff!important}}
 
+
+/* BetAnalytikern 5.2 — simplified app navigation and home */
+.hero{padding:26px 30px!important;border-radius:22px!important;min-height:0!important}
+.hero h2{font-size:clamp(28px,4.5vw,42px)!important;line-height:1.08!important;margin:10px 0!important}
+.hero p{font-size:14px!important;max-width:570px!important;margin:8px 0 16px!important}
+.hero-art,.hero-test{display:none!important}
+.hero-foot{margin-top:16px!important;padding-top:12px!important}
+.nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;padding:7px!important;border-radius:16px!important}
+.nav button{min-width:0!important;padding:11px 5px!important;font-size:12px!important;text-align:center!important}
+#dash>.grid{display:none!important}
+#dash>.two{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#dash>.two .card{min-height:150px!important}
+#dash>.card{margin-top:12px!important}
+#dash>.notice{display:none!important}
+.card,.metric{border-radius:16px!important}
+.section{margin:12px 0!important}
+.sectionhead{margin-bottom:8px!important}
+.entry{padding:12px!important}
+.foot{padding:22px 0 30px!important}
+@media(max-width:700px){
+ .wrap{padding:10px 12px 94px!important}
+ .top{padding:8px 0 12px!important;margin-bottom:10px!important}
+ .brand h1{font-size:16px!important}.brand p{font-size:9px!important}
+ .status{font-size:9px!important;padding:6px 8px!important}
+ .hero{padding:21px 17px!important;border-radius:19px!important}
+ .hero h2{font-size:32px!important;letter-spacing:-.045em!important}
+ .hero p{font-size:12px!important;line-height:1.55!important}
+ .hero .actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+ .hero .actions button{min-height:44px!important;padding:10px 8px!important;font-size:11px!important}
+ .hero-foot{font-size:9px!important;gap:8px!important}
+ .nav{position:fixed!important;left:10px!important;right:10px!important;bottom:10px!important;top:auto!important;z-index:9999!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;background:#fff!important;border:1px solid #dce4f0!important;box-shadow:0 10px 30px #172b4d25!important;backdrop-filter:blur(18px)!important;margin:0!important}
+ .nav button{font-size:9px!important;padding:10px 2px!important;white-space:normal!important}
+ #dash>.two{grid-template-columns:1fr!important}
+ #dash>.two .card{min-height:0!important;padding:15px!important}
+ .card{padding:14px!important}
+}
+
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
-<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--green)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · MATCH & RACE LAB</p></div></div><div class="status" id="conn"><i></i>Backend ej testad</div></header>
-<section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> LIVE ANALYSIS ENGINE <span class="hero-tag">V3 · PRO</span></div><h2>DATA. ANALYS.<br><span class="hero-accent">ÖVERTAG.</span></h2><p>Din personliga analyscentral för fotboll och trav. Hitta värde med statistik, form och verifierade odds.</p><div class="actions"><button class="primary" id="runAll">▶ Starta dagens analys</button><button class="ghost" id="makeReport">Visa analysrapport</button></div><div class="hero-foot"><span>⚡ Data först. Beslut sedan.</span><span id="lastRun">Ingen analys körd ännu</span></div></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="hero-emblem">BA<span>AI</span></div><div class="art-caption">INTELLIGENCE<br><b>BUILT ON DATA</b></div></div><div class="hero-test"><button id="quickTest">Testa backend</button><span id="quickTestMsg">Kontrollera anslutningen</span></div></section>
-<nav class="nav"><button class="active" data-tab="dash">Översikt</button><button data-tab="football">⚽ Fotboll</button><button data-tab="trotting">🏇 Trav</button><button data-tab="reports">Rapporter</button><button data-tab="settings">Inställningar</button></nav>
+<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--green)">ANALYTIKERN</span> <em>AI</em></h1><p>FOTBOLL · TRAV · ANALYS</p></div></div><div class="status" id="conn"><i></i>Backend ej testad</div></header>
+<section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> DIN ANALYSÖVERSIKT</div><h2>Dagens analyser.<br><span class="hero-accent">Samlat på ett ställe.</span></h2><p>Se dagens matcher, travomgångar och analyser. Vi visar bara slutsatser som datan ger stöd för.</p><div class="actions"><button class="primary" id="runAll">Uppdatera dagens data</button><button class="ghost" id="makeReport">Se rapporten</button></div><div class="hero-foot"><span>⚡ Data först. Beslut sedan.</span><span id="lastRun">Ingen analys körd ännu</span></div></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="hero-emblem">BA<span>AI</span></div><div class="art-caption">INTELLIGENCE<br><b>BUILT ON DATA</b></div></div><div class="hero-test"><button id="quickTest"></button><span id="quickTestMsg">Kontrollera anslutningen</span></div></section>
+<nav class="nav"><button class="active" data-tab="dash">Hem</button><button data-tab="football">⚽ Fotboll</button><button data-tab="trotting">🏇 Trav</button><button data-tab="reports">Rapport</button><button data-tab="settings">Mer</button></nav>
 <section id="dash"><div class="grid"><div class="metric"><div class="k">MATCHER HÄMTADE</div><strong id="matchN">—</strong><small>Senaste körning</small></div><div class="metric"><div class="k">TRAVOMGÅNGAR</div><strong id="raceN">—</strong><small>Senaste körning</small></div><div class="metric"><div class="k">BERÄKNINGAR</div><strong id="calcN">0</strong><small>Faktiskt genomförda</small></div><div class="metric"><div class="k">DATATÄCKNING</div><strong id="coverage">0%</strong><small>Obligatoriska analysfält</small></div></div>
 <div class="section two"><div class="card"><div class="sectionhead"><h3>⚽ Fotbollsanalys</h3><span class="pill" id="fBadge">Väntar</span></div><p id="fSummary">Kör analysen för att hämta dagens matcher.</p><div class="bar"><span id="fBar"></span></div><div class="tiny" id="fMeta" style="margin-top:8px">Odds och lagstatistik krävs för sannolikhetsmodell.</div></div><div class="card"><div class="sectionhead"><h3>🏇 Travanalys</h3><span class="pill warn" id="tBadge">Väntar</span></div><p id="tSummary">Kör analysen för att hämta kommande omgångar.</p><div class="bar"><span id="tBar"></span></div><div class="tiny" id="tMeta" style="margin-top:8px">Startlistor, hästdata och odds krävs för ranking.</div></div></div>
 <div class="section card" id="topPicks"><div class="sectionhead"><h3>★ Dagens starkaste favoriter</h3><span class="tiny">Marknadsbaserad ranking</span></div><div id="topPicksList" class="list"><div class="empty">Hämta matcher för att rangordna favoriter.</div></div></div>\n<div class="section card"><div class="sectionhead"><h3>Senaste automatiska rapport</h3><span class="tiny" id="reportTime">Ingen rapport</span></div><div id="reportPreview" class="report">Kör dagens analys för att skapa en rapport. Appen kommer inte hitta på sannolikheter om datakällorna saknar underlag.</div><div class="actions" style="margin-top:10px"><button id="copyReport">Kopiera rapport</button><button id="downloadReport">Ladda ned rapport</button></div></div>
