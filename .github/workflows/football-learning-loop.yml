@@ -1,0 +1,33 @@
+name: Scheduled football learning loop
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: football-learning-loop
+  cancel-in-progress: false
+jobs:
+  collect-and-evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Collect forecasts and settle results
+        run: node scripts/football-learning-loop.mjs
+      - name: Save history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/football-history.json
+          if git diff --cached --quiet; then
+            echo "No history changes to save."
+          else
+            git commit -m "Update automated football forecast history"
+            git push
+          fi
