@@ -18,9 +18,18 @@ function getOdds(event){
  return {provider:o.provider?.displayName||o.provider?.name||"ESPN odds feed",format:"American",home:h==null?null:String(h),draw:d==null?null:String(d),away:a==null?null:String(a),decimal:{home:decimalOdds(h),draw:decimalOdds(d),away:decimalOdds(a)}};
 }
 async function fetchLeague(key,from,to){
- const l=LEAGUES[key],u="https://site.api.espn.com/apis/site/v2/sports/soccer/"+l.code+"/scoreboard?dates="+from+"-"+to+"&limit=100";
- const r=await fetch(u,{headers:{Accept:"application/json"}});if(!r.ok)throw Error(l.name+" HTTP "+r.status);
- const p=await r.json();return (Array.isArray(p.events)?p.events:[]).map(e=>{
+ const l=LEAGUES[key],all=[];
+ // ESPN's public scoreboard is more reliable with one calendar date per request than a date range.
+ const start=new Date(from.slice(0,4)+"-"+from.slice(4,6)+"-"+from.slice(6,8)+"T00:00:00Z");
+ const end=new Date(to.slice(0,4)+"-"+to.slice(4,6)+"-"+to.slice(6,8)+"T00:00:00Z");
+ for(let day=new Date(start);day<=end;day.setUTCDate(day.getUTCDate()+1)){
+  const date=dateKey(day),u="https://site.api.espn.com/apis/site/v2/sports/soccer/"+l.code+"/scoreboard?dates="+date+"&limit=100";
+  const r=await fetch(u,{headers:{Accept:"application/json"}});
+  if(!r.ok)throw Error(l.name+" HTTP "+r.status);
+  const p=await r.json();if(Array.isArray(p.events))all.push(...p.events);
+ }
+ const unique=[...new Map(all.map(e=>[e.id,e])).values()];
+ return unique.map(e=>{
   const c=e.competitions?.[0]||{},ts=c.competitors||[],h=ts.find(x=>x.homeAway==="home")||ts[0]||{},a=ts.find(x=>x.homeAway==="away")||ts[1]||{},odds=getOdds(e);
   return {id:e.id,league:l.name,leagueCode:key,home:h.team?.displayName||h.team?.name||"Okänt hemmalag",away:a.team?.displayName||a.team?.name||"Okänt bortalag",date:e.date||c.date||null,status:c.status?.type?.shortDetail||e.status?.type?.shortDetail||"Okänd status",state:c.status?.type?.state||"pre",score:c.status?.type?.completed?(h.score||"0")+"-"+(a.score||"0"):null,odds,oddsAvailable:Boolean(odds),source:"ESPN public scoreboard"};
  });
