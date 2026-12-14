@@ -202,20 +202,24 @@ async function fetchAtgBacktest(days,gameType){
   const batch=await Promise.allSettled(dates.slice(i,i+5).map(async day=>({day,data:await atgJson("calendar/day/"+day)})));
   calendars.push(...batch.filter(x=>x.status==="fulfilled").map(x=>x.value));
  }
- const gameMap=new Map(),calendarDiagnostics=[];
- function walk(node,day){
-  if(!node||typeof node!=="object")return;
-  if(Array.isArray(node)){for(const x of node)walk(x,day);return;}
+ const gameMap=new Map(),raceMap=new Map(),calendarDiagnostics=[];
+ function walk(node,day,gameId=null){
+  if(!node||typeof node!=="object"){
+   if(typeof node==="string"&&/^\\d{4}-\\d{2}-\\d{2}_\\d+_\\d+$/.test(node))raceMap.set(node,{id:node,day,gameId});
+   return;
+  }
+  if(Array.isArray(node)){for(const x of node)walk(x,day,gameId);return;}
   const id=node.id||node.gameId||node.game_id;
-  if(id&&String(id).toUpperCase().startsWith(gameType+"_"))gameMap.set(String(id),{id:String(id),day});
-  for(const v of Object.values(node))if(v&&typeof v==="object")walk(v,day);
+  if(id&&String(id).toUpperCase().startsWith(gameType+"_")){gameId=String(id);gameMap.set(gameId,{id:gameId,day});}
+  if(id&&/^\\d{4}-\\d{2}-\\d{2}_\\d+_\\d+$/.test(String(id)))raceMap.set(String(id),{id:String(id),day,gameId});
+  for(const v of Object.values(node))if(v&&typeof v==="object")walk(v,day,gameId);else if(typeof v==="string")walk(v,day,gameId);
  }
  for(const {day,data} of calendars){
-  const games=data.games||{},selected=games[gameType]??games[gameType.toLowerCase()]??null,before=gameMap.size;
+  const games=data.games||{},selected=games[gameType]??games[gameType.toLowerCase()]??null,before=gameMap.size,raceBefore=raceMap.size;
   if(selected)walk(selected,day);
-  calendarDiagnostics.push({day,gameKeys:Object.keys(games),selectedCount:gameMap.size-before,selectedShape:Array.isArray(selected)?"array":typeof selected});
+  calendarDiagnostics.push({day,gameKeys:Object.keys(games),selectedCount:gameMap.size-before,raceIdsFromCalendar:raceMap.size-raceBefore,selectedShape:Array.isArray(selected)?"array":typeof selected});
  }
- const gameList=[...gameMap.values()].slice(0,30),raceMap=new Map(),gameFailures=[];
+ const gameList=[...gameMap.values()].slice(0,30),gameFailures=[];
  for(let i=0;i<gameList.length;i+=4){
   const batch=await Promise.allSettled(gameList.slice(i,i+4).map(async item=>{
    const data=await atgJson("games/"+encodeURIComponent(item.id)),root=data.game||data.data?.game||data;
