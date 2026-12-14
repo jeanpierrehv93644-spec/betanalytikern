@@ -705,6 +705,7 @@ function renderLiveTips(){
 }
 function renderLiveScoreboard(){
  renderLiveTips();
+ renderAiCouponCandidates();
  const live=$('v12LiveList'),upcoming=$('openingHeroMatches');if(!live||!upcoming)return;
  $('v12LiveCount').textContent=liveBoard.live.length?liveBoard.live.length+' PÅGÅR':'INGA LIVE NU';
  $('v12UpcomingCount').textContent=liveBoard.upcoming.length+' MATCHER';
