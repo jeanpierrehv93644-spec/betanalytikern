@@ -211,8 +211,13 @@ async function fetchAtgBacktest(days,gameType){
   const batch=await Promise.allSettled(selected.slice(i,i+3).map(async item=>({item,data:await atgJson("games/"+encodeURIComponent(item.id))})));
   gameRows.push(...batch.filter(x=>x.status==="fulfilled").map(x=>x.value));
  }
- const raceRows=[];
- for(const {item,data} of gameRows)for(const race of data.races||[])raceRows.push({gameId:item.id,date:item.day,race});
+ const raceRows=[],raceShapeDiagnostics=[];
+ for(const {item,data} of gameRows){
+  const game=data.game||data.data?.game||data;
+  const races=game.races||game.legs||game.events||data.races||data.legs||data.events||[];
+  raceShapeDiagnostics.push({gameId:item.id,topKeys:Object.keys(data||{}).slice(0,20),raceCount:Array.isArray(races)?races.length:0});
+  if(Array.isArray(races))for(const race of races)raceRows.push({gameId:item.id,date:item.day,race});
+ }
  const results=[],skipped={noStarters:0,noHistory:0,noResults:0,lowCoverage:0,noWinner:0},marketRows=[];
  for(let i=0;i<raceRows.length;i+=4){
   const batch=await Promise.allSettled(raceRows.slice(i,i+4).map(async row=>{
@@ -250,7 +255,7 @@ async function fetchAtgBacktest(days,gameType){
   for(const x of batch)if(x.status==="fulfilled"){if(x.value?.skip)skipped[x.value.skip]++;else if(x.value){results.push(x.value);if(x.value.hasMarket)marketRows.push(x.value)}}else skipped.noResults++;
  }
  const n=results.length,m=marketRows.length,avg=(rows,k)=>rows.length?+(rows.reduce((s,x)=>s+(x[k]?1:0),0)/rows.length*100).toFixed(1):null;
- return {ok:true,source:"ATG Racinginfo historiska resultat",type:gameType,lookbackDays:days,gamesFound:ids.size,gamesChecked:gameRows.length,racesChecked:raceRows.length,validRaces:n,marketComparableRaces:m,modelWinRate:avg(results,"modelWin"),marketFavoriteWinRate:avg(marketRows,"marketWin"),modelTop3Rate:avg(results,"modelTop3"),marketFavoriteTop3Rate:avg(marketRows,"marketTop3"),meanBrier:n?+(results.reduce((s,x)=>s+x.brier,0)/n).toFixed(4):null,coverage:n&&raceRows.length?+(n/raceRows.length*100).toFixed(1):0,skipped,results:results.slice(0,40),limitations:["Formmodellen kan testas utan historisk streckdata; marknadsjämförelse visas bara för lopp där streckdata finns.","Endast lopp där minst 80% av de aktiva hästarna har minst tre historiska placeringar ingår.","Detta är ett första historiskt test, inte bevis på framtida avkastning."]};
+ return {ok:true,source:"ATG Racinginfo historiska resultat",type:gameType,lookbackDays:days,gamesFound:ids.size,gamesChecked:gameRows.length,gameDetailFailures:selected.length-gameRows.length,racesChecked:raceRows.length,raceShapeDiagnostics,validRaces:n,marketComparableRaces:m,modelWinRate:avg(results,"modelWin"),marketFavoriteWinRate:avg(marketRows,"marketWin"),modelTop3Rate:avg(results,"modelTop3"),marketFavoriteTop3Rate:avg(marketRows,"marketTop3"),meanBrier:n?+(results.reduce((s,x)=>s+x.brier,0)/n).toFixed(4):null,coverage:n&&raceRows.length?+(n/raceRows.length*100).toFixed(1):0,skipped,results:results.slice(0,40),limitations:["Formmodellen kan testas utan historisk streckdata; marknadsjämförelse visas bara för lopp där streckdata finns.","Endast lopp där minst 80% av de aktiva hästarna har minst tre historiska placeringar ingår.","Detta är ett första historiskt test, inte bevis på framtida avkastning."]};
 }
 export default {async fetch(request,env){
  const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
