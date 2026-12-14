@@ -313,7 +313,19 @@ if(tabNav){
     b.addEventListener('pointerup',()=>tab(b.dataset.tab));
   });
 }
-async function api(path){if(!base())throw Error('Ange Cloudflare Worker-adressen under Inställningar.');const r=await fetch(base()+path,{cache:'no-store'});const txt=await r.text();let data;try{data=JSON.parse(txt)}catch{throw Error('Backend returnerade inte giltig JSON.')}if(!r.ok)throw Error(data.error||('Serverfel '+r.status));return data}
+async function api(path){
+ const configured=base(),candidates=[...new Set([configured,DEFAULT_API].filter(Boolean))];let lastError=null;
+ for(const url of candidates){
+  try{
+   const r=await fetch(url+path,{cache:'no-store'}),txt=await r.text();let data;
+   try{data=JSON.parse(txt)}catch{throw Error('Backend returnerade inte giltig JSON.')}
+   if(!r.ok)throw Error(data.error||('Serverfel '+r.status));
+   if(url!==configured){$('apiBase').value=url;localStorage.setItem('ba3base',url);$('settingsMsg').textContent='Standardanslutningen återställdes automatiskt.';}
+   return data;
+  }catch(e){lastError=e;}
+ }
+ throw lastError||Error('Kunde inte nå backend.');
+}
 function arrFrom(d,keys){for(const k of keys)if(Array.isArray(d?.[k]))return d[k];return Array.isArray(d)?d:[]}
 function num(...xs){for(const x of xs){const n=Number(x);if(Number.isFinite(n)&&n>0)return n}return null}
 function fixtureAnalysis(raw){const m=raw&&typeof raw==='object'?raw:{};const home=m.home||m.teams?.home?.name||m.home?.name||'Hemmalag',away=m.away||m.teams?.away?.name||m.away?.name||'Bortalag',date=m.date||m.fixture?.date||'',providers=Array.isArray(m.oddsProviders)?m.oddsProviders:(m.odds&&typeof m.odds==='object'?[m.odds]:[]),odds=providers.filter(o=>o&&typeof o==='object').map(o=>({provider:o.provider||'Oddsleverantör ej angiven',home:num(o.decimal?.home),draw:num(o.decimal?.draw),away:num(o.decimal?.away)})).filter(o=>o.home||o.draw||o.away),valid=odds.filter(o=>o.home&&o.draw&&o.away);let market=null;if(valid.length){const rows=valid.map(o=>{const a=[1/o.home,1/o.draw,1/o.away],sum=a.reduce((x,y)=>x+y,0);return a.map(v=>v/sum)});const p=[0,1,2].map(i=>rows.reduce((z,r)=>z+r[i],0)/rows.length);const best=[Math.max(...valid.map(o=>o.home)),Math.max(...valid.map(o=>o.draw)),Math.max(...valid.map(o=>o.away))];market={p,best,labels:['1 · '+home,'X · Oavgjort','2 · '+away],winner:p.indexOf(Math.max(...p)),books:valid.length}}return {home,away,date,hasOdds:odds.length>0,odds,market,model:m.model&&typeof m.model==='object'?m.model:null,modelError:m.modelError||'',injuries:m.injuries&&typeof m.injuries==='object'?m.injuries:null,lineups:m.lineups&&typeof m.lineups==='object'?m.lineups:null,league:typeof m.league==='string'?m.league:m.league?.name||'',status:m.status||m.fixture?.status?.short||''}}
