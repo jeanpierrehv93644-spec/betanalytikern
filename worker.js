@@ -96,7 +96,8 @@ async function enrich(matches,leagueKeys){
  await Promise.all(keys.map(async key=>{
   const subset=selected.filter(m=>m.leagueCode===key);if(!subset.length)return;
   try{
-   const formLeague=LEAGUES[key].formCode||LEAGUES[key].code;\n   const formMap=await recentLeagueForms(formLeague).catch(()=>new Map());
+   const formLeague=LEAGUES[key].formCode||LEAGUES[key].code;
+   const formMap=await recentLeagueForms(formLeague).catch(()=>new Map());
    const needIds=[...new Set(subset.flatMap(m=>[String(m.homeTeamId||""),String(m.awayTeamId||"")]).filter(Boolean))];
    const missing=needIds.filter(id=>!formMap.get(id));
    await Promise.all(missing.map(async id=>{try{const f=await teamForm(formLeague,id);if(f)formMap.set(id,f);}catch{}}));
