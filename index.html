@@ -723,9 +723,9 @@ function renderLiveScoreboard(){
    const os=[Number(odds.decimal.home),Number(odds.decimal.draw),Number(odds.decimal.away)];
    if(os.every(v=>Number.isFinite(v)&&v>1)){
     const raw=os.map(v=>1/v),sum=raw.reduce((x,y)=>x+y,0),market=raw.map(v=>v/sum);
-    const edges=probs.map((p,i)=>({edge:p/100-market[i],ev:(p/100)*os[i]-1,odd:os[i]})).sort((x,y)=>y.edge-x.edge);
+    const edges=probs.map((p,i)=>({i,edge:p/100-market[i],ev:(p/100)*os[i]-1,odd:os[i]})).sort((x,y)=>y.edge-x.edge);
     const best=edges[0];
-    if(best.edge>=.04&&best.ev>0){valueText='SPELVÄRDE KANDIDAT · '+labels[probs.indexOf(best===edges[0]?probs[edges.indexOf(best)]:0)] ;valueText='SPELVÄRDE KANDIDAT · '+['1','X','2'][os.indexOf(best.odd)]+' · EV +'+(best.ev*100).toFixed(1)+'%';valueClass='positive';}
+    if(best.edge>=.04&&best.ev>0){valueText='SPELVÄRDE KANDIDAT · '+['1','X','2'][best.i]+' · EV +'+(best.ev*100).toFixed(1)+'%';valueClass='positive';}
     else {valueText='INGET TYDLIGT SPELVÄRDE – AVSTÅ';valueClass='neutral';}
    }
   }
