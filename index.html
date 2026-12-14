@@ -531,6 +531,54 @@ button{border-radius:7px;font-size:10px}.notice{border-radius:8px;font-size:9px}
 }
 
 
+
+/* VERSION 13.0 — sports centre first */
+.v11-main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:14px 0 20px;align-items:stretch}
+.v11-intel{grid-row:1;width:100%;padding:20px 22px 15px;border-color:#78965b88;background:radial-gradient(ellipse at 82% 0%,#b9ef6312,transparent 42%),linear-gradient(145deg,#14272bfa,#08121bf7);box-shadow:0 18px 60px #0008,inset 0 1px #ffffff18}
+.v11-intel-head{font-size:9px;padding-bottom:14px}
+.v12-scoreboard{padding-top:14px}
+.v12-score-head>div{font-size:11px}
+.v12-score-head>span,.v12-upcoming-head span{font-size:9px}
+.v12-live-list{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));column-gap:18px}
+.v12-live-match{padding:14px 8px;border:1px solid #ffffff12;border-radius:9px;background:#ffffff05;margin:6px 0}
+.v12-live-teams b{font-size:13px}
+.v12-live-teams small{font-size:9px}
+.v12-score-box strong{font-size:27px}
+.v12-score-box small{font-size:9px}
+.v12-live-none{font-size:11px;padding:18px 4px}
+.v12-upcoming-head{padding-top:16px;margin-top:12px}
+.v12-upcoming-card{padding:11px 0 12px}
+.v12-upcoming-row b{font-size:11px}
+.v12-upcoming-row span,.v12-match-meta{font-size:9px}
+.v12-match-facts span{font-size:8px}
+.v12-match-more summary,.v12-match-more p{font-size:9px}
+.v12-tips-panel{margin-top:13px;padding:13px 15px;border:1px solid #b9ef6338;border-radius:10px;background:linear-gradient(110deg,#b9ef630d,#ffffff04)}
+.v12-tips-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#b9ef63;font-size:9px;font-weight:900;letter-spacing:.15em}
+.v12-tips-head b{font-size:8px;color:#91a69e}
+.v12-tip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.v12-tip{padding:10px 11px;border:1px solid #ffffff16;border-radius:8px;background:#07110ee0}
+.v12-tip strong{display:block;color:#f1f7ed;font-size:11px}
+.v12-tip .v12-tip-pick{margin:5px 0;color:#b9ef63;font-size:10px;font-weight:850}
+.v12-tip small{display:block;color:#94aaa0;font-size:8px;line-height:1.5}
+.v12-tip-empty{font-size:9px;color:#9eb0a7;line-height:1.6}
+.v11-intro{grid-row:2;padding:10px 0 0}
+.v11-intro h2{font-size:clamp(38px,5vw,58px);margin:8px 0}
+.v11-intro p{max-width:680px}
+.v11-kpis{margin-top:16px}
+.v11-bottomline{margin-top:10px}
+@media(max-width:760px){
+ .v11-main{gap:13px;padding:8px 0 14px}
+ .v11-intel{padding:14px 12px 12px;border-radius:12px}
+ .v12-live-list{grid-template-columns:1fr}
+ .v12-live-match{padding:11px 8px}
+ .v12-live-teams b{font-size:12px}
+ .v12-score-box strong{font-size:25px}
+ .v12-tip-grid{grid-template-columns:1fr}
+ .v12-match-facts span{font-size:7px}
+ .v11-intro h2{font-size:42px}
+ .v11-intro p{font-size:11px}
+}
+
 /* VERSION 12.0 — live-first match centre */
 .v12-scoreboard{padding:10px 0 0}.v12-score-head,.v12-upcoming-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.v12-score-head>div{display:flex;align-items:center;gap:8px;color:#e8f2eb;font-size:8px;letter-spacing:.16em}.v12-score-head>span,.v12-upcoming-head span{font-size:7px;color:#8da69c;letter-spacing:.12em;font-weight:850}.v12-score-head>span{color:#b9ef63}.v12-live-list,.v12-upcoming-list{display:grid;gap:0}.v12-live-match{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 0;border-bottom:1px solid #ffffff17}.v12-live-teams{display:flex;flex-direction:column;gap:4px;min-width:0}.v12-live-teams b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eaf1eb;font-size:10px;font-weight:800}.v12-live-teams small{color:#819891;font-size:7px}.v12-score-box{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:53px}.v12-score-box strong{color:#f3f8f2;font-size:22px;line-height:1;font-weight:900;letter-spacing:-.05em}.v12-score-box small{color:#b9ef63;font-size:7px;font-weight:900;letter-spacing:.1em}.v12-live-none{padding:12px 0;color:#90a59d;font-size:8px;line-height:1.55}.v12-upcoming-head{padding:11px 0 3px;border-top:1px solid #ffffff20;margin-top:3px}.v12-upcoming-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #ffffff10}.v12-upcoming-row b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d9e5df;font-size:8px}.v12-upcoming-row span{flex:none;color:#b9ef63;font-size:8px;font-weight:850}.v12-updated{padding-top:8px;color:#718982;font-size:6px;letter-spacing:.08em}
 @media(max-width:760px){.v12-scoreboard{padding-top:8px}.v12-score-head>div{font-size:7px}.v12-score-head>span,.v12-upcoming-head span{font-size:6px}.v12-live-match{padding:8px 0}.v12-live-teams b{font-size:9px}.v12-score-box strong{font-size:20px}.v12-live-none{font-size:7px}.v12-upcoming-row{padding:6px 0}.v12-upcoming-row b,.v12-upcoming-row span{font-size:7px}.v12-updated{font-size:6px}}
@@ -549,7 +597,7 @@ button{border-radius:7px;font-size:10px}.notice{border-radius:8px;font-size:9px}
  <div class="v11-atmosphere"><div class="v11-light"></div><div class="v11-grid"></div><div class="v11-scan"></div></div>
  <div class="v11-topline"><div class="v11-brandline"><span class="v11-mark">BA<span>11</span></span><span><b>BETANALYTIKERN</b><small>SPORTS INTELLIGENCE PLATFORM</small></span></div><div class="v11-session"><i class="pulse-dot"></i> ANALYSSYSTEM <span>/</span> <span id="heroDate"></span></div><span class="v11-edition">RELEASE 11.0</span></div>
  <div class="v11-main"><div class="v11-intro"><div class="v11-overline"><span></span> DATA-DRIVEN SPORTS ANALYSIS</div><h2>FIND THE<br><em>EDGE.</em></h2><p>Två sporter. En analysmotor. Se vad marknaden missar – och när underlaget säger att du ska avstå.</p><div class="v11-actions"><button class="primary" id="runAll">KÖR DAGENS ANALYS <span>↗</span></button><button class="v11-report" id="makeReport">ÖPPNA RAPPORT <span>↗</span></button></div><div class="v11-kpis"><div><b id="stageMatchCount">—</b><span>FOTBOLLSMATCHER</span></div><div><b id="stageRaceCount">—</b><span>TRAVOMGÅNGAR</span></div><div><b id="stageSignalCount">—</b><span>AVVIKELSER ATT GRANSKA</span></div></div></div>
- <div class="v11-intel"><div class="v11-intel-head"><span><i class="pulse-dot"></i> LIVE INTELLIGENCE</span><span id="openingFeedStatus">WAITING FOR DATA</span></div><div class="v12-scoreboard"><div class="v12-score-head"><div><i class="pulse-dot"></i><b>LIVE SCORE</b></div><span id="v12LiveCount">SÖKER MATCHER</span></div><div class="v12-live-list" id="v12LiveList"><div class="v11-empty">Hämtar aktuella matchställningar…</div></div><div class="v12-upcoming-head"><span>KOMMANDE IDAG</span><span id="v12UpcomingCount">—</span></div><div class="v12-upcoming-list" id="openingHeroMatches"><div class="v11-empty">Hämtar spelschemat…</div></div><div class="v12-updated" id="v12Updated">Senaste kontroll: —</div></div><div class="v11-intel-footer"><div><span>ENGINE STATUS</span><b id="openingSystemStatus">STANDBY</b></div><div><span>ANALYSES RUN</span><b id="openingCalcCount">0</b></div><div class="v11-engine-glyph"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div>
+ <div class="v11-intel"><div class="v11-intel-head"><span><i class="pulse-dot"></i> LIVE INTELLIGENCE</span><span id="openingFeedStatus">WAITING FOR DATA</span></div><div class="v12-scoreboard"><div class="v12-score-head"><div><i class="pulse-dot"></i><b>LIVE SCORE</b></div><span id="v12LiveCount">SÖKER MATCHER</span></div><div class="v12-live-list" id="v12LiveList"><div class="v11-empty">Hämtar aktuella matchställningar…</div></div><div class="v12-tips-panel"><div class="v12-tips-head"><span>AI EDGE RADAR</span><b id="v12TipCount">ANALYSERAR</b></div><div id="v12Tips"><div class="v12-tip-empty">Jämför modell, odds och datakvalitet…</div></div></div><div class="v12-upcoming-head"><span>KOMMANDE IDAG</span><span id="v12UpcomingCount">—</span></div><div class="v12-upcoming-list" id="openingHeroMatches"><div class="v11-empty">Hämtar spelschemat…</div></div><div class="v12-updated" id="v12Updated">Senaste kontroll: —</div></div><div class="v11-intel-footer"><div><span>ENGINE STATUS</span><b id="openingSystemStatus">STANDBY</b></div><div><span>ANALYSES RUN</span><b id="openingCalcCount">0</b></div><div class="v11-engine-glyph"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div>
  <div class="v11-bottomline"><div class="v11-stream-tag"><i class="pulse-dot"></i> DATA STREAM</div><div class="v11-stream"><div class="feed-content" id="openingTicker">FOOTBALL / TROTTING / ODDS / FORM / MARKET INTELLIGENCE</div></div><div class="stage-sync" id="lastRun">Ingen analys körd ännu</div></div>
  <div class="v11-tools"><button id="quickTest">TESTA BACKEND</button><span id="quickTestMsg">Kontrollera anslutningen</span><span class="v11-tool-note">DATA FÖRST. BESLUT SEDAN.</span></div>
 </section>
@@ -626,7 +674,31 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{ret
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const DEFAULT_API='https://betanalytikern-api-v2.jeanpierrehv93644.workers.dev';const base=()=>($('apiBase').value||DEFAULT_API).trim().replace(/\/$/,'');
 
 let liveBoard={live:[],upcoming:[],updatedAt:null,error:null};
+function renderLiveTips(){
+ const node=$('v12Tips'),count=$('v12TipCount');if(!node||!count)return;
+ const candidates=[];
+ for(const m of liveBoard.upcoming){
+  const mod=m.model,provider=(m.oddsProviders||[]).find(o=>o.decimal?.home&&o.decimal?.draw&&o.decimal?.away);
+  if(!mod||!provider)continue;
+  const games=Math.min(Number(mod.homeGames)||0,Number(mod.awayGames)||0);
+  const updated=provider.lastUpdate?Date.parse(provider.lastUpdate):NaN;
+  const age=Number.isFinite(updated)?Math.max(0,(Date.now()-updated)/60000):Infinity;
+  if(games<5||age>360)continue;
+  const odds=[Number(provider.decimal.home),Number(provider.decimal.draw),Number(provider.decimal.away)];
+  if(odds.some(v=>!Number.isFinite(v)||v<=1))continue;
+  const implied=odds.map(v=>1/v),sum=implied.reduce((a,b)=>a+b,0),market=implied.map(v=>v/sum);
+  const probs=[Number(mod.home)/100,Number(mod.draw)/100,Number(mod.away)/100];
+  const edges=probs.map((p,i)=>({i,edge:p-market[i],ev:p*odds[i]-1,odd:odds[i]})).sort((a,b)=>b.edge-a.edge);
+  const best=edges[0];
+  if(best.edge>=.04&&best.ev>0)candidates.push({match:m,pick:['1 · '+m.home,'X · Oavgjort','2 · '+m.away][best.i],edge:best.edge,ev:best.ev,odd:best.odd,games,age,provider:provider.provider});
+ }
+ candidates.sort((a,b)=>b.edge-a.edge);
+ const picks=candidates.slice(0,3);
+ count.textContent=picks.length?picks.length+' SIGNALER':'0 GODKÄNDA';
+ node.innerHTML=picks.length?'<div class="v12-tip-grid">'+picks.map(p=>'<div class="v12-tip"><strong>'+esc(p.match.home)+' – '+esc(p.match.away)+'</strong><div class="v12-tip-pick">GRANSKA '+esc(p.pick)+' · ODDS '+p.odd.toFixed(2)+'</div><small>Modellövertag +'+(p.edge*100).toFixed(1)+' procentenheter · uppskattat EV +'+(p.ev*100).toFixed(1)+'% · '+p.games+' historiska matcher/lag · odds '+Math.round(p.age)+' min gamla · '+esc(p.provider)+'. Signal, inte garanti.</small></div>').join('')+'</div>':'<div class="v12-tip-empty">Inga spel klarar just nu kraven på modellövertag, positivt förväntat värde, minst fem historiska matcher per lag och odds uppdaterade inom sex timmar. <b>Rekommendation: avstå tills bättre läge finns.</b></div>';
+}
 function renderLiveScoreboard(){
+ renderLiveTips();
  const live=$('v12LiveList'),upcoming=$('openingHeroMatches');if(!live||!upcoming)return;
  $('v12LiveCount').textContent=liveBoard.live.length?liveBoard.live.length+' PÅGÅR':'INGA LIVE NU';
  $('v12UpcomingCount').textContent=liveBoard.upcoming.length+' MATCHER';
