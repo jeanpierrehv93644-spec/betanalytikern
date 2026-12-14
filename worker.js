@@ -14,7 +14,20 @@ async function fetchTeamIds(league){const d=await getJson(API+league+"/teams"),t
 async function teamForm(league,id){
  const key=league+":"+id,hit=formCache.get(key);if(hit&&Date.now()-hit.at<15*60*1000)return hit.data;
  const d=await getJson(API+league+"/teams/"+id+"/schedule"),events=d.events||d.schedule||[];
- const done=events.map(e=>{const c=e.competitions?.[0]||{},ts=c.competitors||[];if(!(c.status?.type?.completed||e.status?.type?.completed||c.status?.type?.state==="post"||e.status?.type?.state==="post"))return null;const me=ts.find(x=>String(x.team?.id)===String(id)),opp=ts.find(x=>String(x.team?.id)!==String(id));if(!me||!opp)return null;const gf=Number(me.score),ga=Number(opp.score);if(!Number.isFinite(gf)||!Number.isFinite(ga))return null;return {date:e.date||c.date||null,gf,ga,home:me.homeAway==="home",result:gf>ga?"V":gf===ga?"O":"F"};}).filter(Boolean).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+ const done=events.map(e=>{
+   const c=e.competitions?.[0]||e.competition||{},ts=c.competitors||e.competitors||[];
+   const state=c.status?.type?.state||c.status?.type?.name||e.status?.type?.state||e.status?.type?.name||"";
+   const completed=Boolean(c.status?.type?.completed||e.status?.type?.completed||["post","final","completed"].includes(String(state).toLowerCase()));
+   if(!completed)return null;
+   const teamId=x=>x.team?.id??x.id??x.teamId;
+   const me=ts.find(x=>String(teamId(x))===String(id)),opp=ts.find(x=>String(teamId(x))!==String(id));
+   if(!me||!opp)return null;
+   const scoreValue=x=>Number(typeof x.score==="object"?(x.score.value??x.score.displayValue):x.score);
+   const gf=scoreValue(me),ga=scoreValue(opp);
+   if(!Number.isFinite(gf)||!Number.isFinite(ga))return null;
+   const venue=me.homeAway||me.home_away||"";
+   return {date:e.date||c.date||null,gf,ga,home:venue==="home",result:gf>ga?"V":gf===ga?"O":"F"};
+  }).filter(Boolean).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
  const data=done.length>=3?{games:done.length,gf:done.reduce((s,x)=>s+x.gf,0),ga:done.reduce((s,x)=>s+x.ga,0),form:done.map(x=>x.result).join(""),last:done}:null;formCache.set(key,{at:Date.now(),data});return data;
 }
 function poisson(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
@@ -322,7 +335,7 @@ async function fetchAtgBacktest(days,gameType){
 export default {async fetch(request,env){
  const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
  try{
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"3.9",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Viktad Poissonmodell med förklaringar; preliminär vid 3–4 matcher"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"4.0",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Viktad Poissonmodell med förklaringar; preliminär vid 3–4 matcher"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/fixtures"){
   const lp=(u.searchParams.get("league")||"all").toLowerCase(),keys=lp==="all"?Object.keys(LEAGUES):[lp];if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
