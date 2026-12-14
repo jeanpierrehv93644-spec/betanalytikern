@@ -415,20 +415,119 @@ button{border-radius:7px;font-size:10px}.notice{border-radius:8px;font-size:9px}
 }
 @media(max-width:390px){.intelligence-panels{grid-template-columns:1fr}.sport-panel{min-height:0}.sport-panel p{min-height:0}.command-hero .actions button{flex:1}}
 
+
+/* 10.0 immersive intelligence opening */
+.opening-stage{position:relative;isolation:isolate;overflow:hidden;min-height:410px;margin:0 0 12px;padding:20px 24px 14px;border:1px solid #344d54;border-radius:16px;background:radial-gradient(ellipse at 75% 38%,#254b4d 0%,#142b31 24%,#0d1a22 59%,#0a1119 100%);box-shadow:0 24px 70px #0006}
+.stage-backdrop{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.stadium-glow{position:absolute;width:60%;height:140%;right:-4%;top:-35%;background:radial-gradient(ellipse,#b9ef6320 0%,#69c3bc12 30%,transparent 68%);filter:blur(16px);animation:glowDrift 12s ease-in-out infinite alternate}
+.stadium-lines{position:absolute;inset:0;opacity:.22;background:repeating-linear-gradient(118deg,transparent 0 52px,#a9d8d022 53px,#a9d8d022 54px,transparent 55px 110px);mask-image:linear-gradient(90deg,transparent,#000 40%,#000)}
+.stage-grain{position:absolute;inset:0;opacity:.13;background-image:radial-gradient(#fff 0.45px,transparent .6px);background-size:5px 5px}
+.stage-topline{display:flex;align-items:center;gap:18px;color:#a8bec0;font-size:8px;font-weight:850;letter-spacing:.17em}
+.stage-topline>span:first-child{color:#d8e6e2}.stage-version{margin-left:auto;color:#8da5a7}
+.pulse-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#a9ef72;box-shadow:0 0 0 4px #a9ef7218;animation:pulseGlow 2s infinite}
+.stage-main{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;min-height:300px;gap:10px}
+.stage-copy{position:relative;z-index:2;padding:25px 0 18px}
+.stage-kicker{color:#b9ef63;font-size:9px;font-weight:900;letter-spacing:.25em}
+.stage-copy h2{margin:13px 0 12px;font-size:clamp(44px,6.6vw,78px);line-height:.93;letter-spacing:-.07em;font-weight:950}
+.stage-copy h2 em{font-style:normal;color:#b9ef63}
+.stage-copy p{max-width:470px;margin:0 0 22px;color:#b6c8c8;font-size:13px;line-height:1.7}
+.stage-actions{display:flex;gap:9px;flex-wrap:wrap}
+.stage-actions button{min-height:44px;padding:11px 17px;border-radius:8px;font-size:11px}
+.stage-actions .primary{box-shadow:0 7px 30px #b9ef6326}
+.stage-secondary{background:#ffffff08;border:1px solid #78919466;color:#e3eeee}
+.stage-proof{display:flex;gap:22px;margin-top:27px;padding-top:13px;border-top:1px solid #ffffff20}
+.stage-proof span{display:flex;flex-direction:column;gap:2px;color:#8fa6a7;font-size:7px;letter-spacing:.14em}
+.stage-proof b{color:#eff7ef;font-size:17px;letter-spacing:-.03em}
+.stage-visual{position:relative;display:grid;place-items:center;min-height:275px}
+.stadium-orb{position:relative;width:min(330px,90%);aspect-ratio:1;border:1px solid #a9d6b02a;border-radius:50%;background:radial-gradient(circle at 50% 50%,#b9ef631b 0,#73b9b31a 24%,#10232a 53%,transparent 70%);box-shadow:inset 0 0 55px #b9ef6310,0 0 70px #6ab6a018;display:grid;place-items:center}
+.orb-ring{position:absolute;border:1px solid #b9ef6344;border-radius:50%;inset:8%;transform:rotateX(68deg) rotate(-25deg)}
+.orb-ring.ring2{inset:0;transform:rotateX(68deg) rotate(35deg);border-color:#86c9cb44}
+.orb-ring.ring3{inset:19%;transform:none;border-style:dashed;border-color:#b9ef633b;animation:orbitSpin 34s linear infinite}
+.orb-center{display:flex;flex-direction:column;align-items:center;gap:1px;text-shadow:0 0 30px #b9ef6355}
+.orb-center span{font-size:76px;font-weight:950;letter-spacing:-.13em;color:#d7f4a1}
+.orb-center small{font-size:7px;letter-spacing:.3em;color:#9eb8ac}
+.orb-sweep{position:absolute;inset:3%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 70%,#b9ef6300 78%,#b9ef632e 90%,transparent 100%);animation:orbitSpin 9s linear infinite;mask:radial-gradient(circle,transparent 53%,#000 55%,#000 57%,transparent 60%)}
+.visual-caption{position:absolute;right:2%;bottom:3%;display:flex;flex-direction:column;gap:3px;text-align:right;font-size:7px;letter-spacing:.15em;color:#a3b9b4}
+.visual-caption b{color:#d6e5d7}
+.stage-bottom{display:grid;grid-template-columns:auto minmax(100px,1fr) auto;align-items:center;gap:14px;padding-top:11px;border-top:1px solid #ffffff20}
+.feed-label{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#d9e7df;font-size:8px;font-weight:850;letter-spacing:.1em}
+.feed-label span{color:#8ba3a5;font-weight:500;letter-spacing:0}
+.feed-track{overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.feed-content{display:inline-block;min-width:100%;color:#9eb6b4;font-size:8px;letter-spacing:.12em;animation:feedScroll 26s linear infinite}
+.stage-sync{color:#91a7a7;font-size:8px;text-align:right}
+.stage-quicktest{display:flex;align-items:center;gap:9px;margin-top:9px;color:#82999a;font-size:8px}
+.stage-quicktest button{padding:4px 8px;border-radius:5px;background:#ffffff08;font-size:8px}
+.opening-livegrid{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:9px;margin:0 0 16px}
+.live-panel{min-width:0;padding:13px 14px;border:1px solid #2b4148;border-radius:10px;background:linear-gradient(145deg,#111e26,#0c151c)}
+.live-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;color:#829a9e;font-size:7px;font-weight:850;letter-spacing:.15em}
+.live-label{color:#d4e4df}.live-panel-head>span:last-child{font-size:7px}
+.system-pulse{display:flex;align-items:center;gap:7px;color:#a9ef72}
+.opening-events{display:grid;gap:7px;min-height:76px}
+.opening-event{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;padding:7px 0;border-bottom:1px solid #ffffff10}
+.opening-event b{font-size:10px;font-weight:800;color:#e6eeee}
+.opening-event small{font-size:8px;color:#8ca3a6}
+.opening-event strong{grid-column:2;grid-row:1/3;color:#b9ef63;font-size:10px}
+.opening-placeholder{display:grid;place-items:center;min-height:72px;color:#7f9699;font-size:9px;text-align:center}
+.opening-link{display:flex;justify-content:space-between;width:100%;margin-top:8px;padding:7px 0 0;border:0;border-top:1px solid #ffffff15;border-radius:0;background:transparent;color:#b9ef63;font-size:8px;text-align:left}
+.pulse-stat{display:flex;align-items:baseline;gap:9px;padding:8px 0 3px}
+.pulse-stat b{font-size:37px;line-height:1;color:#eaf4ed;letter-spacing:-.06em}
+.pulse-stat span{font-size:7px;letter-spacing:.16em;color:#8da3a4}
+.pulse-foot{min-height:42px;color:#82989b;font-size:8px;line-height:1.5}
+@keyframes pulseGlow{50%{box-shadow:0 0 0 7px #a9ef7208;opacity:.65}}
+@keyframes glowDrift{to{transform:translate(-12px,15px) scale(1.12);opacity:.7}}
+@keyframes orbitSpin{to{transform:rotate(335deg)}}
+@keyframes feedScroll{to{transform:translateX(-100%)}}
+@media(max-width:760px){
+ .opening-stage{min-height:0;padding:13px 13px 10px;border-radius:12px;margin-bottom:8px}
+ .stage-topline{gap:8px;font-size:6px;letter-spacing:.1em}.stage-version{font-size:6px}
+ .stage-main{grid-template-columns:1fr;min-height:0;position:relative}
+ .stage-copy{padding:26px 0 14px}
+ .stage-copy h2{font-size:clamp(42px,12vw,58px);margin:10px 0 9px}
+ .stage-copy p{max-width:290px;font-size:10px;line-height:1.55;margin-bottom:15px}
+ .stage-kicker{font-size:7px;letter-spacing:.2em}
+ .stage-actions{gap:6px}.stage-actions button{min-height:39px;padding:9px 11px;font-size:9px}
+ .stage-visual{position:absolute;right:-33px;top:3px;width:175px;min-height:175px;opacity:.5;pointer-events:none}
+ .stadium-orb{width:175px}.orb-center span{font-size:42px}.orb-center small{font-size:5px}
+ .visual-caption{display:none}
+ .stage-proof{gap:15px;margin-top:18px;padding-top:10px}
+ .stage-proof b{font-size:14px}.stage-proof span{font-size:6px}
+ .stage-bottom{grid-template-columns:1fr auto;gap:8px;padding-top:9px}
+ .feed-label{font-size:7px}.feed-track{grid-column:1/-1;grid-row:2}.stage-sync{font-size:7px}
+ .stage-quicktest{margin-top:7px}
+ .opening-livegrid{grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+ .live-panel{padding:9px;border-radius:8px}.live-panel-head{font-size:6px;margin-bottom:7px}
+ .opening-events{min-height:66px;gap:4px}.opening-event{padding:5px 0}.opening-event b{font-size:8px}.opening-event small{font-size:7px}.opening-event strong{font-size:8px}
+ .opening-placeholder{min-height:60px;font-size:8px}
+ .opening-link{font-size:7px;margin-top:6px}
+ .signal-panel{grid-column:1/-1}.pulse-stat b{font-size:29px}.pulse-foot{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.stadium-glow,.orb-ring,.orb-sweep,.pulse-dot,.feed-content{animation:none!important}}
+
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top">
  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
  <div class="top-right"><span class="system-label"><i></i> ANALYSSYSTEM</span><div class="status" id="conn"><i></i>Backend ej testad</div></div>
 </header>
-<section class="hero command-hero">
- <div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> OPERATIVT ANALYSCENTER <span class="hero-date" id="heroDate"></span></div>
- <h2>Dagens analys<br><span class="hero-accent">Fotboll & trav.</span></h2>
- <p>En gemensam arbetsyta för matchdata, lopp, marknadssignaler och modellernas kvalitet.</p>
- <div class="actions"><button class="primary" id="runAll"><span class="btn-icon">↗</span> Uppdatera analys</button><button class="ghost" id="makeReport">Öppna rapport</button></div>
- <div class="hero-foot"><span>DATA → ANALYS → BESLUT</span><span id="lastRun">Ingen analys körd ännu</span></div></div>
- <div class="hero-side"><div class="hero-orbit"><div class="orbit-core">BA<span>AI</span></div><div class="orbit-ring ring-a"></div><div class="orbit-ring ring-b"></div></div><div class="hero-side-note"><b>01 / INSIGHT</b><span>Underlag före rekommendation</span></div></div>
- <div class="hero-test"><button id="quickTest">Testa anslutning</button><span id="quickTestMsg">Kontrollera att analysmotorn svarar</span></div>
+<section class="opening-stage" id="openingStage">
+ <div class="stage-backdrop"><div class="stadium-glow"></div><div class="stadium-lines"></div><div class="stage-grain"></div></div>
+ <div class="stage-topline"><span><i class="pulse-dot"></i> BETANALYTIKERN INTELLIGENCE</span><span id="heroDate"></span><span class="stage-version">SYSTEM 10 / WORKSPACE</span></div>
+ <div class="stage-main">
+  <div class="stage-copy"><div class="stage-kicker">SPORTS DATA. SHARP DECISIONS.</div>
+   <h2>Se spelet.<br><em>Läs mönstret.</em></h2>
+   <p>En samlad intelligensvy för fotboll och trav. Följ marknaden, jämför modellens signaler och se när datan faktiskt håller.</p>
+   <div class="stage-actions"><button class="primary" id="runAll">↗ &nbsp; Starta dagens analys</button><button class="stage-secondary" id="makeReport">Senaste rapport &nbsp; ↗</button></div>
+   <div class="stage-proof"><span><b id="stageMatchCount">—</b> MATCHER</span><span><b id="stageRaceCount">—</b> TRAVOMGÅNGAR</span><span><b id="stageSignalCount">—</b> MARKNADSSIGNALER</span></div>
+  </div>
+  <div class="stage-visual" aria-hidden="true"><div class="stadium-orb"><div class="orb-ring ring1"></div><div class="orb-ring ring2"></div><div class="orb-ring ring3"></div><div class="orb-center"><span>BA</span><small>INTELLIGENCE</small></div><div class="orb-sweep"></div></div><div class="visual-caption"><span>LIVE DATA FEED</span><b>01 / ANALYSIS ENGINE</b></div></div>
+ </div>
+ <div class="stage-bottom"><div class="feed-label"><i class="pulse-dot"></i> DATASTRÖM <span id="openingFeedStatus">Väntar på synkronisering</span></div><div class="feed-track"><div class="feed-content" id="openingTicker">FOTBOLL · TRAV · ODDS · FORM · MODELLANALYS &nbsp; / &nbsp; DATA FÖRST. BESLUT SEDAN.</div></div><div class="stage-sync" id="lastRun">Ingen analys körd ännu</div></div>
+ <div class="stage-quicktest"><button id="quickTest">Testa backend</button><span id="quickTestMsg">Kontrollera anslutningen</span></div>
 </section>
+<div class="opening-livegrid">
+ <div class="live-panel live-feature"><div class="live-panel-head"><span class="live-label"><i class="pulse-dot"></i> MATCHRADAR</span><span id="openingFootballMeta">INVÄNTAR DATA</span></div><div id="openingMatches" class="opening-events"><div class="opening-placeholder">Starta analysen för att hämta dagens matcher.</div></div><button class="opening-link" data-tab="football">Öppna matchcenter <b>↗</b></button></div>
+ <div class="live-panel"><div class="live-panel-head"><span class="live-label">TRAVRADAR</span><span id="openingTrottingMeta">INVÄNTAR DATA</span></div><div id="openingRaces" class="opening-events"><div class="opening-placeholder">Kommande omgångar visas här när de hämtats.</div></div><button class="opening-link" data-tab="trotting">Öppna travcenter <b>↗</b></button></div>
+ <div class="live-panel signal-panel"><div class="live-panel-head"><span class="live-label">SYSTEMPULS</span><span class="system-pulse"><i class="pulse-dot"></i> <span id="openingSystemStatus">REDO</span></span></div><div class="pulse-stat"><b id="openingCalcCount">0</b><span>BERÄKNINGAR</span></div><div class="pulse-foot">Marknad och modell hålls separerade. Saknad data visas aldrig som fakta.</div><button class="opening-link" data-tab="settings">Systemstatus <b>↗</b></button></div>
+</div>
 <nav class="nav" aria-label="Huvudmeny"><button class="active" data-tab="dash"><span>◫</span> Översikt</button><button data-tab="football"><span>⚽</span> Fotboll</button><button data-tab="trotting"><span>♞</span> Trav</button><button data-tab="reports"><span>▤</span> Spelförslag</button><button data-tab="settings"><span>⚙</span> Inställningar</button></nav>
 <section id="dash" class="dashboard">
  <div class="dash-heading"><div><div class="eyebrow">ÖVERSIKT / LIVE DATA</div><h2>Dagens lägesbild</h2><p>En samlad vy över analys, datakvalitet och modellens uppföljning.</p></div><div class="dash-date" id="dashDate"></div></div>
@@ -500,7 +599,26 @@ button{border-radius:7px;font-size:10px}.notice{border-radius:8px;font-size:9px}
 const $=id=>document.getElementById(id), KEY='ba3';let state={football:[],trotting:[],reports:[],last:null,calc:0};let timer=null;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};const saved=load();Object.assign(state,saved);state.football=Array.isArray(state.football)?state.football:[];state.trotting=Array.isArray(state.trotting)?state.trotting:[];state.reports=Array.isArray(state.reports)?state.reports:[];state.calc=Number.isFinite(Number(state.calc))?Number(state.calc):0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const DEFAULT_API='https://betanalytikern-api-v2.jeanpierrehv93644.workers.dev';const base=()=>($('apiBase').value||DEFAULT_API).trim().replace(/\/$/,'');
-function persist(){localStorage.setItem(KEY,JSON.stringify(state));$('matchN').textContent=state.football.length||'0';$('raceN').textContent=state.trotting.length||'0';$('calcN').textContent=state.calc||0;$('lastRun').textContent=state.last?'Senast körd: '+new Date(state.last).toLocaleString('sv-SE'):'Ingen analys körd ännu';renderArchive()}
+function renderOpeningIntelligence(){
+ const matches=state.football.map(fixtureAnalysis);
+ const live=matches.filter(x=>String(x.state||'').toLowerCase().includes('live')||String(x.state||'').toLowerCase()==='in');
+ const signal=matches.filter(x=>x.market&&x.model&&Math.max(...[x.model.home,x.model.draw,x.model.away].map((p,i)=>Number(p)/100-x.market.p[i]))>=.04);
+ $('stageMatchCount').textContent=state.football.length;
+ $('stageRaceCount').textContent=state.trotting.length;
+ $('stageSignalCount').textContent=signal.length;
+ $('openingCalcCount').textContent=state.calc||0;
+ $('openingSystemStatus').textContent=state.last?'DATA HÄMTAD':'REDO';
+ $('openingFeedStatus').textContent=state.last?'Senast synkad '+new Date(state.last).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'Väntar på synkronisering';
+ $('openingFootballMeta').textContent=state.football.length?state.football.length+' MATCHER':'INVÄNTAR DATA';
+ $('openingTrottingMeta').textContent=state.trotting.length?state.trotting.length+' OMGÅNGAR':'INVÄNTAR DATA';
+ const upcoming=matches.filter(x=>x.home&&x.away).slice(0,3);
+ $('openingMatches').innerHTML=upcoming.length?upcoming.map(x=>'<div class="opening-event"><b>'+esc(x.home)+' – '+esc(x.away)+'</b><small>'+esc(x.league||'Fotboll')+' · '+(x.date?new Date(x.date).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'Tid saknas')+'</small><strong>'+(x.state==='live'?'LIVE':x.market?'ODDS':'DATA')+'</strong></div>').join(''):'<div class="opening-placeholder">Starta analysen för att hämta dagens matcher.</div>';
+ const races=state.trotting.slice(0,2);
+ $('openingRaces').innerHTML=races.length?races.map(g=>'<div class="opening-event"><b>'+esc(g.name||g.title||g.type||'Travomgång')+'</b><small>'+esc(g.date||g.startTime||'Datum enligt ATG-data')+'</small><strong>'+((g.races||g.legs||[]).length||'—')+' LOPP</strong></div>').join(''):'<div class="opening-placeholder">Kommande omgångar visas när de hämtats.</div>';
+ const feed=upcoming.map(x=>(x.home+' – '+x.away).toUpperCase()).join('　 /　 ');
+ $('openingTicker').textContent=feed?feed+'　 /　 FOTBOLL　·　TRAV　·　MARKNAD　·　MODELLANALYS':'FOTBOLL　·　TRAV　·　ODDS　·　FORM　·　MODELLANALYS　 /　 DATA FÖRST. BESLUT SEDAN.';
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));$('matchN').textContent=state.football.length||'0';$('raceN').textContent=state.trotting.length||'0';$('calcN').textContent=state.calc||0;$('lastRun').textContent=state.last?'Senast körd: '+new Date(state.last).toLocaleString('sv-SE'):'Ingen analys körd ännu';renderArchive();if(document.getElementById('openingStage'))renderOpeningIntelligence()}
 function tab(name){['dash','football','trotting','reports','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==name));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===name))}
 window.BA_tab=tab;
 const tabNav=document.querySelector('.nav');
@@ -735,7 +853,7 @@ function buildSlipSuggestions(){
  out.innerHTML=html+'<div class="notice">Urvalet använder högst ett spel per match och kräver minst 4 procentenheters modellövertag. Insatsförslag lämnas inte automatiskt; håll insatsen låg och spela aldrig för att jaga förluster.</div>';
 }
 function setupInterval(){if(timer)clearInterval(timer);const mins=Number($('interval').value);if(mins>0){timer=setInterval(()=>{if(document.visibilityState==='visible')runAll()},mins*60000);$('autoMsg').textContent='Automatisk körning aktiv medan sidan är öppen. Stängs appen av pausas körningen.'}else $('autoMsg').textContent='Automatisk körning är avstängd.'}
-$('saveInterval').onclick=()=>{localStorage.setItem('ba3interval',$('interval').value);setupInterval()};$('buildSlips').onclick=buildSlipSuggestions;$('apiBase').value=localStorage.getItem('ba3base')||DEFAULT_API;$('matchDate').value=new Date().toISOString().slice(0,10);$('interval').value=localStorage.getItem('ba3interval')||'15';renderFootball();renderTrotting();renderTopPicks();persist();checkHealth();setupInterval();loadAutomaticLearning();loadV10Status();
+$('saveInterval').onclick=()=>{localStorage.setItem('ba3interval',$('interval').value);setupInterval()};$('buildSlips').onclick=buildSlipSuggestions;$('apiBase').value=localStorage.getItem('ba3base')||DEFAULT_API;$('matchDate').value=new Date().toISOString().slice(0,10);$('interval').value=localStorage.getItem('ba3interval')||'15';renderFootball();renderTrotting();renderTopPicks();persist();renderOpeningIntelligence();checkHealth();setupInterval();loadAutomaticLearning();loadV10Status();
 
 async function loadAutomaticLearning(){
  const status=$('learningStatus'),summary=$('learningSummary'),meta=$('learningMeta');
