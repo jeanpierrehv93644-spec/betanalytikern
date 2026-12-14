@@ -19,15 +19,27 @@ async function teamForm(league,id){
 }
 function poisson(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
 function weightedRate(games,key){let total=0,weight=0;games.forEach((g,i)=>{const w=Math.pow(.86,i);total+=g[key]*w;weight+=w});return weight?total/weight:0}
+function splitRate(team,venue,key,fallback){
+ const sample=team.last.filter(g=>g.home===venue);
+ return {value:sample.length>=3?weightedRate(sample,key):fallback.value,n:sample.length,usedVenue:sample.length>=3};
+}
 function modelFromForm(home,away){
  if(!home||!away||home.games<5||away.games<5)return null;
- const hGF=weightedRate(home.last,"gf"),hGA=weightedRate(home.last,"ga"),aGF=weightedRate(away.last,"gf"),aGA=weightedRate(away.last,"ga");
- const lh=Math.max(.15,Math.min(3.8,1.42*(hGF/1.30)*(aGA/1.30))),la=Math.max(.15,Math.min(3.8,1.12*(aGF/1.30)*(hGA/1.30)));
- const hp=Array.from({length:9},(_,i)=>poisson(lh,i)),ap=Array.from({length:9},(_,i)=>poisson(la,i));let p1=0,px=0,p2=0;
- for(let i=0;i<9;i++)for(let j=0;j<9;j++){const p=hp[i]*ap[j];if(i>j)p1+=p;else if(i===j)px+=p;else p2+=p}
+ const hAllGF=weightedRate(home.last,"gf"),hAllGA=weightedRate(home.last,"ga"),aAllGF=weightedRate(away.last,"gf"),aAllGA=weightedRate(away.last,"ga");
+ const hGF=splitRate(home,true,"gf",{value:hAllGF}),hGA=splitRate(home,true,"ga",{value:hAllGA});
+ const aGF=splitRate(away,false,"gf",{value:aAllGF}),aGA=splitRate(away,false,"ga",{value:aAllGA});
+ const lh=Math.max(.15,Math.min(3.8,1.42*(hGF.value/1.30)*(aGA.value/1.30))),la=Math.max(.15,Math.min(3.8,1.12*(aGF.value/1.30)*(hGA.value/1.30)));
+ const hp=Array.from({length:10},(_,i)=>poisson(lh,i)),ap=Array.from({length:10},(_,i)=>poisson(la,i));let p1=0,px=0,p2=0;
+ for(let i=0;i<10;i++)for(let j=0;j<10;j++){const p=hp[i]*ap[j];if(i>j)p1+=p;else if(i===j)px+=p;else p2+=p}
  const total=p1+px+p2,homeP=p1/total,drawP=px/total,awayP=p2/total;
- const reasons=[];if(hGF>aGF)reasons.push("Hemmalaget har gjort fler mål per match i den senaste formen.");else if(aGF>hGF)reasons.push("Bortalaget har gjort fler mål per match i den senaste formen.");if(hGA<aGA)reasons.push("Hemmalaget har släppt in färre mål per match.");else if(aGA<hGA)reasons.push("Bortalaget har släppt in färre mål per match.");if(homeP>awayP)reasons.push("Hemmaplansfördelen väger upp i målmodellen.");else reasons.push("Modellen bedömer bortalagets målprofil som starkare trots bortaplan.");
- return {home:Math.round(homeP*1000)/10,draw:Math.round(drawP*1000)/10,away:Math.round(awayP*1000)/10,lambdaHome:+lh.toFixed(2),lambdaAway:+la.toFixed(2),method:"Viktad Poissonmodell på senaste 8 ligamatcherna",homeGames:home.games,awayGames:away.games,homeForm:home.form,awayForm:away.form,homeGoalsFor:+hGF.toFixed(2),homeGoalsAgainst:+hGA.toFixed(2),awayGoalsFor:+aGF.toFixed(2),awayGoalsAgainst:+aGA.toFixed(2),reasons,limitations:["Statistisk modell – inte en språkmodell eller garanti","Ingen bekräftad startelva, xG, skadelista eller väderjustering","Saknar tillräcklig historisk data för vissa lag"]};
+ const reasons=[];
+ reasons.push(hGF.usedVenue?"Hemmalagets målproduktion bygger på dess senaste hemmamatcher.":"För få hemmamatcher i urvalet – hemmalagets totala form används i stället.");
+ reasons.push(aGF.usedVenue?"Bortalagets målproduktion bygger på dess senaste bortamatcher.":"För få bortamatcher i urvalet – bortalagets totala form används i stället.");
+ if(hGF.value>aGF.value)reasons.push("Hemmalaget har högre viktad målproduktion i relevant urval.");else if(aGF.value>hGF.value)reasons.push("Bortalaget har högre viktad målproduktion i relevant urval.");
+ if(hGA.value<aGA.value)reasons.push("Hemmalaget släpper in färre mål i sitt relevanta urval.");else if(aGA.value<hGA.value)reasons.push("Bortalaget släpper in färre mål i sitt relevanta urval.");
+ reasons.push("Hemmaplansfaktorn ingår i beräkningen av förväntade mål.");
+ const margin=Math.max(homeP,drawP,awayP),confidence=margin>=.58?"Relativt tydlig modellfavorit":margin>=.45?"Måttlig modellfördel":"Öppet utfall – ingen tydlig modellfavorit";
+ return {home:Math.round(homeP*1000)/10,draw:Math.round(drawP*1000)/10,away:Math.round(awayP*1000)/10,lambdaHome:+lh.toFixed(2),lambdaAway:+la.toFixed(2),method:"Viktad Poissonmodell med hemma-/bortasplit där urvalet räcker",confidence,homeGames:home.games,awayGames:away.games,homeForm:home.form,awayForm:away.form,homeVenueGames:hGF.n,awayVenueGames:aGF.n,homeVenueSplit:hGF.usedVenue,awayVenueSplit:aGF.usedVenue,homeGoalsFor:+hGF.value.toFixed(2),homeGoalsAgainst:+hGA.value.toFixed(2),awayGoalsFor:+aGF.value.toFixed(2),awayGoalsAgainst:+aGA.value.toFixed(2),reasons,limitations:["Modellen använder målresultat, inte xG eller avancerade prestationsmått.","Startelvor, skador, avstängningar och väder ingår inte.","Sannolikheterna är inte kalibrerade som garanterade spelchanser; jämför med marknaden och följ upp historiskt."]};
 }
 async function enrich(matches,leagueKeys){
  await Promise.all(leagueKeys.map(async key=>{const subset=matches.filter(m=>m.leagueCode===key);if(!subset.length)return;try{const teams=await fetchTeamIds(LEAGUES[key].code),find=n=>teams.find(t=>norm(t.displayName)===norm(n)||norm(t.name)===norm(n)),pairs=subset.map(m=>({m,h:find(m.home),a:find(m.away)})).filter(x=>x.h&&x.a),ids=[...new Set(pairs.flatMap(x=>[x.h.id,x.a.id]))],rows=await Promise.all(ids.map(async id=>[id,await teamForm(LEAGUES[key].code,id).catch(()=>null)])),map=new Map(rows);for(const x of pairs)x.m.model=modelFromForm(map.get(x.h.id),map.get(x.a.id));}catch(e){subset.forEach(m=>m.modelError="Lagform kunde inte hämtas från ESPN.");}}));return matches;
@@ -54,7 +66,7 @@ async function fetchTrotting(days,key){
 export default {async fetch(request,env){
  const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
  try{
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"3.0",footballSource:"ESPN fixtures + optional odds",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"Inte anslutet – odds kan saknas",trotting:env.TRAVMASKINEN_API_KEY?"Travmaskinen ansluten":"Kräver TRAVMASKINEN_API_KEY och aktiv API-åtkomst",analysis:"Viktad Poissonmodell med förklaringar"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"3.1",footballSource:"ESPN fixtures + optional odds",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"Inte anslutet – odds kan saknas",trotting:env.TRAVMASKINEN_API_KEY?"Travmaskinen ansluten":"Kräver TRAVMASKINEN_API_KEY och aktiv API-åtkomst",analysis:"Viktad Poissonmodell med förklaringar"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/fixtures"){
   const lp=(u.searchParams.get("league")||"all").toLowerCase(),keys=lp==="all"?Object.keys(LEAGUES):[lp];if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
