@@ -90,7 +90,7 @@ async function teamInjuries(league,id){
 }
 async function enrich(matches,leagueKeys){
  // Build recent form from league scoreboards in one request per competition; fall back to each team's schedule if needed.
- const selected=matches.filter(m=>m.id&&m.state!=="post").slice(0,10);
+ const selected=matches.filter(m=>m.id&&m.state!=="post");
  for(const m of matches){m.injuries={home:{unavailable:true,players:[],source:"ESPN"},away:{unavailable:true,players:[],source:"ESPN"},checkedAt:new Date().toISOString()};}
  const keys=[...new Set(selected.map(m=>m.leagueCode))];
  await Promise.all(keys.map(async key=>{
@@ -398,7 +398,7 @@ export default {async fetch(request,env){
   const results=await Promise.all(keys.map(async k=>{try{return await espnFixtures(k,requested,to)}catch(e){return [{_sourceError:LEAGUES[k].name+": "+e.message}]}}));
   const all=results.flat().filter(x=>!x._sourceError).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const live=all.filter(x=>x.state==="in"),upcoming=all.filter(x=>x.state==="pre");
-  const detailMatches=upcoming.filter(m=>m.id).slice(0,6);
+  const detailMatches=upcoming.filter(m=>m.id);
   await enrich(detailMatches,keys);
   if(env.ODDS_API_KEY)await attachOdds(detailMatches,keys,env.ODDS_API_KEY);
   await attachLineups(detailMatches);
