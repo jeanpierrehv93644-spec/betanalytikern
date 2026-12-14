@@ -830,11 +830,11 @@ function renderAiCouponCandidates(){
  const count=$('v13AiCandidateCount'),highNode=$('v13HighList'),safeNode=$('v13SafeList'),highBtn=$('v13BuildHighCoupon'),safeBtn=$('v13BuildSafeCoupon');if(!count||!highNode||!safeNode||!highBtn||!safeBtn)return;
  const high=aiCouponCandidates('value'),safe=aiCouponCandidates('safe'),highPicks=high.slice(0,5),safePicks=safe.slice(0,10);
  count.textContent=high.length+' HÖGRE ODDS · '+safe.length+' FAVORITER';
- const card=(p,i)=>'<div class="v13-ai-candidate"><span class="v13-ai-rank">'+(i+1)+'</span><div class="v13-ai-details"><b>'+esc(p.home)+' – '+esc(p.away)+'</b><small>'+esc(p.league)+' · '+(p.date?new Date(p.date).toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Tid saknas')+'</small><strong>'+esc(p.pick)+' · odds '+p.odd.toFixed(2)+' · modell '+p.prob.toFixed(1)+'%</strong><small>Edge '+(p.edge>=0?'+':'')+(p.edge*100).toFixed(1)+' pp · EV '+(p.ev>=0?'+':'')+(p.ev*100).toFixed(1)+'% · '+p.games+' matcher/lag · odds '+Math.round(p.age)+' min gamla</small></div></div>';
+ const card=(p,i)=>'<div class="v13-ai-candidate"><span class="v13-ai-rank">'+(i+1)+'</span><div class="v13-ai-details"><b>'+esc(p.home)+' – '+esc(p.away)+'</b><small>'+esc(p.league)+' · '+(p.date?new Date(p.date).toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Tid saknas')+'</small><strong>'+esc(p.pick)+' · odds '+(p.odd==null?'Odds saknas':p.odd.toFixed(2))+' · modell '+p.prob.toFixed(1)+'%</strong><small>Edge '+(p.edge>=0?'+':'')+(p.edge*100).toFixed(1)+' pp · EV '+(p.ev>=0?'+':'')+(p.ev*100).toFixed(1)+'% · '+p.games+' matcher/lag · odds '+Math.round(p.age)+' min gamla</small></div></div>';
  highBtn.disabled=!highPicks.length;highBtn.textContent=highPicks.length?'BYGG HÖGRE ODDS · '+highPicks.length+' MATCHER':'INGA GODKÄNDA HÖGODDSVAL';
  safeBtn.disabled=!safePicks.length;safeBtn.textContent=safePicks.length?'BYGG LÄGRE ODDS · '+safePicks.length+' AV 10':'INGA FAVORITER KLARAR KRAVEN';
  highNode.innerHTML=highPicks.length?highPicks.map(card).join(''):'<div class="empty">Inga matcher klarar just nu kraven på positivt värde, modellövertag och odds från 1,70.</div>';
- safeNode.innerHTML=safePicks.length?safePicks.map(card).join(''):'<div class="empty">Inga favoriter klarar just nu kraven på minst 65 % modellchans, odds högst 1,65 och rimlig överensstämmelse med marknaden.</div>';
+ safeNode.innerHTML=safePicks.length?safePicks.map(card).join(''):'<div class="empty">Inga matcher har just nu tillräckligt modellunderlag för favoritlistan. Matcher utan odds kan visas, men får ingen beräknad spelvärdesbedömning.</div>';
 }
 function setAiCoupon(picks,profile){
  if(!picks.length)return;
