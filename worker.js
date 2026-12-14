@@ -116,7 +116,7 @@ function atgHorse(s){
 const raceHistoryCache=new Map();
 async function enrichAtgRace(race){
  const starts=race.starts||race.starters||race.horses||[];
- if(starts.some(s=>(s.results?.records||s.horse?.results?.records||[]).length))return race;
+ if(starts.length&&starts.every(s=>(s.results?.records||s.horse?.results?.records||[]).length))return race;
  const raceId=race.id||race.raceId||race.race_id;
  if(!raceId)return race;
  const cached=raceHistoryCache.get(String(raceId));
@@ -143,7 +143,7 @@ async function normalizeAtgGame(g,day){
   return {id:race.id||race.raceId||null,number:race.number||i+1,name:race.name||("Avdelning "+(race.number||i+1)),startTime:race.startTime||race.scheduledStartTime||null,distance:race.distance??null,startMethod:race.startMethod||null,track:race.track?.name||null,trackCondition:race.track?.condition||null,historyError:race.historyError||null,horses};
  });
  const firstRace=expanded[0]||{};
- return {...g,id:g.id||g.gameId||null,name:g.name||g.type||g.gameType||"Travomgång",type:g.type||g.gameType||"",date:g.date||firstRace.date||day,track:firstRace.track?.name||g.track?.name||g.track||null,races,source:"ATG Racinginfo"};
+ const horseCount=races.reduce((sum,r)=>sum+r.horses.length,0),rankedCount=races.reduce((sum,r)=>sum+r.horses.filter(h=>h.formRank).length,0),historyErrors=races.filter(r=>r.historyError).length;\n return {...g,id:g.id||g.gameId||null,name:g.name||g.type||g.gameType||"Travomgång",type:g.type||g.gameType||"",date:g.date||firstRace.date||day,track:firstRace.track?.name||g.track?.name||g.track||null,races,analysis:{horseCount,rankedCount,historyErrors,coverage:horseCount?Math.round(rankedCount/horseCount*100):0,method:"Historisk resultatform från ATG extended race data; minst tre placeringar krävs."},source:"ATG Racinginfo"};
 }
 async function fetchAtgTrotting(days,gameType){
  const today=new Date(),dates=[];
