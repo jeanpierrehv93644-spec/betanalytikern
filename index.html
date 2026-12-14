@@ -636,7 +636,7 @@ function renderLiveScoreboard(){
  $('v12Updated').textContent='ESPN · Senast kontrollerad '+(liveBoard.updatedAt?new Date(liveBoard.updatedAt).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—');
 }
 async function refreshLiveScoreboard(){
- try{const d=await api('/football/live');if(!d||d.ok===false)throw Error(d?.error||'Livescore saknas');liveBoard={live:Array.isArray(d.live)?d.live:[],upcoming:Array.isArray(d.upcoming)?d.upcoming:[],updatedAt:d.updatedAt||new Date().toISOString(),error:null};}
+ try{const localDate=new Date().toLocaleDateString('sv-SE');const d=await api('/football/live?date='+encodeURIComponent(localDate));if(!d||d.ok===false)throw Error(d?.error||'Livescore saknas');liveBoard={live:Array.isArray(d.live)?d.live:[],upcoming:Array.isArray(d.upcoming)?d.upcoming:[],updatedAt:d.updatedAt||new Date().toISOString(),error:null};}
  catch(e){liveBoard.error=e.message;}
  renderLiveScoreboard();
 }
