@@ -710,16 +710,31 @@ function renderLiveScoreboard(){
   const time=m.date?new Date(m.date).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}):'—';
   const date=m.date?new Date(m.date).toLocaleDateString('sv-SE',{weekday:'short',day:'numeric',month:'short'}):'Datum saknas';
   const odds=(m.oddsProviders||[]).find(o=>o.decimal?.home&&o.decimal?.draw&&o.decimal?.away);
-  const model=m.model?('Modell 1/X/2: '+m.model.home+'/'+m.model.draw+'/'+m.model.away+'%'):'Lagform: otillräckligt underlag';
   const goal=m.model?('Förväntade mål: '+m.model.lambdaHome+' – '+m.model.lambdaAway):'Förväntade mål: saknas';
-  const market=odds?('Odds 1/X/2: '+odds.decimal.home+' / '+odds.decimal.draw+' / '+odds.decimal.away):'Odds: ej tillgängliga';
   const injuryKnown=!!m.injuries&&!m.injuries.home?.unavailable&&!m.injuries.away?.unavailable;
   const injuries=injuryKnown?('Skador: '+((m.injuries.home?.count||0)+(m.injuries.away?.count||0))+' i rapporterad data'):'Skador: ej verifierade';
   const lineup=m.lineups?.status==='available'?'Startelvor: data tillgänglig':'Startelvor: ej bekräftade';
   const oddsAge=odds?.lastUpdate?' · uppdaterade '+Math.max(0,Math.round((Date.now()-new Date(odds.lastUpdate).getTime())/60000))+' min sedan':'';
-  const modelDetail=m.model?('Förväntade mål '+(m.model.lambdaHome??'—')+'–'+(m.model.lambdaAway??'—')+'. Modellnivå: '+(m.model.confidence||'ej angiven')+'.'):(m.modelError||'Modellunderlag saknas.');
+  const probs=m.model?[Number(m.model.home)||0,Number(m.model.draw)||0,Number(m.model.away)||0]:null;
+  const labels=['1 · '+m.home,'X · Oavgjort','2 · '+m.away];
+  const maxIndex=probs?probs.indexOf(Math.max(...probs)):-1;
+  let valueText='ODDS SAKNAS – KAN INTE BEDÖMA SPELVÄRDE',valueClass='neutral';
+  if(probs&&odds){
+   const os=[Number(odds.decimal.home),Number(odds.decimal.draw),Number(odds.decimal.away)];
+   if(os.every(v=>Number.isFinite(v)&&v>1)){
+    const raw=os.map(v=>1/v),sum=raw.reduce((x,y)=>x+y,0),market=raw.map(v=>v/sum);
+    const edges=probs.map((p,i)=>({edge:p/100-market[i],ev:(p/100)*os[i]-1,odd:os[i]})).sort((x,y)=>y.edge-x.edge);
+    const best=edges[0];
+    if(best.edge>=.04&&best.ev>0){valueText='SPELVÄRDE KANDIDAT · '+labels[probs.indexOf(best===edges[0]?probs[edges.indexOf(best)]:0)] ;valueText='SPELVÄRDE KANDIDAT · '+['1','X','2'][os.indexOf(best.odd)]+' · EV +'+(best.ev*100).toFixed(1)+'%';valueClass='positive';}
+    else {valueText='INGET TYDLIGT SPELVÄRDE – AVSTÅ';valueClass='neutral';}
+   }
+  }
+  const confidence=m.model?.sampleQuality==='low'?'LÅG · tunt matchunderlag':(maxIndex>=0&&probs[maxIndex]>=58?'MEDEL · tydlig modellfavorit':'MEDEL/LÅG · öppet utfall');
+  const modelDetail=m.model?('Förväntade mål '+(m.model.lambdaHome??'—')+'–'+(m.model.lambdaAway??'—')+'. Modell: '+(m.model.confidence||'ej angiven')+'.'):(m.modelError||'Modellunderlag saknas.');
   const detailReasons=Array.isArray(m.model?.reasons)?m.model.reasons.join(' '):'';
-  return '<div class="v12-upcoming-card"><div class="v12-upcoming-row"><b>'+esc(m.home)+' — '+esc(m.away)+'</b><span>'+esc(time)+'</span></div><div class="v12-match-meta">'+esc(m.league||'Fotboll')+' · '+esc(date)+'</div><div class="v12-match-facts"><span>'+esc(model)+'</span><span>'+esc(goal)+'</span><span>'+esc(market)+'</span><span>'+esc(injuries)+'</span><span>'+esc(lineup)+'</span></div><details class="v12-match-more"><summary>Visa analysunderlag</summary><p>'+esc(modelDetail)+'</p><p>'+esc(detailReasons)+'</p><p>Oddsleverantör: '+esc(odds?.provider||'Ingen tillgänglig')+esc(oddsAge)+'</p><p>Laguppställning: '+esc(m.lineups?.status||'inte verifierad')+'. Skadeuppgifter visas bara när källan rapporterar dem.</p></details></div>';
+  const probabilityHtml=probs?'<section class="v13-prob"><div class="v13-prob-head"><b>AI:S VINSTSANNOLIKHET</b><span>'+confidence+'</span></div><div class="v13-prob-grid">'+probs.map((p,i)=>'<div class="v13-prob-cell"><div><b>'+['1','X','2'][i]+'</b><strong>'+p.toFixed(1)+'%</strong></div><div class="v13-prob-track"><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i></div><small>'+esc(i===0?m.home:i===1?'Oavgjort':m.away)+'</small></div>').join('')+'</div><div class="v13-prob-verdict">Mest sannolikt: <b>'+esc(labels[maxIndex])+'</b> · '+probs[maxIndex].toFixed(1)+'%</div><div class="v13-value '+valueClass+'">'+esc(valueText)+'</div><small class="v13-prob-note">Sannolikhet är inte samma sak som spelvärde. Modellen är en uppskattning, inte en garanti.</small></section>':'<section class="v13-prob"><b>AI-ANALYS EJ TILLGÄNGLIG</b><p>Otillräckligt historiskt underlag för en sannolikhetsbedömning.</p></section>';
+  const market=odds?('Marknadsodds 1/X/2: '+odds.decimal.home+' / '+odds.decimal.draw+' / '+odds.decimal.away):'Odds: ej tillgängliga';
+  return '<div class="v12-upcoming-card"><div class="v12-upcoming-row"><b>'+esc(m.home)+' — '+esc(m.away)+'</b><span>'+esc(time)+'</span></div><div class="v12-match-meta">'+esc(m.league||'Fotboll')+' · '+esc(date)+'</div>'+probabilityHtml+'<div class="v12-match-facts"><span>'+esc(goal)+'</span><span>'+esc(market)+'</span><span>'+esc(injuries)+'</span><span>'+esc(lineup)+'</span></div><details class="v12-match-more"><summary>Visa analysunderlag</summary><p>'+esc(modelDetail)+'</p><p>'+esc(detailReasons)+'</p><p>Oddsleverantör: '+esc(odds?.provider||'Ingen tillgänglig')+esc(oddsAge)+'</p><p>Laguppställning: '+esc(m.lineups?.status||'inte verifierad')+'. Skadeuppgifter visas bara när källan rapporterar dem.</p></details></div>';
  }).join(''):'<div class="v12-live-none">Inga fler matcher schemalagda i de bevakade ligorna de närmaste dagarna.</div>';
  $('v12Updated').textContent=(liveBoard.error?'DATAFEL · ':'ESPN · Senast kontrollerad ')+(liveBoard.updatedAt?new Date(liveBoard.updatedAt).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—')+(liveBoard.error?' · '+liveBoard.error:'');
 }
@@ -1011,3 +1026,24 @@ const renderFootballBase=renderFootball;
 renderFootball=function(){renderFootballBase();renderTopPicks()};
 
 </script></body></html>
+
+
+/* VERSION 13.3 — explicit probability and value presentation */
+.v13-prob{margin:11px 0 9px;padding:12px;border:1px solid #b9ef6330;border-radius:10px;background:linear-gradient(115deg,#b9ef630c,#ffffff03)}
+.v13-prob-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.v13-prob-head b{font-size:9px;letter-spacing:.13em;color:#b9ef63}
+.v13-prob-head span{font-size:8px;color:#a6b8ad;text-align:right}
+.v13-prob-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.v13-prob-cell>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:3px}
+.v13-prob-cell>div:first-child b{font-size:11px;color:#b9ef63}
+.v13-prob-cell>div:first-child strong{font-size:15px;color:#f3f8f2}
+.v13-prob-cell small{display:block;margin-top:5px;color:#94aaa0;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v13-prob-track{height:6px;margin-top:7px;border-radius:10px;background:#ffffff16;overflow:hidden}
+.v13-prob-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#7eae43,#c8f477)}
+.v13-prob-verdict{margin-top:11px;padding-top:9px;border-top:1px solid #ffffff17;font-size:10px;color:#c5d4cb}
+.v13-prob-verdict b{color:#eff9e9}
+.v13-value{margin-top:9px;padding:8px 9px;border-radius:7px;font-size:9px;font-weight:900;letter-spacing:.04em}
+.v13-value.positive{background:#b9ef6318;color:#c8f477;border:1px solid #b9ef6340}
+.v13-value.neutral{background:#ffffff08;color:#c3cec7;border:1px solid #ffffff16}
+.v13-prob-note{display:block;margin-top:8px;color:#82968d;font-size:8px;line-height:1.45}
+@media(max-width:760px){.v13-prob{padding:10px}.v13-prob-cell>div:first-child strong{font-size:14px}.v13-prob-head span{font-size:7px}}
