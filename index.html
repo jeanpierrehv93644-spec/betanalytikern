@@ -342,16 +342,89 @@ body{background:radial-gradient(ellipse at 10% -10%,#284b6138,transparent 36rem)
 }
 
 .v10-roadmap{padding:16px 18px}.v10-roadmap .sectionhead h3{margin-top:4px}.v10-progress{height:5px;border-radius:20px;background:#263747;overflow:hidden;margin:12px 0}.v10-progress span{display:block;width:0;height:100%;background:var(--accent);transition:width .25s}.v10-roadmap-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px}.v10-item{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0;border-bottom:1px solid #ffffff0b;font-size:10px}.v10-item>span:nth-child(2){flex:1}.v10-item small{color:var(--muted2);font-size:7px;letter-spacing:.08em}.v10-state{width:7px;height:7px;flex:none;border-radius:50%;background:#526274}.v10-state.active{background:var(--accent);box-shadow:0 0 0 4px #b9ef6316}.v10-state.done{background:var(--good)}@media(max-width:620px){.v10-roadmap{padding:12px}.v10-roadmap-list{grid-template-columns:1fr;gap:0}.v10-item{font-size:9px}.v10-roadmap .sectionhead h3{font-size:12px}}
+
+/* BetAnalytikern 10.0 — Intelligence Workbench */
+:root{--bg:#080d12;--panel:#0e171f;--panel2:#14232d;--panel3:#192b35;--line:#293d45;--text:#edf3f4;--muted:#9aadb1;--muted2:#70858a;--accent:#b9ef63;--accent-ink:#11190b;--blue:#77b7bd;--radius:10px}
+body{background:linear-gradient(180deg,#0d171d 0,#080d12 420px);font-size:14px}
+.wrap{width:min(1440px,100%);padding:16px 26px 34px}
+.top{min-height:60px;padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid #293d45}
+.logo{width:38px;height:38px;border-radius:10px}.logo svg{width:29px;height:29px}
+.brand h1{font-size:15px;letter-spacing:.08em}.brand p{font-size:7px;letter-spacing:.2em}
+.system-label{font-size:7px;letter-spacing:.2em}.status{border-radius:7px;padding:7px 10px;font-size:9px}
+.hero.command-hero{display:block!important;position:relative;min-height:0!important;padding:16px 20px!important;margin:0 0 10px;border:1px solid #30434a;border-radius:10px;background:linear-gradient(100deg,#13232a,#0d171e 72%);box-shadow:none}
+.command-hero .hero-copy{display:block}.command-hero .eyebrow{font-size:8px;letter-spacing:.19em}
+.command-hero .hero h2{margin:6px 0 5px;font-size:clamp(23px,3vw,34px);line-height:1.04;letter-spacing:-.045em}
+.command-hero .hero p{max-width:680px;margin:0 0 10px;font-size:11px;line-height:1.5;color:#aab9bd}
+.command-hero .hero-side{display:none!important}.command-hero .actions{gap:7px}
+.command-hero .actions button{min-height:35px;padding:7px 12px;border-radius:7px;font-size:10px}
+.command-hero .hero-foot{gap:15px;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff15;font-size:8px;color:#8da1a6}
+.command-hero .hero-test{display:flex;position:static;margin-top:7px;padding:0;border:0;font-size:8px}
+.command-hero .hero-test button{padding:5px 8px;font-size:8px;border-radius:6px}
+.nav{display:flex;gap:4px;justify-content:flex-start;padding:4px;margin:0 0 15px;border:0;border-bottom:1px solid #2a3c43;border-radius:0;background:transparent}
+.nav button{flex:0 0 auto;min-width:105px;padding:9px 13px;border:1px solid transparent;border-radius:7px;background:transparent;color:#9eafb3;font-size:10px}
+.nav button.active{background:#b9ef63;color:#11190b;border-color:#b9ef63}.nav button span{margin-right:6px}
+.dash-heading{margin:0 0 10px;align-items:end}.dash-heading .eyebrow{font-size:8px;letter-spacing:.19em}
+.dash-heading h2{margin:4px 0;font-size:23px;letter-spacing:-.04em}.dash-heading p{margin:0;font-size:10px;color:#8ea2a8}
+.dash-date{padding:7px 10px;border:1px solid #2c4148;border-radius:7px;font-size:9px}
+.dashboard-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 9px}
+.metric{min-height:80px;padding:11px 13px;border:1px solid #293d45;border-radius:9px;background:#0e171f;box-shadow:none}
+.metric .k{font-size:7px;letter-spacing:.15em}.metric strong{margin:4px 0 0;font-size:25px;line-height:1}.metric small{font-size:8px;color:#82969c}
+.dashboard-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.75fr);gap:9px}
+.dashboard-primary,.dashboard-rail{gap:9px}.intelligence-panels{gap:9px}
+.card,.section.card,.sport-panel{border:1px solid #293d45;border-radius:10px;background:#0e171f;box-shadow:none}
+.sport-panel{min-height:0;padding:13px 15px}.panel-kicker{font-size:7px;letter-spacing:.17em;color:#9aafb3}
+.sport-panel .sectionhead h3,.opportunity-card .sectionhead h3,.model-card .sectionhead h3,.report-card .sectionhead h3{font-size:13px}
+.sport-panel p{min-height:40px;font-size:10px;line-height:1.5;color:#a4b4b8}
+.sport-panel .pill,.pill{border-radius:5px;font-size:8px}.bar{height:3px;border-radius:2px}
+.panel-link{padding:0;margin-top:8px;color:var(--accent);font-size:9px}
+.opportunity-card,.dashboard-rail .card,.v10-roadmap{padding:13px 15px}
+.report-card .report{font-size:9px;line-height:1.55;max-height:210px}
+.v10-roadmap-list{gap:5px 14px}.v10-item{font-size:9px}
+input,select{min-height:38px;border:1px solid #2a4149;border-radius:7px;background:#0b141b;color:var(--text);font-size:11px}
+button{border-radius:7px;font-size:10px}.notice{border-radius:8px;font-size:9px}
+.foot{padding:16px 0;font-size:9px;color:#71858b}
+@media(min-width:1000px){.wrap{padding-left:34px;padding-right:34px}.nav{position:sticky;top:0;z-index:30;background:#080d12ed;backdrop-filter:blur(12px)}}
+@media(max-width:760px){
+ .wrap{padding:8px 10px 82px}.top{min-height:49px;padding:3px 0 9px;margin-bottom:9px}
+ .brand{gap:8px}.logo{width:34px;height:34px}.brand h1{font-size:12px}.brand p{font-size:6px;letter-spacing:.15em}
+ .top-right{gap:3px}.system-label{font-size:6px}.status{max-width:115px;padding:5px 7px;font-size:7px}
+ .hero.command-hero{padding:12px 13px!important;margin-bottom:8px;border-radius:9px}
+ .command-hero .eyebrow{font-size:7px}.command-hero .hero h2{margin:5px 0 4px;font-size:22px;line-height:1.08}
+ .command-hero .hero p{max-width:100%;margin-bottom:8px;font-size:9px;line-height:1.4}
+ .command-hero .actions{gap:6px}.command-hero .actions button{min-height:32px;padding:6px 9px;font-size:8px}
+ .command-hero .hero-foot{margin-top:7px;padding-top:6px;font-size:7px;gap:8px}
+ .command-hero .hero-test{margin-top:6px;font-size:7px}.command-hero .hero-test button{padding:4px 7px;font-size:7px}
+ .nav{position:fixed;left:9px;right:9px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:1000;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0;padding:5px;border:1px solid #354950;border-radius:12px;background:#0d171fee;box-shadow:0 12px 35px #0009;backdrop-filter:blur(18px)}
+ .nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:45px;padding:5px 1px;border:0;border-radius:7px;font-size:7px;line-height:1.1;white-space:nowrap}
+ .nav button span{margin:0;font-size:12px;line-height:1}.nav button.active{background:#b9ef63;color:#11190b}
+ .dash-heading{margin-bottom:8px}.dash-heading h2{font-size:18px}.dash-heading p{font-size:8px;max-width:235px}
+ .dash-heading .eyebrow{font-size:7px}.dash-date{max-width:94px;padding:5px 6px;font-size:7px}
+ .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:7px}
+ .metric{min-height:66px;padding:8px 9px;border-radius:8px}.metric .k{font-size:6px;letter-spacing:.12em}.metric strong{font-size:21px}.metric small{font-size:7px}
+ .dashboard-main{grid-template-columns:1fr;gap:7px}.intelligence-panels{grid-template-columns:1fr 1fr;gap:6px}
+ .sport-panel{padding:9px;min-height:130px;border-radius:8px}.panel-kicker{font-size:6px;letter-spacing:.08em;gap:3px;margin-bottom:6px}
+ .sport-panel .sectionhead h3{font-size:10px}.sport-panel .sectionhead{gap:4px}.sport-panel p{min-height:42px;font-size:8px;line-height:1.4}
+ .sport-panel .tiny{font-size:7px}.sport-panel .pill{font-size:6px;padding:3px 5px}.panel-link{font-size:7px;margin-top:6px}
+ .opportunity-card,.dashboard-rail .card,.v10-roadmap{padding:10px;border-radius:8px}
+ .opportunity-card .sectionhead h3,.dashboard-rail .sectionhead h3{font-size:11px}
+ .report-card .report{max-height:145px;font-size:8px}.v10-item{font-size:8px}
+ #football .section,#trotting .section,#reports .section,#settings .section{padding:12px;border-radius:9px}
+ #football h3,#trotting h3,#reports h3,#settings h3{font-size:13px}
+ .fieldgrid{gap:7px}input,select{min-height:36px;font-size:10px}
+ .data-disclaimer{margin-top:7px;padding:8px;font-size:7px}.foot{padding:12px 0;font-size:8px}
+}
+@media(max-width:390px){.intelligence-panels{grid-template-columns:1fr}.sport-panel{min-height:0}.sport-panel p{min-height:0}.command-hero .actions button{flex:1}}
+
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top">
  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
  <div class="top-right"><span class="system-label"><i></i> ANALYSSYSTEM</span><div class="status" id="conn"><i></i>Backend ej testad</div></div>
 </header>
 <section class="hero command-hero">
- <div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> ANALYSCENTER <span class="hero-date" id="heroDate"></span></div>
- <h2>Beslut börjar<br><span class="hero-accent">med bättre data.</span></h2>
- <p>Samla dagens matcher och travomgångar. Jämför marknaden med modellens underlag – och skilj verkliga avvikelser från brus.</p>
- <div class="actions"><button class="primary" id="runAll"><span class="btn-icon">↗</span> Kör dagens analys</button><button class="ghost" id="makeReport">Visa senaste rapport</button></div>
+ <div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> OPERATIVT ANALYSCENTER <span class="hero-date" id="heroDate"></span></div>
+ <h2>Dagens analys<br><span class="hero-accent">Fotboll & trav.</span></h2>
+ <p>En gemensam arbetsyta för matchdata, lopp, marknadssignaler och modellernas kvalitet.</p>
+ <div class="actions"><button class="primary" id="runAll"><span class="btn-icon">↗</span> Uppdatera analys</button><button class="ghost" id="makeReport">Öppna rapport</button></div>
  <div class="hero-foot"><span>DATA → ANALYS → BESLUT</span><span id="lastRun">Ingen analys körd ännu</span></div></div>
  <div class="hero-side"><div class="hero-orbit"><div class="orbit-core">BA<span>AI</span></div><div class="orbit-ring ring-a"></div><div class="orbit-ring ring-b"></div></div><div class="hero-side-note"><b>01 / INSIGHT</b><span>Underlag före rekommendation</span></div></div>
  <div class="hero-test"><button id="quickTest">Testa anslutning</button><span id="quickTestMsg">Kontrollera att analysmotorn svarar</span></div>
