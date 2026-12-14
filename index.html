@@ -354,7 +354,7 @@ $('runBacktest').onclick=async()=>{
   const d=await api('/trotting/backtest?days=60&type='+encodeURIComponent(type));
   if(!d.validRaces){const s=d.skipped||{};const cd=(d.calendarDiagnostics||[]).slice(-3).map(x=>x.day+': spelformer '+JSON.stringify(x.allTypes||{})+', valda '+(x.selected||0)).join('<br>');const gd=(d.gameDiagnostics||[]).map(x=>'Omgång '+esc(x.gameId)+': '+(x.candidateCount||0)+' avdelningsposter · fält '+esc((x.rootKeys||[]).join(', '))).join('<br>');const gf=(d.gameFailures||[]).map(x=>esc(x.gameId)+': '+esc(x.error)).join('<br>');out.innerHTML='<b>Inget godkänt historiskt lopp i urvalet ännu.</b><br>Omgångar hittade: '+d.gamesFound+' · Omgångar lästa: '+d.gamesChecked+' · Lopp-ID:n hittade: '+d.racesChecked+'.<br>Orsaker: för lite formhistorik '+(s.noHistory||0)+', saknat resultat '+(s.noResults||0)+', otillräcklig datatäckning '+(s.lowCoverage||0)+', saknad startlista '+(s.noStarters||0)+'.<br><br><b>ATG-diagnostik</b><br>'+cd+'<br>'+gd+(gf?'<br><b>Hämtningsfel</b><br>'+gf:'')+'<br><small>Sökperiod: '+d.lookbackDays+' dagar. Diagnostiken visar vilket steg i ATG-hämtningen som saknar data.</small>';return}
   out.innerHTML='<b>Historiskt test · '+esc(d.type)+' · senaste '+d.lookbackDays+' dagarna</b><br>'+
-   'Godkända lopp: '+d.validRaces+' · Datatäckning: '+d.coverage+'%<br>'+
+   'Godkända lopp: '+d.validRaces+' · Kontrollerade lopp: '+(d.racesChecked||0)+' · Hästar i godkända lopp: '+(d.results||[]).reduce((sum,r)=>sum+(r.field||0),0)+'<br>'+
    'Modellens förstaval vann: <b>'+d.modelWinRate+'%</b><br>'+
    'Modellens förstaval topp-3: '+d.modelTop3Rate+'%<br>'+
    'Lopp med jämförbar streckdata: '+d.marketComparableRaces+'<br>'+
