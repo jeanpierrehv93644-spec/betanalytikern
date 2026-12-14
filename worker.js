@@ -56,7 +56,36 @@ async function attachOdds(matches,keys,apiKey){
 }
 function normalizeTrottingGame(g){
  const legs=g.legs||g.races||g.events||[];
- return {...g,name:g.name||g.game_name||g.type||g.game_type||"Travomgång",type:g.type||g.game_type||"",date:g.date||g.start_time||g.first_start||null,track:g.track||g.venue||g.track_name||null,races:legs.map((leg,i)=>({number:leg.leg_number||leg.number||i+1,name:leg.name||("Avdelning "+(leg.leg_number||i+1)),startTime:leg.start_time||null,horses:(leg.starters||leg.horses||leg.runners||[]).map(h=>({number:h.number||h.start_number||null,name:h.horse||h.name||"Okänd häst",driver:h.driver||h.driver_name||null,trainer:h.trainer||h.trainer_name||null,poolPct:h.pool_pct??h.pool_share_pct??null,winProbability:h.pool_blend_prob??h.win_probability??null,impliedOdds:h.implied_odds??null,value:h.value??null,scratched:Boolean(h.scratched),form:h.form||h.recent_results||null}))})),source:"Travmaskinen API"});
+ const races=legs.map((leg,i)=>{
+  const starters=leg.starters||leg.horses||leg.runners||[];
+  const horses=starters.map(h=>({
+   number:h.number||h.start_number||null,
+   name:h.horse||h.name||"Okänd häst",
+   driver:h.driver||h.driver_name||null,
+   trainer:h.trainer||h.trainer_name||null,
+   poolPct:h.pool_pct??h.pool_share_pct??null,
+   winProbability:h.pool_blend_prob??h.win_probability??null,
+   impliedOdds:h.implied_odds??null,
+   value:h.value??null,
+   scratched:Boolean(h.scratched),
+   form:h.form||h.recent_results||null
+  }));
+  return {
+   number:leg.leg_number||leg.number||i+1,
+   name:leg.name||("Avdelning "+(leg.leg_number||i+1)),
+   startTime:leg.start_time||null,
+   horses
+  };
+ });
+ return {
+  ...g,
+  name:g.name||g.game_name||g.type||g.game_type||"Travomgång",
+  type:g.type||g.game_type||"",
+  date:g.date||g.start_time||g.first_start||null,
+  track:g.track||g.venue||g.track_name||null,
+  races,
+  source:"Travmaskinen API"
+ };
 }
 async function fetchTrotting(days,key){
  const headers={"X-API-Key":key},listing=await getJson(TROTTING+"games?days="+days,headers),games=listing.games||listing.data||listing.response||[];
