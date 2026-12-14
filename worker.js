@@ -1,7 +1,7 @@
 // BetAnalytikern AI API — verified public fixtures + optional paid odds and Nordic trotting data.
 // Secrets (Cloudflare Worker): ODDS_API_KEY (optional), ATG Racinginfo (public, unofficial; no key).
 const CORS={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type"};
-const LEAGUES={epl:{code:"eng.1",name:"Premier League",oddsKey:"soccer_epl"},laliga:{code:"esp.1",name:"La Liga",oddsKey:"soccer_spain_la_liga"},bundesliga:{code:"ger.1",name:"Bundesliga",oddsKey:"soccer_germany_bundesliga"},seriea:{code:"ita.1",name:"Serie A",oddsKey:"soccer_italy_serie_a"},ligue1:{code:"fra.1",name:"Ligue 1",oddsKey:"soccer_france_ligue_one"}};
+const LEAGUES={epl:{code:"eng.1",name:"Premier League",oddsKey:"soccer_epl"},laliga:{code:"esp.1",name:"La Liga",oddsKey:"soccer_spain_la_liga"},bundesliga:{code:"ger.1",name:"Bundesliga",oddsKey:"soccer_germany_bundesliga"},seriea:{code:"ita.1",name:"Serie A",oddsKey:"soccer_italy_serie_a"},ligue1:{code:"fra.1",name:"Ligue 1",oddsKey:"soccer_france_ligue_one"},copadelrey:{code:"esp.cup",formCode:"esp.1",name:"Copa del Rey",oddsKey:null}};
 const API="https://site.api.espn.com/apis/site/v2/sports/soccer/";
 const TROTTING="https://api.travmaskinen.se/api/v1/data/";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{...CORS,"Content-Type":"application/json; charset=utf-8","Cache-Control":"public, max-age=90"}})}
@@ -96,10 +96,10 @@ async function enrich(matches,leagueKeys){
  await Promise.all(keys.map(async key=>{
   const subset=selected.filter(m=>m.leagueCode===key);if(!subset.length)return;
   try{
-   const formMap=await recentLeagueForms(LEAGUES[key].code).catch(()=>new Map());
+   const formLeague=LEAGUES[key].formCode||LEAGUES[key].code;\n   const formMap=await recentLeagueForms(formLeague).catch(()=>new Map());
    const needIds=[...new Set(subset.flatMap(m=>[String(m.homeTeamId||""),String(m.awayTeamId||"")]).filter(Boolean))];
    const missing=needIds.filter(id=>!formMap.get(id));
-   await Promise.all(missing.map(async id=>{try{const f=await teamForm(LEAGUES[key].code,id);if(f)formMap.set(id,f);}catch{}}));
+   await Promise.all(missing.map(async id=>{try{const f=await teamForm(formLeague,id);if(f)formMap.set(id,f);}catch{}}));
    for(const m of subset){
     const home=formMap.get(String(m.homeTeamId)),away=formMap.get(String(m.awayTeamId));
     m.model=modelFromForm(home,away);
@@ -108,7 +108,7 @@ async function enrich(matches,leagueKeys){
    // Injuries are optional and kept to a small subset to avoid slowing fixture analysis.
    const injurySubset=subset.slice(0,2);
    const ids=[...new Set(injurySubset.flatMap(m=>[String(m.homeTeamId||""),String(m.awayTeamId||"")]).filter(Boolean))];
-   const injuryRows=await Promise.all(ids.map(async id=>[id,await teamInjuries(LEAGUES[key].code,id).catch(()=>({count:0,players:[],source:"ESPN",unavailable:true}))]));
+   const injuryRows=await Promise.all(ids.map(async id=>[id,await teamInjuries(formLeague,id).catch(()=>({count:0,players:[],source:"ESPN",unavailable:true}))]));
    const injuryMap=new Map(injuryRows);
    for(const m of injurySubset)m.injuries={home:injuryMap.get(String(m.homeTeamId))||{unavailable:true,players:[]},away:injuryMap.get(String(m.awayTeamId))||{unavailable:true,players:[]},checkedAt:new Date().toISOString()};
   }catch(e){subset.forEach(m=>m.modelError="Lagform kunde inte hämtas från ESPN: "+String(e.message||e));}
@@ -144,7 +144,7 @@ async function attachOdds(matches,keys,apiKey){
   byTeamDate.set(key,m);
   m.oddsStatus="Ingen matchande marknadsnotering hittades ännu.";
  }
- const results=await Promise.all(keys.map(async key=>{
+ const oddsKeys=keys.filter(key=>LEAGUES[key]?.oddsKey);\n const results=await Promise.all(oddsKeys.map(async key=>{
   try{
    const l=LEAGUES[key],url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?regions=eu&markets=h2h&oddsFormat=decimal";
    const events=await getJson(url,{"x-api-key":apiKey});
