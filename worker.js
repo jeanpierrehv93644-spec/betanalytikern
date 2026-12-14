@@ -41,8 +41,19 @@ function modelFromForm(home,away){
  const margin=Math.max(homeP,drawP,awayP),confidence=margin>=.58?"Relativt tydlig modellfavorit":margin>=.45?"Måttlig modellfördel":"Öppet utfall – ingen tydlig modellfavorit";
  return {home:Math.round(homeP*1000)/10,draw:Math.round(drawP*1000)/10,away:Math.round(awayP*1000)/10,lambdaHome:+lh.toFixed(2),lambdaAway:+la.toFixed(2),method:"Viktad Poissonmodell med hemma-/bortasplit där urvalet räcker",confidence,homeGames:home.games,awayGames:away.games,homeForm:home.form,awayForm:away.form,homeVenueGames:hGF.n,awayVenueGames:aGF.n,homeVenueSplit:hGF.usedVenue,awayVenueSplit:aGF.usedVenue,homeGoalsFor:+hGF.value.toFixed(2),homeGoalsAgainst:+hGA.value.toFixed(2),awayGoalsFor:+aGF.value.toFixed(2),awayGoalsAgainst:+aGA.value.toFixed(2),reasons,limitations:["Modellen använder målresultat, inte xG eller avancerade prestationsmått.","Startelvor, skador, avstängningar och väder ingår inte.","Sannolikheterna är inte kalibrerade som garanterade spelchanser; jämför med marknaden och följ upp historiskt."]};
 }
+const injuryCache=new Map();
+async function teamInjuries(league,id){
+ const key=league+":"+id,hit=injuryCache.get(key);
+ if(hit&&Date.now()-hit.at<10*60*1000)return hit.data;
+ const d=await getJson(API+league+"/teams/"+id+"/injuries");
+ const items=d.items||d.injuries||d.athletes||d.team?.injuries||[];
+ const rows=[];
+ for(const item of items){const athlete=item.athlete||item.player||item;const entries=item.injuries||item.status||item.details||[];for(const entry of (Array.isArray(entries)?entries:[entries])){if(entry)rows.push({player:athlete.displayName||athlete.fullName||athlete.name||item.displayName||"Spelare ej angiven",status:entry.status||entry.type||entry.description||"Status ej angiven",detail:entry.details||entry.detail||entry.comment||null,date:entry.date||entry.startDate||null});}}
+ const data={count:rows.length,players:rows.slice(0,20),source:"ESPN",checkedAt:new Date().toISOString()};
+ injuryCache.set(key,{at:Date.now(),data});return data;
+}
 async function enrich(matches,leagueKeys){
- await Promise.all(leagueKeys.map(async key=>{const subset=matches.filter(m=>m.leagueCode===key);if(!subset.length)return;try{const teams=await fetchTeamIds(LEAGUES[key].code),find=n=>teams.find(t=>norm(t.displayName)===norm(n)||norm(t.name)===norm(n)),pairs=subset.map(m=>({m,h:find(m.home),a:find(m.away)})).filter(x=>x.h&&x.a),ids=[...new Set(pairs.flatMap(x=>[x.h.id,x.a.id]))],rows=await Promise.all(ids.map(async id=>[id,await teamForm(LEAGUES[key].code,id).catch(()=>null)])),map=new Map(rows);for(const x of pairs)x.m.model=modelFromForm(map.get(x.h.id),map.get(x.a.id));}catch(e){subset.forEach(m=>m.modelError="Lagform kunde inte hämtas från ESPN.");}}));return matches;
+ await Promise.all(leagueKeys.map(async key=>{const subset=matches.filter(m=>m.leagueCode===key);if(!subset.length)return;try{const teams=await fetchTeamIds(LEAGUES[key].code),find=n=>teams.find(t=>norm(t.displayName)===norm(n)||norm(t.name)===norm(n)),pairs=subset.map(m=>({m,h:find(m.home),a:find(m.away)})).filter(x=>x.h&&x.a),ids=[...new Set(pairs.flatMap(x=>[x.h.id,x.a.id]))],rows=await Promise.all(ids.map(async id=>[id,await teamForm(LEAGUES[key].code,id).catch(()=>null)])),map=new Map(rows),injuryRows=await Promise.all(ids.map(async id=>[id,await teamInjuries(LEAGUES[key].code,id).catch(()=>({count:0,players:[],source:"ESPN",unavailable:true}))])),injuryMap=new Map(injuryRows);for(const x of pairs){x.m.model=modelFromForm(map.get(x.h.id),map.get(x.a.id));x.m.injuries={home:injuryMap.get(x.h.id),away:injuryMap.get(x.a.id),checkedAt:new Date().toISOString()};}}catch(e){subset.forEach(m=>m.modelError="Lagform kunde inte hämtas från ESPN.");}}));return matches;
 }
 async function espnFixtures(key,from,to){
  const l=LEAGUES[key],all=[],start=new Date(from+"T00:00:00Z"),end=new Date(to+"T00:00:00Z");
