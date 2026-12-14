@@ -106,10 +106,41 @@ input,select{background:#0b1722;border-color:#2a4352;border-radius:12px;padding:
 <section id="trotting" class="hidden"><div class="section card"><div class="sectionhead"><h3>🏇 Trav · Omgångscenter</h3><span class="pill warn" id="tCount">0 omgångar</span></div><div class="fieldgrid"><div><label>Spelform</label><select id="gameType"><option>V85</option><option>V75</option><option>V86</option><option>V64</option></select></div><div><label>Dagar framåt</label><select id="days"><option value="1">1 dag</option><option value="3" selected>3 dagar</option><option value="7">7 dagar</option><option value="14">14 dagar</option></select></div></div><div class="actions" style="margin-top:12px"><button class="primary" id="getTrotting">Hämta omgångar & analysera</button></div><div id="trottingList" class="list" style="margin-top:12px"><div class="empty">Ingen travdata hämtad.</div></div><div class="notice">Travdata analyseras endast i den utsträckning leverantörens API returnerar verifierbara startlistor, prestationer och odds. Automatisk ranking kräver att dessa fält finns.</div></div></section>
 <section id="reports" class="hidden"><div class="section card"><div class="sectionhead"><h3>Rapportarkiv</h3><button id="clearReports" class="ghost">Rensa arkiv</button></div><div id="reportArchive" class="list"><div class="empty">Inga rapporter sparade.</div></div></div></section>
 <section id="settings" class="hidden"><div class="section card"><h3>Datakopplingar</h3><p>Frontend hämtar data via din Cloudflare Worker. API-nycklar ska ligga som Worker Secrets, aldrig här eller i GitHub.</p><label>Cloudflare Worker-adress</label><input id="apiBase" placeholder="https://ditt-projekt.workers.dev"><div class="actions" style="margin-top:12px"><button class="primary" id="saveBase">Spara adress</button><button id="testBase">Testa anslutning</button></div><div id="settingsMsg" class="tiny" style="margin-top:10px"></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Automatisk körning</h3><p>Automatisk uppdatering kan köras medan appen är öppen. För schemalagda rapporter även när telefonen är stängd krävs en separat schemalagd backendfunktion.</p><label>Uppdateringsintervall när appen är öppen</label><select id="interval"><option value="0">Av</option><option value="30">Var 30:e minut</option><option value="60">Varje timme</option><option value="180">Var tredje timme</option></select><button class="primary" id="saveInterval" style="margin-top:12px">Spara intervall</button><div class="tiny" id="autoMsg" style="margin-top:8px"></div></div></section>
-<footer class="foot">BetAnalytikern AI · Analysverktyg, inte garanti för spelutfall. Spela ansvarsfullt.</footer></div>
+<div id="startupError" hidden role="status" style="position:relative;z-index:10001;margin:12px 0;padding:12px;border:1px solid #b65b5b;border-radius:12px;background:#30191d;color:#ffd9dc;font-size:12px;overflow-wrap:anywhere"></div><footer class="foot">BetAnalytikern AI · Analysverktyg, inte garanti för spelutfall. Spela ansvarsfullt.</footer></div>
+<script>
+/* Independent navigation fallback: works even if the main app has a startup error. */
+(function(){
+  function showTab(name){
+    ['dash','football','trotting','reports','settings'].forEach(function(id){
+      var panel=document.getElementById(id);
+      if(panel) panel.classList.toggle('hidden',id!==name);
+    });
+    document.querySelectorAll('.nav [data-tab]').forEach(function(btn){
+      btn.classList.toggle('active',btn.getAttribute('data-tab')===name);
+    });
+    window.scrollTo(0,0);
+  }
+  window.BA_tab=showTab;
+  document.addEventListener('click',function(event){
+    var btn=event.target.closest && event.target.closest('.nav [data-tab]');
+    if(!btn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    showTab(btn.getAttribute('data-tab'));
+  },true);
+  window.addEventListener('error',function(event){
+    var box=document.getElementById('startupError');
+    if(box){box.hidden=false;box.textContent='Appfel: '+(event.message||'Okänt JavaScript-fel');}
+  });
+  window.addEventListener('unhandledrejection',function(event){
+    var box=document.getElementById('startupError');
+    if(box){box.hidden=false;box.textContent='Appfel: '+String(event.reason||'Okänt fel');}
+  });
+})();
+</script>
 <script>
 const $=id=>document.getElementById(id), KEY='ba3';let state={football:[],trotting:[],reports:[],last:null,calc:0};let timer=null;
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};const saved=load();Object.assign(state,saved);state.football=state.football||[];state.trotting=state.trotting||[];state.reports=state.reports||[];
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};const saved=load();Object.assign(state,saved);state.football=Array.isArray(state.football)?state.football:[];state.trotting=Array.isArray(state.trotting)?state.trotting:[];state.reports=Array.isArray(state.reports)?state.reports:[];state.calc=Number.isFinite(Number(state.calc))?Number(state.calc):0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const DEFAULT_API='https://betanalytikern-api-v2.jeanpierrehv93644.workers.dev';const base=()=>($('apiBase').value||DEFAULT_API).trim().replace(/\/$/,'');
 function persist(){localStorage.setItem(KEY,JSON.stringify(state));$('matchN').textContent=state.football.length||'0';$('raceN').textContent=state.trotting.length||'0';$('calcN').textContent=state.calc||0;$('lastRun').textContent=state.last?'Senast körd: '+new Date(state.last).toLocaleString('sv-SE'):'Ingen analys körd ännu';renderArchive()}
 function tab(name){['dash','football','trotting','reports','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==name));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===name))}
