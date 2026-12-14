@@ -341,6 +341,9 @@ if(tabNav){
     b.addEventListener('pointerup',()=>tab(b.dataset.tab));
   });
 }
+document.querySelectorAll('.panel-link[data-tab]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();tab(b.dataset.tab)}));
+function updateDashboardDates(){const now=new Date(),date=now.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const short=now.toLocaleDateString('sv-SE',{day:'numeric',month:'short',year:'numeric'});const h=$('heroDate'),d=$('dashDate');if(h)h.textContent='· '+short;if(d)d.textContent=date}
+updateDashboardDates();
 async function api(path){
  const configured=base(),candidates=[...new Set([configured,DEFAULT_API].filter(Boolean))];let lastError=null;
  for(const url of candidates){
