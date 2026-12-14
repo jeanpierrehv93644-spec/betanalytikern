@@ -30,7 +30,7 @@ async function fetchLeague(key,from,to){
  }
  const unique=[...new Map(all.map(e=>[e.id,e])).values()];
  return unique.map(e=>{
-  const c=e.competitions?.[0]||{},ts=c.competitors||[],h=ts.find(x=>x.homeAway==="home")||ts[0]||{},a=ts.find(x=>x.homeAway==="away")||ts[1]||{},oddsProviders=getOdds(e),odds=oddsProviders[0]||null;
+  const c=e.competitions?.[0]||{},ts=c.competitors||[],h=ts.find(x=>x.homeAway==="home")||ts[0]||{},a=ts.find(x=>x.homeAway==="away")||ts[1]||{},odds=getOdds(e),oddsProviders=odds?[odds]:[];
   return {id:e.id,league:l.name,leagueCode:key,home:h.team?.displayName||h.team?.name||"Okänt hemmalag",away:a.team?.displayName||a.team?.name||"Okänt bortalag",date:e.date||c.date||null,status:c.status?.type?.shortDetail||e.status?.type?.shortDetail||"Okänd status",state:c.status?.type?.state||"pre",score:c.status?.type?.completed?(h.score||"0")+"-"+(a.score||"0"):null ,odds,oddsProviders,oddsAvailable:Boolean(odds),source:"ESPN public scoreboard"};
  });
 }
