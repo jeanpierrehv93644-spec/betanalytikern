@@ -393,7 +393,7 @@ export default {async fetch(request,env){
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/live"){
   const requested=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
   const from=new Date(requested+"T00:00:00Z"),to=new Date(from.getTime()+2*86400000).toISOString().slice(0,10),keys=Object.keys(LEAGUES);
   const results=await Promise.all(keys.map(async k=>{try{return await espnFixtures(k,requested,to)}catch(e){return [{_sourceError:LEAGUES[k].name+": "+e.message}]}}));
   const all=results.flat().filter(x=>!x._sourceError).sort((a,b)=>new Date(a.date)-new Date(b.date));
