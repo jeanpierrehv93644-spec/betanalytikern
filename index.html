@@ -519,6 +519,17 @@ button{border-radius:7px;font-size:10px}.notice{border-radius:8px;font-size:9px}
 @keyframes v11Light{to{transform:translate(-5%,8%) rotate(9deg);opacity:.55}}@keyframes v11Scan{to{transform:translateY(400px)}}@keyframes v11Bars{to{transform:scaleY(.38);opacity:.35}}
 @media(max-width:760px){.v11-stage{padding:12px 12px 9px;border-radius:10px}.v11-topline{gap:7px;padding-bottom:10px}.v11-mark{width:29px;height:29px;font-size:11px}.v11-brandline{gap:7px}.v11-brandline b{font-size:7px}.v11-brandline small{font-size:5px}.v11-session{gap:5px;font-size:6px;letter-spacing:.08em}.v11-edition{font-size:6px;padding:5px}.v11-main{grid-template-columns:1fr;gap:14px;padding:20px 0 13px}.v11-intro{padding:0}.v11-overline{font-size:7px}.v11-intro h2{font-size:clamp(56px,15vw,76px);margin:14px 0 10px}.v11-intro p{max-width:290px;font-size:10px;line-height:1.55;margin-bottom:14px}.v11-actions{gap:6px}.v11-actions button{min-height:38px;padding:9px 10px;font-size:7px}.v11-kpis{gap:15px;margin-top:17px;padding-top:10px}.v11-kpis b{font-size:19px}.v11-kpis span{font-size:5px;letter-spacing:.1em}.v11-intel{padding:11px 12px 9px}.v11-intel-head{font-size:6px}.v11-featured{padding:10px 0 8px}.v11-matchrow{padding:7px 0}.v11-matchrow b{font-size:9px}.v11-matchrow small{font-size:6px}.v11-empty{min-height:58px;font-size:8px}.v11-intel-footer{padding-top:8px}.v11-engine-glyph{height:20px}.v11-bottomline{grid-template-columns:auto 1fr;gap:7px;padding-top:8px}.v11-bottomline .stage-sync{grid-column:1/-1;text-align:left}.v11-stream-tag{font-size:6px}.v11-tools{font-size:6px}.v11-tool-note{font-size:5px}.v11-livegrid{grid-template-columns:1fr 1fr;gap:6px}.v11-livegrid .signal-panel{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.v11-light,.v11-scan,.v11-engine-glyph i,.pulse-dot,.feed-content{animation:none!important}}
+
+/* Navigation safety fix: never let the menu stretch to viewport height. */
+.nav{height:auto!important;min-height:0!important;max-height:76px!important;align-items:center!important;align-content:center!important;flex-wrap:nowrap!important}
+.nav button{height:auto!important;min-height:40px!important;max-height:54px!important;align-self:center!important;flex:0 0 auto}
+@media(max-width:760px){
+ .nav{position:fixed!important;left:9px!important;right:9px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;width:auto!important;height:61px!important;min-height:61px!important;max-height:61px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:center!important;align-content:center!important;overflow:hidden!important;z-index:1000!important;margin:0!important;padding:5px!important}
+ .nav button{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;width:100%!important;height:49px!important;min-height:49px!important;max-height:49px!important;min-width:0!important;padding:4px 1px!important;gap:3px!important;white-space:nowrap!important;font-size:7px!important;line-height:1.1!important;transform:none!important}
+ .nav button span{margin:0!important;font-size:12px!important;line-height:1!important}
+ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+}
+
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top">
  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
@@ -630,8 +641,15 @@ function renderOpeningIntelligence(){
 function persist(){localStorage.setItem(KEY,JSON.stringify(state));$('matchN').textContent=state.football.length||'0';$('raceN').textContent=state.trotting.length||'0';$('calcN').textContent=state.calc||0;$('lastRun').textContent=state.last?'Senast körd: '+new Date(state.last).toLocaleString('sv-SE'):'Ingen analys körd ännu';renderArchive();if(document.getElementById('openingStage'))renderOpeningIntelligence()}
 function tab(name){['dash','football','trotting','reports','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==name));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===name))}
 window.BA_tab=tab;
+// Navigation sizing and fixed mobile dock are controlled by responsive CSS.
 const tabNav=document.querySelector('.nav');
-if(tabNav){tabNav.querySelectorAll('button[data-tab]').forEach(b=>{b.type='button';b.style.pointerEvents='auto';b.style.touchAction='manipulation';b.addEventListener('click',e=>{e.preventDefault();tab(b.dataset.tab)});});}
+if(tabNav){
+ tabNav.querySelectorAll('button[data-tab]').forEach(b=>{
+  b.type='button';
+  b.style.pointerEvents='auto';
+  b.style.touchAction='manipulation';
+ });
+}
 document.querySelectorAll('.panel-link[data-tab]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();tab(b.dataset.tab)}));
 function updateDashboardDates(){const now=new Date(),date=now.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const short=now.toLocaleDateString('sv-SE',{day:'numeric',month:'short',year:'numeric'});const h=$('heroDate'),d=$('dashDate');if(h)h.textContent='· '+short;if(d)d.textContent=date}
 updateDashboardDates();
