@@ -339,7 +339,7 @@ function fixtureAnalysis(raw){
   const best=[0,1,2].map(i=>valid.reduce((v,o)=>!v||[o.home,o.draw,o.away][i]>[v.home,v.draw,v.away][i]?o:v,null));
   market={p,best:best.map(o=>[o.home,o.draw,o.away]),bestProviders:best.map(o=>o.provider),bestUpdates:best.map(o=>o.lastUpdate),labels:['1 · '+home,'X · Oavgjort','2 · '+away],winner:p.indexOf(Math.max(...p)),books:valid.length};
  }
- return {home,away,date,hasOdds:odds.length>0,odds,market,model:m.model&&typeof m.model==='object'?m.model:null,modelError:m.modelError||'',injuries:m.injuries&&typeof m.injuries==='object'?m.injuries:null,lineups:m.lineups&&typeof m.lineups==='object'?m.lineups:null,league:typeof m.league==='string'?m.league:m.league?.name||'',status:m.status||m.fixture?.status?.short||'',state:m.state||m.fixture?.status?.state||'pre',oddsStatus:m.oddsStatus||'',oddsUpdatedAt:m.oddsUpdatedAt||null,oddsAgeMinutes:m.oddsAgeMinutes??null};
+ return {id:m.id||m.fixture?.id||null,score:m.score||null,home,away,date,hasOdds:odds.length>0,odds,market,model:m.model&&typeof m.model==='object'?m.model:null,modelError:m.modelError||'',injuries:m.injuries&&typeof m.injuries==='object'?m.injuries:null,lineups:m.lineups&&typeof m.lineups==='object'?m.lineups:null,league:typeof m.league==='string'?m.league:m.league?.name||'',status:m.status||m.fixture?.status?.short||'',state:m.state||m.fixture?.status?.state||'pre',oddsStatus:m.oddsStatus||'',oddsUpdatedAt:m.oddsUpdatedAt||null,oddsAgeMinutes:m.oddsAgeMinutes??null};
 }
 function horseCount(g){const races=g.races||g.legs||g.events||[];return Array.isArray(races)?races.length:0}
 function trottingAnalysis(g){const races=g.races||g.legs||g.events||[];let horses=0,withForm=0,withOdds=0;if(Array.isArray(races))for(const r of races){const hs=r.horses||r.runners||r.startlist||[];if(Array.isArray(hs))for(const h of hs){horses++;if(h.form||h.recentResults||h.results)withForm++;if(num(h.odds,h.winOdds,h.vinnarodds))withOdds++}}return {horses,withForm,withOdds,races:horseCount(g)}}
@@ -364,6 +364,34 @@ function renderTrotting(){
  $('tSummary').textContent=games.length+' omgångar · '+total+' hästar · '+ranked+' med tillräcklig historisk resultatform för ranking.';
  $('tMeta').textContent='Formindex kompletteras med en experimentell sannolikhetsfördelning och jämförelse mot streck. Vinstchansen är ännu inte kalibrerad mot historiska lopp och säkerheten är låg.';
 }
+function trackFootballHistory(rows){
+ const history=Array.isArray(state.footballHistory)?state.footballHistory:[];
+ const byId=new Map(history.map(x=>[String(x.id),x]));
+ for(const raw of rows){
+  const id=raw?.id||raw?.fixture?.id;if(!id)continue;
+  const key=String(id),status=String(raw.state||raw.fixture?.status?.state||'').toLowerCase();
+  const existing=byId.get(key);
+  if(existing&&status==='post'&&!existing.actual){
+   const score=String(raw.score||'').match(/(\\d+)\\s*[-:]\\s*(\\d+)/);
+   if(score){const h=Number(score[1]),a=Number(score[2]),actual=h>a?0:h===a?1:2;existing.actual=actual;existing.finalScore=h+'-'+a;existing.settledAt=new Date().toISOString();existing.brier=existing.probabilities.reduce((sum,p,i)=>sum+Math.pow(p-(i===actual?1:0),2),0);}
+  }
+  if(!existing&&status!=='post'&&raw.model&&raw.date){
+   const p=[raw.model.home,raw.model.draw,raw.model.away].map(x=>Number(x)/100);
+   if(p.every(x=>Number.isFinite(x)&&x>=0&&x<=1)&&Math.abs(p.reduce((a,b)=>a+b,0)-1)<0.03){
+    const row={id:key,home:raw.home||raw.homeTeam||'Hemmalag',away:raw.away||raw.awayTeam||'Bortalag',league:raw.league||'',kickoff:raw.date,probabilities:p,model:raw.model.method||'Poisson',savedAt:new Date().toISOString(),actual:null};
+    history.push(row);byId.set(key,row);
+   }
+  }
+ }
+ state.footballHistory=history.slice(-1000);
+}
+function footballHistorySummary(){
+ const rows=(state.footballHistory||[]).filter(x=>Number.isInteger(x.actual)&&Array.isArray(x.probabilities));
+ if(!rows.length)return 'Ingen färdig historik ännu. Prognoser sparas automatiskt på denna enhet när kommande matcher hämtas; resultat utvärderas när ESPN markerar matchen som avslutad.';
+ const wins=rows.filter(x=>x.probabilities.indexOf(Math.max(...x.probabilities))===x.actual).length;
+ const brier=rows.reduce((sum,x)=>sum+(x.brier??x.probabilities.reduce((z,p,i)=>z+Math.pow(p-(i===x.actual?1:0),2),0)),0)/rows.length;
+ return 'Utvärderade matcher: '+rows.length+' · Modellens favorit rätt: '+(wins/rows.length*100).toFixed(1)+'% · Brier score: '+brier.toFixed(3)+'. Historiken lagras bara i denna webbläsare/enhet.';
+}
 async function fetchFootball(){
  const button=$('getFootball'),list=$('footballList');
  const date=$('matchDate').value||new Date().toLocaleDateString('sv-SE'),league=$('league').value;
@@ -377,7 +405,7 @@ async function fetchFootball(){
   if(d?.ok===false)throw Error(d.error||'Backend kunde inte hämta matcherna.');
   const rows=arrFrom(d,['response','fixtures','data']);
   const dayKey=x=>{if(!x)return '';const dt=new Date(x);return Number.isNaN(dt.getTime())?'':dt.toLocaleDateString('sv-SE')};
-  state.football=rows.filter(m=>dayKey(m.date||m.fixture?.date)===date);
+  trackFootballHistory(rows);\n  state.football=rows.filter(m=>dayKey(m.date||m.fixture?.date)===date);
   state.calc+=state.football.length;
   renderFootball();
   if(!state.football.length){
@@ -394,7 +422,7 @@ async function fetchFootball(){
  }finally{if(button){button.disabled=false;button.textContent=oldText||'Hämta matcher & analysera';}}
 }
 async function fetchTrotting(){const type=$('gameType').value.toUpperCase();const d=await api('/trotting/games?days='+encodeURIComponent($('days').value)+'&type='+encodeURIComponent(type));state.travDiagnostics=d.diagnostics||null;state.trotting=arrFrom(d,['games','data','response']).filter(g=>String(g.type||g.gameType||'').toUpperCase()===type);state.calc+=state.trotting.length;renderTrotting()}
-function reportText(){const f=state.football.map(fixtureAnalysis),t=state.trotting.map(trottingAnalysis),fOdds=f.filter(x=>x.hasOdds).length;let lines=['BETANALYTIKERN AI – DAGSRAPPORT','Skapad: '+new Date().toLocaleString('sv-SE'),'','FOTBOLL – STATISTIKMODELL OCH MARKNAD','Matcher hämtade: '+f.length,'Matcher med odds: '+fOdds,''];f.forEach(x=>{const m=x.market;lines.push('• '+x.home+' – '+x.away+' ('+x.league+')');if(m)lines.push('  Marknadsfavorit: '+m.labels[m.winner]+' · '+Math.round(m.p[m.winner]*100)+'% ('+m.books+' spelbolag).');else lines.push('  Ingen fullständig 1-X-2-marknad tillgänglig.');if(x.model){lines.push('  Statistikmodell: 1 '+x.model.home+'% · X '+x.model.draw+'% · 2 '+x.model.away+'% · '+(x.model.confidence||'bedömning'));lines.push('  Förklaring: '+(x.model.reasons||[]).join(' '));}else lines.push('  Statistikmodell: otillräckligt verifierat matchunderlag.');});lines.push('','TRAV','Omgångar hämtade: '+state.trotting.length,'Travrankingen bygger på historiska placeringar när minst tre resultat finns per häst. Ingen vinstchans anges utan validerad modell.','');lines.push('METOD','Fotbollssannolikheter är marginaljusterade och genomsnittliga marknadsodds. De är inte en oberoende AI-modell och innebär ingen garanti. Travets formranking är experimentell och baseras endast på tillgängliga resultatplaceringar.');return lines.join('\n')}
+function reportText(){const f=state.football.map(fixtureAnalysis),t=state.trotting.map(trottingAnalysis),fOdds=f.filter(x=>x.hasOdds).length;let lines=['BETANALYTIKERN AI – DAGSRAPPORT','Skapad: '+new Date().toLocaleString('sv-SE'),'','FOTBOLL – STATISTIKMODELL OCH MARKNAD','Matcher hämtade: '+f.length,'Matcher med odds: '+fOdds,''];f.forEach(x=>{const m=x.market;lines.push('• '+x.home+' – '+x.away+' ('+x.league+')');if(m)lines.push('  Marknadsfavorit: '+m.labels[m.winner]+' · '+Math.round(m.p[m.winner]*100)+'% ('+m.books+' spelbolag).');else lines.push('  Ingen fullständig 1-X-2-marknad tillgänglig.');if(x.model){lines.push('  Statistikmodell: 1 '+x.model.home+'% · X '+x.model.draw+'% · 2 '+x.model.away+'% · '+(x.model.confidence||'bedömning'));lines.push('  Förklaring: '+(x.model.reasons||[]).join(' '));}else lines.push('  Statistikmodell: otillräckligt verifierat matchunderlag.');});lines.push('','FOTBOLL – HISTORISK PROGNOSUPPFÖLJNING',footballHistorySummary(),'');lines.push('','TRAV','Omgångar hämtade: '+state.trotting.length,'Travrankingen bygger på historiska placeringar när minst tre resultat finns per häst. Ingen vinstchans anges utan validerad modell.','');lines.push('METOD','Fotbollssannolikheter är marginaljusterade och genomsnittliga marknadsodds. De är inte en oberoende AI-modell och innebär ingen garanti. Travets formranking är experimentell och baseras endast på tillgängliga resultatplaceringar.');return lines.join('\n')}
 function makeReport(){const text=reportText(),item={at:new Date().toISOString(),text};state.reports.unshift(item);state.reports=state.reports.slice(0,30);state.last=item.at;$('reportPreview').textContent=text;$('reportTime').textContent=new Date(item.at).toLocaleString('sv-SE');const total=state.football.length+state.trotting.length;const known=state.football.filter(x=>fixtureAnalysis(x).hasOdds).length+state.trotting.reduce((s,g)=>s+trottingAnalysis(g).withForm+trottingAnalysis(g).withOdds,0);$('coverage').textContent=total?Math.min(100,Math.round(known/Math.max(1,total)*100))+'%':'0%';persist();}
 async function runAll(){const b=$('runAll');b.disabled=true;b.textContent='Analyserar…';$('reportPreview').textContent='Kontrollerar anslutningen…';let errors=[];const connected=await checkHealth();if(!connected){errors.push('Backend kunde inte nås. Öppna Inställningar för att se anslutningsfelet.');b.disabled=false;b.textContent='▶ Kör dagens analys';$('reportPreview').textContent='ANSLUTNINGSFEL\n'+errors.join('\n');return;}$('reportPreview').textContent='Hämtar fotbollsdata och kontrollerar travkällan…';try{await fetchFootball()}catch(e){errors.push('Fotboll: '+e.message)}try{await fetchTrotting()}catch(e){errors.push('Trav: '+e.message)}state.last=new Date().toISOString();persist();renderFootball();renderTrotting();makeReport();if(errors.length){$('reportPreview').textContent+='\n\nDATASOURCE-STATUS\n'+errors.join('\n');}else{$('reportPreview').textContent+='\n\nKörningen är klar.';}b.disabled=false;b.textContent='▶ Kör dagens analys'}
 function renderArchive(){$('reportArchive').innerHTML=state.reports.map((r,i)=>`<div class="entry"><div class="entrytop"><b>Analysrapport ${state.reports.length-i}</b><small>${new Date(r.at).toLocaleString('sv-SE')}</small></div><button style="margin-top:9px" data-report="${i}">Visa rapport</button></div>`).join('')||'<div class="empty">Inga rapporter sparade.</div>';document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{$('reportPreview').textContent=state.reports[Number(b.dataset.report)].text;tab('dash')})}
@@ -430,8 +458,8 @@ function buildSlipSuggestions(){
   const probs=[mod.home/100,mod.draw/100,mod.away/100];
   const best=[0,1,2].map(i=>valid.reduce((v,o)=>!v||[o.home,o.draw,o.away][i]>[v.home,v.draw,v.away][i]?o:v,null));
   const labels=[x.home+' (1)','Oavgjort (X)',x.away+' (2)'];
-  const edges=probs.map((p,i)=>({i,prob:p,odds:[best[i].home,best[i].draw,best[i].away][i],provider:best[i].provider,ageMinutes:best[i].ageMinutes,edge:p-1/[best[i].home,best[i].draw,best[i].away][i]}))
-   .filter(v=>v.odds>1&&v.prob>0&&v.edge>=0.04)
+  const edges=probs.map((p,i)=>({i,prob:p,marketProb:x.market.p[i],odds:[best[i].home,best[i].draw,best[i].away][i],provider:best[i].provider,ageMinutes:best[i].ageMinutes,edge:p-x.market.p[i],expectedReturn:p*[best[i].home,best[i].draw,best[i].away][i]-1}))
+   .filter(v=>v.odds>1&&v.prob>0&&v.edge>=0.04&&v.expectedReturn>0)
    .sort((a,b)=>b.edge-a.edge);
   if(!edges.length)continue;
   const pick=edges[0];
@@ -441,13 +469,13 @@ function buildSlipSuggestions(){
  candidates.sort((a,b)=>b.edge-a.edge||b.modelGames-a.modelGames||b.books-a.books);
  const chosen=candidates.slice(0,3);
  if(!chosen.length){
-  out.innerHTML='<div class="empty"><b>Ingen kupong med godkända spel just nu.</b><br>Jag hittade inga kommande matcher där modellen har minst fem tidigare matcher per lag, kompletta 1–X–2-odds uppdaterade senaste sex timmarna och minst 4 procentenheters beräknat övertag mot oddsen. Det är bättre att avstå än att fylla kupongen med svaga spel.</div>';
+  out.innerHTML='<div class="empty"><b>Ingen kupong med godkända spel just nu.</b><br>Jag hittade inga kommande matcher där modellen har minst fem tidigare matcher per lag, kompletta 1–X–2-odds uppdaterade senaste sex timmarna och minst 4 procentenheters övertag mot marginaljusterad marknad och positivt förväntat värde. Det är bättre att avstå än att fylla kupongen med svaga spel.</div>';
   return;
  }
  const totalOdds=chosen.reduce((v,x)=>v*x.odds,1);
  const independentProb=chosen.reduce((v,x)=>v*x.prob,1);
  const html='<div class="entry"><div class="entrytop"><b>AI-KUPONG · '+chosen.length+' singelval</b><span class="pill">'+(chosen.length===3?'3 matcher':chosen.length+' matcher')+'</span></div>'+
-  chosen.map((x,i)=>'<div class="oddsline"><b>'+(i+1)+'. '+esc(x.event)+'</b><br><small>'+esc(x.league)+' · Avspark '+new Date(x.kickoff).toLocaleString('sv-SE')+'</small><br><b>'+esc(x.pick)+'</b> · Bästa odds <b>'+x.odds.toFixed(2)+'</b><br><small>Modellchans '+(x.prob*100).toFixed(1)+'% · beräknat övertag +'+(x.edge*100).toFixed(1)+' procentenheter · '+x.modelGames+' matcher/lag · '+x.books+' spelbolag · '+esc(x.provider)+' · odds '+x.oddsAge+' min gamla.</small></div>').join('')+
+  chosen.map((x,i)=>'<div class="oddsline"><b>'+(i+1)+'. '+esc(x.event)+'</b><br><small>'+esc(x.league)+' · Avspark '+new Date(x.kickoff).toLocaleString('sv-SE')+'</small><br><b>'+esc(x.pick)+'</b> · Bästa odds <b>'+x.odds.toFixed(2)+'</b><br><small>Modellchans '+(x.prob*100).toFixed(1)+'% · övertag mot marginaljusterad marknad +'+(x.edge*100).toFixed(1)+' procentenheter · förväntat netto '+(x.expectedReturn*100).toFixed(1)+'% före insats · '+x.modelGames+' matcher/lag · '+x.books+' spelbolag · '+esc(x.provider)+' · odds '+x.oddsAge+' min gamla.</small></div>').join('')+
   '<div class="prediction"><div><small>PRELIMINÄRT TOTALODDS</small><strong>'+totalOdds.toFixed(2)+'</strong><small>Förenklad kombinerad modellchans</small></div><strong>'+(independentProb*100).toFixed(1)+'%</strong></div>'+
   '<small>Den kombinerade chansen antar oberoende utfall och kan avvika från verkligheten. Modellens spelövertag är en uppskattning, inte bevisad lönsamhet. Kontrollera alltid aktuella odds och laguppställningar innan spel.</small></div>';
  out.innerHTML=html+'<div class="notice">Urvalet använder högst ett spel per match och kräver minst 4 procentenheters modellövertag. Insatsförslag lämnas inte automatiskt; håll insatsen låg och spela aldrig för att jaga förluster.</div>';
