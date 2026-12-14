@@ -202,64 +202,53 @@ async function fetchAtgBacktest(days,gameType){
   const batch=await Promise.allSettled(dates.slice(i,i+5).map(async day=>({day,data:await atgJson("calendar/day/"+day)})));
   calendars.push(...batch.filter(x=>x.status==="fulfilled").map(x=>x.value));
  }
- const gameMap=new Map(),raceMap=new Map(),calendarDiagnostics=[];
- function walk(node,day,gameId=null){
-  if(!node||typeof node!=="object"){
-   if(typeof node==="string"&&/^\\d{4}-\\d{2}-\\d{2}_\\d+_\\d+$/.test(node))raceMap.set(node,{id:node,day,gameId});
-   return;
-  }
-  if(Array.isArray(node)){for(const x of node)walk(x,day,gameId);return;}
-  const id=node.id||node.gameId||node.game_id;
-  if(id&&String(id).toUpperCase().startsWith(gameType+"_")){gameId=String(id);gameMap.set(gameId,{id:gameId,day});}
-  if(id&&/^\\d{4}-\\d{2}-\\d{2}_\\d+_\\d+$/.test(String(id)))raceMap.set(String(id),{id:String(id),day,gameId});
-  for(const v of Object.values(node))if(v&&typeof v==="object")walk(v,day,gameId);else if(typeof v==="string")walk(v,day,gameId);
- }
+ const gameMap=new Map(),calendarDiagnostics=[];
  for(const {day,data} of calendars){
-  const games=data.games||{},selected=games[gameType]??games[gameType.toLowerCase()]??null,before=gameMap.size,raceBefore=raceMap.size;
-  if(selected)walk(selected,day);
-  calendarDiagnostics.push({day,gameKeys:Object.keys(games),selectedCount:gameMap.size-before,raceIdsFromCalendar:raceMap.size-raceBefore,selectedShape:Array.isArray(selected)?"array":typeof selected});
+  const found=collectAtgGames(data);
+  const selected=found.filter(g=>g.type===gameType);
+  calendarDiagnostics.push({day,topKeys:Object.keys(data||{}),gameKeys:Object.keys(data?.games||{}),allTypes:found.reduce((o,g)=>(o[g.type]=(o[g.type]||0)+1,o),{}),selected:selected.length,sample:selected.slice(0,2).map(g=>({id:g.id,type:g.type,keys:Object.keys(g)}))});
+  for(const g of selected)gameMap.set(g.id,{...g,day});
  }
- const gameList=[...gameMap.values()].slice(0,30),gameFailures=[];
- for(let i=0;i<gameList.length;i+=4){
-  const batch=await Promise.allSettled(gameList.slice(i,i+4).map(async item=>{
-   const data=await atgJson("games/"+encodeURIComponent(item.id)),root=data.game||data.data?.game||data;
-   const races=root.races||root.legs||data.races||data.legs||[];
-   return {item,races:Array.isArray(races)?races:[]};
+ const gameList=[...gameMap.values()].slice(0,30),raceMap=new Map(),gameFailures=[],gameDiagnostics=[];
+ for(let i=0;i<gameList.length;i+=3){
+  const batch=await Promise.allSettled(gameList.slice(i,i+3).map(async item=>{
+   const data=await atgJson("games/"+encodeURIComponent(item.id));
+   const root=data.game||data.data?.game||data;
+   const candidate=[root.races,root.legs,root.events,data.races,data.legs,data.events].find(Array.isArray)||[];
+   return {item,data,root,candidate};
   }));
   for(let k=0;k<batch.length;k++){
-   const x=batch[k];
-   if(x.status!=="fulfilled"){gameFailures.push({gameId:gameList[i+k].id,error:String(x.reason?.message||x.reason).slice(0,160)});continue;}
-   for(const race of x.value.races){
+   const x=batch[k],item=gameList[i+k];
+   if(x.status!=="fulfilled"){gameFailures.push({gameId:item.id,error:String(x.reason?.message||x.reason).slice(0,180)});continue;}
+   const {data,root,candidate}=x.value;
+   gameDiagnostics.push({gameId:item.id,topKeys:Object.keys(data||{}),rootKeys:Object.keys(root||{}),candidateCount:candidate.length,candidateSample:candidate.slice(0,2).map(r=>typeof r==="object"?{id:r.id,raceId:r.raceId,race_id:r.race_id,keys:Object.keys(r)}:r)});
+   for(const race of candidate){
     const id=typeof race==="string"?race:(race.id||race.raceId||race.race_id);
-    if(id)raceMap.set(String(id),{id:String(id),day:x.value.item.day,gameId:x.value.item.id});
+    if(id)raceMap.set(String(id),{id:String(id),day:item.day,gameId:item.id});
    }
   }
  }
- const raceList=[...raceMap.values()],results=[],skipped={noStarters:0,noHistory:0,noResults:0,lowCoverage:0,noWinner:0},raceFailures=[];
- for(let i=0;i<raceList.length;i+=4){
-  const batch=await Promise.allSettled(raceList.slice(i,i+4).map(async row=>{
+ const raceList=[...raceMap.values()],results=[],skipped={noStarters:0,noHistory:0,noResults:0,lowCoverage:0,noWinner:0},raceFailures=[],raceDiagnostics=[];
+ for(let i=0;i<raceList.length;i+=3){
+  const batch=await Promise.allSettled(raceList.slice(i,i+3).map(async row=>{
    const race=await atgJson("races/"+encodeURIComponent(row.id)+"/extended"),starts=race.starts||race.starters||race.horses||[];
-   if(!starts.length)return {skip:"noStarters"};
+   if(!starts.length)return {skip:"noStarters",diag:{raceId:row.id,keys:Object.keys(race||{}),startKeys:[]}};
    const horses=starts.filter(s=>!(s.result?.scratched||s.scratched)).map(s=>{
     const finish=Number(s.result?.finishOrder??s.finishOrder??s.result?.place??s.place);
     return {...atgHorse({...s,distance:race.distance??race.raceDistance}),actualPlace:Number.isFinite(finish)&&finish>0&&finish<40?finish:null};
    });
    const eligible=horses.filter(h=>h.formSample>=3&&h.formIndex!=null&&h.actualPlace!=null);
-   if(!eligible.length)return {skip:horses.some(h=>h.actualPlace!=null)?"noHistory":"noResults"};
+   if(!eligible.length)return {skip:horses.some(h=>h.actualPlace!=null)?"noHistory":"noResults",diag:{raceId:row.id,keys:Object.keys(race||{}),starterCount:starts.length,starterKeys:Object.keys(starts[0]||{}),resultSample:starts[0]?.result||null}};
    if(eligible.length/Math.max(1,horses.length)<.8)return {skip:"lowCoverage"};
-   const raw=eligible.map(h=>Math.exp((h.formIndex-75)/18)),sum=raw.reduce((x,y)=>x+y,0);
-   const market=eligible.filter(h=>h.poolPct!=null&&h.poolPct>0),marketCoverage=market.length/eligible.length,marketSum=market.reduce((s,h)=>s+h.poolPct,0),hasMarket=marketCoverage>=.8&&marketSum>0;
+   const raw=eligible.map(h=>Math.exp((h.formIndex-75)/18)),sum=raw.reduce((x,y)=>x+y,0),market=eligible.filter(h=>h.poolPct!=null&&h.poolPct>0),marketSum=market.reduce((s,h)=>s+h.poolPct,0),hasMarket=market.length/eligible.length>=.8&&marketSum>0;
    eligible.forEach((h,j)=>{const fp=raw[j]/sum,mp=hasMarket?(h.poolPct||0)/marketSum:null;h.p=hasMarket?fp*.5+mp*.5:fp;});
-   const pick=[...eligible].sort((x,y)=>y.p-x.p)[0],top3=new Set(eligible.filter(h=>h.actualPlace<=3));
-   if(!eligible.some(h=>h.actualPlace===1))return {skip:"noWinner"};
-   const marketPick=hasMarket?[...market].sort((x,y)=>y.poolPct-x.poolPct)[0]:null;
-   const brier=eligible.reduce((s,h)=>s+Math.pow(h.p-(h.actualPlace===1?1:0),2),0);
-   return {gameId:row.gameId,date:row.day,raceId:row.id,track:race.track?.name||null,race:race.number||race.name||null,field:eligible.length,predictedWinner:pick.name,predictedPlace:pick.actualPlace,marketFavorite:marketPick?.name||null,marketFavoritePlace:marketPick?.actualPlace||null,modelTop3:top3.has(pick),marketTop3:marketPick?top3.has(marketPick):null,modelWin:pick.actualPlace===1,marketWin:marketPick?marketPick.actualPlace===1:null,hasMarket,brier:+(brier/eligible.length).toFixed(4)};
+   const pick=[...eligible].sort((x,y)=>y.p-x.p)[0],top3=new Set(eligible.filter(h=>h.actualPlace<=3)),marketPick=hasMarket?[...market].sort((x,y)=>y.poolPct-x.poolPct)[0]:null,brier=eligible.reduce((s,h)=>s+Math.pow(h.p-(h.actualPlace===1?1:0),2),0);
+   return {value:{gameId:row.gameId,date:row.day,raceId:row.id,field:eligible.length,predictedWinner:pick.name,modelTop3:top3.has(pick),marketFavorite:marketPick?.name||null,marketTop3:marketPick?top3.has(marketPick):null,modelWin:pick.actualPlace===1,marketWin:marketPick?marketPick.actualPlace===1:null,hasMarket,brier:+(brier/eligible.length).toFixed(4)}};
   }));
-  for(let k=0;k<batch.length;k++){const x=batch[k];if(x.status!=="fulfilled")raceFailures.push({raceId:raceList[i+k].id,error:String(x.reason?.message||x.reason).slice(0,160)});else if(x.value?.skip)skipped[x.value.skip]++;else if(x.value)results.push(x.value);}
+  for(let k=0;k<batch.length;k++){const x=batch[k];if(x.status!=="fulfilled")raceFailures.push({raceId:raceList[i+k].id,error:String(x.reason?.message||x.reason).slice(0,180)});else if(x.value.skip){skipped[x.value.skip]++;if(x.value.diag)raceDiagnostics.push(x.value.diag);}else if(x.value.value)results.push(x.value.value);}
  }
  const marketRows=results.filter(x=>x.hasMarket),avg=(rows,key)=>rows.length?+(rows.filter(x=>x[key]).length/rows.length*100).toFixed(1):null;
- return {ok:true,source:"ATG Racinginfo",type:gameType,lookbackDays:days,gamesFound:gameList.length,gamesChecked:gameList.length-gameFailures.length,gameFailures:gameFailures.slice(0,8),racesChecked:raceList.length,raceFailures:raceFailures.slice(0,8),calendarDiagnostics:calendarDiagnostics.slice(-8),validRaces:results.length,marketComparableRaces:marketRows.length,modelWinRate:avg(results,"modelWin"),marketFavoriteWinRate:avg(marketRows,"marketWin"),modelTop3Rate:avg(results,"modelTop3"),marketFavoriteTop3Rate:avg(marketRows,"marketTop3"),meanBrier:results.length?+(results.reduce((s,x)=>s+x.brier,0)/results.length).toFixed(4):null,skipped,results:results.slice(0,40),limitations:["FinishOrder används som faktisk målordning; place kan avse prisplacering och är inte samma sak.","Endast lopp med minst 80% täckning av hästar med minst tre tidigare resultat ingår.","Första historiska utvärdering; ingen garanti för framtida resultat."]};
+ return {ok:true,source:"ATG Racinginfo",type:gameType,lookbackDays:days,gamesFound:gameList.length,gamesChecked:gameList.length-gameFailures.length,gameFailures:gameFailures.slice(0,8),gameDiagnostics:gameDiagnostics.slice(0,8),calendarDiagnostics:calendarDiagnostics.slice(-10),racesChecked:raceList.length,raceFailures:raceFailures.slice(0,8),raceDiagnostics:raceDiagnostics.slice(0,8),validRaces:results.length,marketComparableRaces:marketRows.length,modelWinRate:avg(results,"modelWin"),marketFavoriteWinRate:avg(marketRows,"marketWin"),modelTop3Rate:avg(results,"modelTop3"),marketFavoriteTop3Rate:avg(marketRows,"marketTop3"),meanBrier:results.length?+(results.reduce((s,x)=>s+x.brier,0)/results.length).toFixed(4):null,skipped,results:results.slice(0,40),limitations:["Historiska resultat måste kunna kopplas till samma lopp och startlista för att räknas.","Endast lopp med minst 80% täckning av hästar med minst tre tidigare resultat ingår.","Testresultat är inte en garanti för framtida utfall."]};
 }
 export default {async fetch(request,env){
  const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
