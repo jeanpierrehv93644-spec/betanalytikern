@@ -188,16 +188,102 @@ button:disabled{filter:saturate(.7)}
  .hero .actions button{width:100%}
 }
 
+
+/* Complete layout redesign – intelligence console */
+:root{--bg:#070c12;--panel:#101a26;--panel2:#142333;--panel3:#1b2c3e;--line:#263b4e;--text:#f4f7fa;--muted:#a3b2c0;--muted2:#7f91a1;--accent:#b9ef63;--accent-ink:#14200c;--blue:#8fc4e4;--good:#79d9a5;--warn:#eac77c;--bad:#ef9298;--radius:18px}
+body{background:radial-gradient(ellipse at 12% 0%,#29465a38,transparent 34rem),radial-gradient(ellipse at 90% 30%,#b9ef630d,transparent 30rem),#070c12}
+.wrap{width:min(1320px,100%);padding:22px 28px}
+.top{align-items:center;padding:8px 0 18px;margin-bottom:18px}.top-right{display:flex;align-items:center;gap:12px}.system-label{font-size:9px;letter-spacing:.14em;color:var(--muted2);font-weight:800}.system-label i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--good);margin-right:7px}
+.logo{border-radius:13px;box-shadow:0 7px 22px #b9ef6320}.brand h1{letter-spacing:.045em}.brand p{letter-spacing:.16em}
+.hero.command-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(210px,.7fr);min-height:0;padding:30px 36px 22px;border:1px solid #354b5d;border-radius:20px;background:linear-gradient(112deg,#15283a 0%,#10212d 65%,#142b29 100%);box-shadow:0 18px 48px #0003,inset 0 1px #ffffff0c}
+.command-hero .hero h2{font-size:clamp(34px,4vw,48px)}
+.command-hero .hero-copy{z-index:2}.command-hero .hero h2{margin:13px 0 10px;line-height:1.04}.command-hero .hero p{max-width:590px;margin-bottom:16px;font-size:13px}
+.hero-date{margin-left:8px;color:#a6b8c5;font-size:9px}.command-hero .hero-foot{margin-top:16px;padding-top:11px}
+.command-hero .hero-side{min-height:185px;display:grid;align-content:center;justify-items:center;position:relative}
+.hero-orbit{width:172px;height:172px;display:grid;place-items:center;position:relative}
+.orbit-core{z-index:2;color:var(--accent);font-size:38px;font-weight:950;letter-spacing:-.1em}.orbit-core span{font-size:13px;color:#d9e8c1;vertical-align:top;margin-left:4px}
+.orbit-ring{position:absolute;border:1px solid #b9ef6340;border-radius:50%}.ring-a{inset:10px;transform:rotate(28deg) scaleX(1.25)}.ring-b{inset:0;transform:rotate(-34deg) scaleX(.72);border-style:dashed}
+.hero-orbit:before{content:"";position:absolute;inset:25px;border-radius:50%;background:radial-gradient(circle,#b9ef6326,transparent 70%)}
+.hero-side-note{display:flex;gap:10px;align-items:center;color:var(--muted2);font-size:9px}.hero-side-note b{color:var(--accent);letter-spacing:.12em}
+.command-hero .hero-test{grid-column:1/-1;margin-top:8px;padding-top:10px;border-top:1px solid #ffffff17}
+.command-hero .hero-test button{padding:7px 11px;border:1px solid #ffffff20;border-radius:8px}
+.nav{top:6px;margin:12px 0 24px;padding:6px;border-radius:14px;background:#0a121deF;border-color:#2b4052;box-shadow:0 10px 28px #0003;scrollbar-width:none}
+.nav button{min-height:42px;padding:10px 17px;border-radius:9px;font-size:12px}.nav button span{margin-right:5px;opacity:.85}.nav button.active{box-shadow:0 4px 14px #b9ef6320}
+.dash-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:2px 0 16px}.dash-heading h2{margin:5px 0 3px;font-size:25px;letter-spacing:-.04em}.dash-heading p{margin:0;color:var(--muted);font-size:11px}.dash-date{padding:8px 11px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:10px;background:#101a26}
+.dashboard-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:0 0 16px}
+.metric{min-height:104px;padding:14px 16px;border:1px solid #2b4053;border-radius:15px;background:linear-gradient(145deg,#132130,#0e1823);box-shadow:inset 0 1px #ffffff08}
+.metric-top{display:flex;justify-content:space-between;align-items:center}.metric .k{font-size:9px;letter-spacing:.12em}.metric-icon{font-size:14px;opacity:.75}.metric strong{margin:8px 0 1px;font-size:27px}
+.dashboard-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.85fr);gap:14px;align-items:start}
+.dashboard-primary,.dashboard-rail{min-width:0}.dashboard-rail{display:grid;gap:0}
+.intelligence-panels{grid-template-columns:1fr 1fr;gap:11px;margin:0 0 14px}
+.sport-panel{position:relative;min-height:185px;padding:17px;overflow:hidden}
+.sport-panel:after{content:"";position:absolute;right:-35px;bottom:-75px;width:150px;height:150px;border:1px solid #b9ef6315;border-radius:50%;box-shadow:0 0 0 15px #b9ef6305,0 0 0 30px #b9ef6303;pointer-events:none}
+.panel-kicker{display:flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--muted2);font-size:8px;font-weight:850;letter-spacing:.16em}.sport-mark{font-size:15px;color:var(--accent)}
+.sport-panel .sectionhead{margin-bottom:5px}.sport-panel p{min-height:38px}.panel-link{position:relative;z-index:1;margin-top:12px;padding:0;border:0;background:transparent;color:var(--accent);font-size:10px;box-shadow:none}.panel-link span{margin-left:7px}.panel-link:hover{background:transparent;color:#d6ff9a}
+.opportunity-card{margin-top:0}.opportunity-card .sectionhead{align-items:flex-end}.opportunity-card .eyebrow{margin-bottom:5px}
+.dashboard-rail .card{margin:0 0 14px;padding:17px}.model-card .eyebrow,.report-card .eyebrow{margin-bottom:8px}.model-card .sectionhead,.report-card .sectionhead{align-items:flex-start}.model-divider{height:1px;background:var(--line);margin:13px 0}
+.report-card .report{max-height:250px;overflow:auto}
+.data-disclaimer{margin-top:0;font-size:9px}
+.card{border:1px solid #2a4053;border-radius:17px;background:linear-gradient(145deg,#111d2a,#0d1722);box-shadow:0 10px 28px #0002,inset 0 1px #ffffff07}
+.entry{border-color:#2a4053;border-radius:13px;background:#0d1823}
+button{border-radius:11px;box-shadow:0 2px 8px #0002}button.primary{box-shadow:0 6px 18px #b9ef631c}
+.pill{border-radius:999px;padding:5px 9px}
+input,select{border-radius:11px}
+@media(max-width:850px){.wrap{padding:14px}.dashboard-main{grid-template-columns:1fr}.dashboard-rail{grid-template-columns:1fr 1fr;gap:10px}.dashboard-rail .card{margin:0}.command-hero{padding:23px 20px!important}.hero-side{opacity:.7}}
+@media(max-width:620px){
+ .wrap{padding:11px}.top{align-items:flex-start}.top-right{display:grid;justify-items:end;gap:5px}.system-label{font-size:7px}.status{max-width:125px;font-size:9px}
+ .hero.command-hero{grid-template-columns:1fr;padding:20px 16px 15px!important;border-radius:17px}
+ .command-hero .hero-side{position:absolute;right:-30px;top:15px;min-height:145px;width:150px;opacity:.22;pointer-events:none}
+ .command-hero .hero-copy{position:relative;z-index:2}.command-hero .hero h2{font-size:34px;max-width:310px}.command-hero .hero p{max-width:360px;font-size:11px}
+ .command-hero .hero-foot{font-size:8px;gap:10px}.hero-date{display:block;margin:5px 0 0}
+ .command-hero .hero-test{margin-top:12px;gap:8px;font-size:9px}
+ .nav{margin:10px 0 17px;padding:4px;top:3px}.nav button{padding:9px 11px;min-height:39px;font-size:10px;white-space:nowrap}
+ .dash-heading{align-items:flex-start}.dash-heading h2{font-size:22px}.dash-date{font-size:9px}
+ .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{min-height:88px;padding:11px;border-radius:13px}.metric strong{font-size:24px}
+ .dashboard-main{gap:10px}.intelligence-panels{grid-template-columns:1fr;gap:9px}.sport-panel{min-height:0;padding:14px}.sport-panel p{min-height:0}
+ .dashboard-rail{grid-template-columns:1fr;gap:10px}.dashboard-rail .card{padding:14px}
+ .opportunity-card{padding:14px}.opportunity-card .sectionhead{display:block}.opportunity-card .sectionhead>.tiny{display:block;margin-top:6px}
+ .report-card .report{max-height:190px}
+}
+
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
-<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--green)">ANALYTIKERN</span> <em>AI</em></h1><p>FOTBOLL · TRAV · ANALYS</p></div></div><div class="status" id="conn"><i></i>Backend ej testad</div></header>
-<section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> DIN ANALYSÖVERSIKT</div><h2>Din analys.<br><span class="hero-accent">Utan onödigt brus.</span></h2><p>Hämta matcher och travomgångar. Jämför modellens bedömning med marknaden och se tydligt när underlaget inte räcker.</p><div class="actions"><button class="primary" id="runAll">Analysera dagens utbud</button><button class="ghost" id="makeReport">Visa analysrapport</button></div><div class="hero-foot"><span>⚡ Data först. Beslut sedan.</span><span id="lastRun">Ingen analys körd ännu</span></div></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="hero-emblem">BA<span>AI</span></div><div class="art-caption">INTELLIGENCE<br><b>BUILT ON DATA</b></div></div><div class="hero-test"><button id="quickTest"></button><span id="quickTestMsg">Kontrollera anslutningen</span></div></section>
-<nav class="nav" aria-label="Huvudmeny"><button class="active" data-tab="dash">Översikt</button><button data-tab="football">⚽ Matcher</button><button data-tab="trotting">🏇 Trav</button><button data-tab="reports">Spelförslag</button><button data-tab="settings">Inställningar</button></nav>
-<section id="dash"><div class="grid"><div class="metric"><div class="k">MATCHER I SENASTE KÖRNING</div><strong id="matchN">—</strong><small>Senaste körning</small></div><div class="metric"><div class="k">TRAVOMGÅNGAR HÄMTADE</div><strong id="raceN">—</strong><small>Senaste körning</small></div><div class="metric"><div class="k">ANALYSER GENOMFÖRDA</div><strong id="calcN">0</strong><small>Faktiskt genomförda</small></div><div class="metric"><div class="k">UNDERLAGSTÄCKNING</div><strong id="coverage">0%</strong><small>Obligatoriska analysfält</small></div></div>
-<div class="section two"><div class="card"><div class="sectionhead"><h3>⚽ Fotbollsanalys</h3><span class="pill" id="fBadge">Väntar</span></div><p id="fSummary">Kör analysen för att hämta dagens matcher.</p><div class="bar"><span id="fBar"></span></div><div class="tiny" id="fMeta" style="margin-top:8px">Odds och lagstatistik krävs för sannolikhetsmodell.</div></div><div class="card"><div class="sectionhead"><h3>🏇 Travanalys</h3><span class="pill warn" id="tBadge">Väntar</span></div><p id="tSummary">Kör analysen för att hämta kommande omgångar.</p><div class="bar"><span id="tBar"></span></div><div class="tiny" id="tMeta" style="margin-top:8px">Startlistor, hästdata och odds krävs för ranking.</div></div></div>
-<div class="section card" id="autoLearning"><div class="sectionhead"><h3>Modellens historiska träffsäkerhet</h3><span class="pill warn" id="learningStatus">Väntar på första körningen</span></div><p id="learningSummary">Schemalagd insamling startar automatiskt var sjätte timme. Prognoser sparas före match och utvärderas mot slutresultat.</p><div class="tiny" id="learningMeta">Ingen historik publicerad ännu.</div></div>
-<div class="section card" id="topPicks"><div class="sectionhead"><h3>Kommande marknadsfavoriter</h3><span class="tiny">Oddsbaserad rangordning · inte speltips</span></div><div id="topPicksList" class="list"><div class="empty">Hämta matcher för att rangordna favoriter.</div></div></div>
-<div class="section card"><div class="sectionhead"><h3>Senaste automatiska rapport</h3><span class="tiny" id="reportTime">Ingen rapport</span></div><div id="reportPreview" class="report">Kör dagens analys för att skapa en rapport. Appen kommer inte hitta på sannolikheter om datakällorna saknar underlag.</div><div class="actions" style="margin-top:10px"><button id="copyReport">Kopiera rapport</button><button id="downloadReport">Ladda ned rapport</button></div></div>
-<div class="notice">Fotbollsodds hämtas från svenska bookmaker-flöden via The Odds API när Worker-hemligheten ODDS_API_KEY är ansluten. Utan nyckeln visas endast tillgängliga ESPN-odds. Match- och oddsutbud kan variera. Trav hämtas från ATG Racinginfo. Källan är publik men odokumenterad och kan ändras utan förvarning.</div></section>
+<header class="top">
+ <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
+ <div class="top-right"><span class="system-label"><i></i> ANALYSSYSTEM</span><div class="status" id="conn"><i></i>Backend ej testad</div></div>
+</header>
+<section class="hero command-hero">
+ <div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> ANALYSCENTER <span class="hero-date" id="heroDate"></span></div>
+ <h2>Beslut börjar<br><span class="hero-accent">med bättre data.</span></h2>
+ <p>Samla dagens matcher och travomgångar. Jämför marknaden med modellens underlag – och skilj verkliga avvikelser från brus.</p>
+ <div class="actions"><button class="primary" id="runAll"><span class="btn-icon">↗</span> Kör dagens analys</button><button class="ghost" id="makeReport">Visa senaste rapport</button></div>
+ <div class="hero-foot"><span>DATA → ANALYS → BESLUT</span><span id="lastRun">Ingen analys körd ännu</span></div></div>
+ <div class="hero-side"><div class="hero-orbit"><div class="orbit-core">BA<span>AI</span></div><div class="orbit-ring ring-a"></div><div class="orbit-ring ring-b"></div></div><div class="hero-side-note"><b>01 / INSIGHT</b><span>Underlag före rekommendation</span></div></div>
+ <div class="hero-test"><button id="quickTest">Testa anslutning</button><span id="quickTestMsg">Kontrollera att analysmotorn svarar</span></div>
+</section>
+<nav class="nav" aria-label="Huvudmeny"><button class="active" data-tab="dash"><span>◫</span> Översikt</button><button data-tab="football"><span>⚽</span> Fotboll</button><button data-tab="trotting"><span>♞</span> Trav</button><button data-tab="reports"><span>▤</span> Spelförslag</button><button data-tab="settings"><span>⚙</span> Inställningar</button></nav>
+<section id="dash" class="dashboard">
+ <div class="dash-heading"><div><div class="eyebrow">ÖVERSIKT / LIVE DATA</div><h2>Dagens lägesbild</h2><p>En samlad vy över analys, datakvalitet och modellens uppföljning.</p></div><div class="dash-date" id="dashDate"></div></div>
+ <div class="grid dashboard-metrics">
+  <div class="metric"><div class="metric-top"><span class="k">FOTBOLLSMATCHER</span><span class="metric-icon">⚽</span></div><strong id="matchN">—</strong><small>Senaste hämtning</small></div>
+  <div class="metric"><div class="metric-top"><span class="k">TRAVOMGÅNGAR</span><span class="metric-icon">♞</span></div><strong id="raceN">—</strong><small>Kommande omgångar</small></div>
+  <div class="metric"><div class="metric-top"><span class="k">ANALYSER</span><span class="metric-icon">⌁</span></div><strong id="calcN">0</strong><small>Genomförda beräkningar</small></div>
+  <div class="metric"><div class="metric-top"><span class="k">DATAKVALITET</span><span class="metric-icon">◉</span></div><strong id="coverage">0%</strong><small>Täckning av analysfält</small></div>
+ </div>
+ <div class="dashboard-main">
+  <div class="dashboard-primary">
+   <div class="section two intelligence-panels">
+    <div class="card sport-panel football-panel"><div class="panel-kicker"><span class="sport-mark">⚽</span> FOOTBALL INTELLIGENCE</div><div class="sectionhead"><h3>Fotbollsanalys</h3><span class="pill" id="fBadge">Väntar</span></div><p id="fSummary">Kör analysen för att hämta dagens matcher.</p><div class="bar"><span id="fBar"></span></div><div class="tiny" id="fMeta" style="margin-top:8px">Odds och lagstatistik krävs för sannolikhetsmodell.</div><button class="panel-link" data-tab="football">Öppna matchcenter <span>↗</span></button></div>
+    <div class="card sport-panel trotting-panel"><div class="panel-kicker"><span class="sport-mark">♞</span> RACING INTELLIGENCE</div><div class="sectionhead"><h3>Travanalys</h3><span class="pill warn" id="tBadge">Väntar</span></div><p id="tSummary">Kör analysen för att hämta kommande omgångar.</p><div class="bar"><span id="tBar"></span></div><div class="tiny" id="tMeta" style="margin-top:8px">Startlistor, hästdata och odds krävs för ranking.</div><button class="panel-link" data-tab="trotting">Öppna travcenter <span>↗</span></button></div>
+   </div>
+   <div class="section card opportunity-card" id="topPicks"><div class="sectionhead"><div><div class="eyebrow">MARKNADSSIGNALER</div><h3>Kommande marknadsfavoriter</h3></div><span class="tiny">Oddsbaserad rangordning · inte speltips</span></div><div id="topPicksList" class="list"><div class="empty">Hämta matcher för att rangordna favoriter.</div></div></div>
+  </div>
+  <aside class="dashboard-rail">
+   <div class="section card model-card" id="autoLearning"><div class="eyebrow">MODEL MONITOR</div><div class="sectionhead"><h3>Historisk träffsäkerhet</h3><span class="pill warn" id="learningStatus">Väntar</span></div><p id="learningSummary">Schemalagd insamling startar automatiskt var sjätte timme. Prognoser sparas före match och utvärderas mot slutresultat.</p><div class="model-divider"></div><div class="tiny" id="learningMeta">Ingen historik publicerad ännu.</div></div>
+   <div class="section card report-card"><div class="eyebrow">SENASTE OUTPUT</div><div class="sectionhead"><h3>Analysrapport</h3><span class="tiny" id="reportTime">Ingen rapport</span></div><div id="reportPreview" class="report">Kör dagens analys för att skapa en rapport. Appen kommer inte hitta på sannolikheter om datakällorna saknar underlag.</div><div class="actions" style="margin-top:10px"><button id="copyReport">Kopiera</button><button id="downloadReport">Ladda ned</button></div></div>
+  </aside>
+ </div>
+ <div class="notice data-disclaimer">Datakällor: fotbollsodds via The Odds API när ODDS_API_KEY är ansluten som Worker Secret. Travdata via ATG Racinginfo. Tillgänglighet och täckning kan variera. Saknade uppgifter visas inte som uppskattade fakta.</div>
+</section>
 <section id="football" class="hidden"><div class="section card"><div class="sectionhead"><h3>Fotboll · Matchanalys</h3><span class="pill" id="fCount">0 matcher</span></div><div class="fieldgrid"><div><label>Turnering</label><select id="league"><option value="all">Alla fem stora ligor</option><option value="epl">Premier League</option><option value="laliga">La Liga</option><option value="bundesliga">Bundesliga</option><option value="seriea">Serie A</option><option value="ligue1">Ligue 1</option></select></div><div><label>Datum</label><input id="matchDate" type="date"></div></div><div class="actions" style="margin-top:12px"><button class="primary" id="getFootball">Hämta matcher & analysera</button></div><div id="footballList" class="list" style="margin-top:12px"><div class="empty">Ingen matchdata hämtad.</div></div></div></section>
 <section id="trotting" class="hidden"><div class="section card"><div class="sectionhead"><h3>Trav · Omgångsanalys</h3><span class="pill warn" id="tCount">0 omgångar</span></div><div class="fieldgrid"><div><label>Spelform</label><select id="gameType"><option>V75</option><option>V85</option><option>V86</option><option>V64</option></select></div><div><label>Dagar framåt</label><select id="days"><option value="1">1 dag</option><option value="3">3 dagar</option><option value="7">7 dagar</option><option value="14" selected>14 dagar</option></select></div></div><div class="actions" style="margin-top:12px"><button class="primary" id="getTrotting">Hämta omgångar & analysera</button></div><div class="actions" style="margin-top:14px"><button id="runBacktest">Testa modellen mot historiska lopp</button></div><div id="backtestReport" class="report" style="margin-top:10px">Backtestet jämför modellens förstaval med vinnare och marknadsfavoriter i avslutade lopp.</div><div id="trottingList" class="list" style="margin-top:12px"><div class="empty">Ingen travdata hämtad ännu. Appen hämtar nu omgångar från ATG Racinginfo utan API-nyckel.</div></div><div class="notice">Travdata analyseras endast i den utsträckning leverantörens API returnerar verifierbara startlistor, prestationer och odds. Automatisk ranking kräver att dessa fält finns.</div></div></section>
 <section id="reports" class="hidden"><div class="section card"><div class="sectionhead"><h3>Spelförslag · värde och risk</h3><span class="pill">Fotboll + trav</span></div><p>AI:n jämför modellens sannolikheter med bästa kompletta bookmakerodds och väljer högst tre separata matcher. Bara kommande matcher med tillräckligt historiskt underlag tas med.</p><div class="actions"><button class="primary" id="buildSlips">AI: hitta bästa 2–3 spelen</button></div><div id="slipResults" class="list" style="margin-top:12px"><div class="empty">Hämta dagens fotbollsmatcher och travomgångar först.</div></div></div><div class="section card"><div class="sectionhead"><h3>Rapportarkiv</h3><button id="clearReports" class="ghost">Rensa arkiv</button></div><div id="reportArchive" class="list"><div class="empty">Inga rapporter sparade.</div></div></div></section>
