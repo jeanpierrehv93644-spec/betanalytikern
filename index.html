@@ -594,7 +594,7 @@ button{border-radius:7px;font-size:10px}.notice{border-radius:8px;font-size:9px}
 @media(max-width:760px){.v12-match-facts span{font-size:6px}.v12-match-meta{font-size:6px}}
 
 .v12-match-more{margin-top:7px;border-top:1px solid #ffffff12;padding-top:5px}.v12-match-more summary{cursor:pointer;color:#b9ef63;font-size:7px;font-weight:800;letter-spacing:.08em}.v12-match-more p{margin:5px 0;color:#91a69e;font-size:7px;line-height:1.45}.v12-live-match{position:relative}.v12-live-match:before{content:"";position:absolute;left:-4px;top:15px;width:2px;height:24px;background:#b9ef63;box-shadow:0 0 12px #b9ef6377}
-</style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
+.v13-coupon-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff14}.v13-coupon-row>span{min-width:0;flex:1;font-size:9px;color:#e4eee8}.v13-coupon-row small{color:#8fa69b}.v13-coupon-row button{padding:6px 8px;font-size:7px}.v13-coupon-pick{display:block;width:100%;min-height:32px;margin-top:6px;padding:5px 8px;font-size:9px}.v13-coupon-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px;padding:10px;border:1px solid #b9ef6330;border-radius:9px;background:#b9ef6308}.v13-coupon-summary>label,.v13-coupon-summary>input,.v13-coupon-summary>small{grid-column:1/-1}.v13-coupon-summary>label{margin:0;font-size:7px}.v13-coupon-summary>div{display:flex;flex-direction:column;gap:3px}.v13-coupon-summary>div span{font-size:6px;color:#91a69e}.v13-coupon-summary>div b{font-size:12px;color:#b9ef63}.v13-coupon-summary>small{font-size:7px;line-height:1.45;color:#91a69e}@media(max-width:760px){.v13-coupon-summary{gap:5px;padding:8px}.v13-coupon-summary>div b{font-size:10px}}</style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top">
  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
  <div class="top-right"><span class="system-label"><i></i> ANALYSSYSTEM</span><div class="status" id="conn"><i></i>Backend ej testad</div></div>
@@ -748,22 +748,26 @@ function renderLiveScoreboard(){
  $('v13RecommendationCount').textContent=showAll?liveBoard.upcoming.length+' matcher visas':Math.min(6,ranked.length)+' utvalda av '+liveBoard.upcoming.length;
  $('v12Updated').textContent=(liveBoard.error?'DATAFEL · ':'ESPN · Senast kontrollerad ')+(liveBoard.updatedAt?new Date(liveBoard.updatedAt).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—')+(liveBoard.error?' · '+liveBoard.error:'');
 }
-let couponPicks={};
+let couponPicks={};\ntry{couponPicks=JSON.parse(localStorage.getItem('ba13CouponPicks')||'{}')||{};}catch{couponPicks={};}
+let couponStake=Number(localStorage.getItem('ba13CouponStake'))||50;
+function saveCoupon(){localStorage.setItem('ba13CouponPicks',JSON.stringify(couponPicks));localStorage.setItem('ba13CouponStake',String(couponStake));}
 function paintCoupon(){
  const node=$('v13CouponList'),count=$('v13CouponCount');if(!node||!count)return;
  const rows=Object.values(couponPicks);count.textContent=rows.length+' VALDA';
- node.innerHTML=rows.length?rows.map(p=>'<div class="v13-coupon-row"><span>'+esc(p.home)+' – '+esc(p.away)+'<br><small>'+esc(p.league)+' · '+esc(p.pick)+' · '+p.prob.toFixed(1)+'%</small></span><button type="button" data-remove-pick="'+esc(p.id)+'">TA BORT</button></div>').join(''):'Välj matcher nedan för att bygga kupongen.';
+ const combined=rows.reduce((v,p)=>v*(Number(p.probs?.[p.index]??p.prob)/100),1);
+ node.innerHTML=rows.length?rows.map(p=>'<div class="v13-coupon-row"><span>'+esc(p.home)+' – '+esc(p.away)+'<br><small>'+esc(p.league)+' · '+Number(p.probs?.[p.index]??p.prob).toFixed(1)+'% modellchans</small><select class="v13-coupon-pick" data-edit-pick="'+esc(p.id)+'"><option value="0" '+(p.index===0?'selected':'')+'>1 · '+esc(p.home)+'</option><option value="1" '+(p.index===1?'selected':'')+'>X · Oavgjort</option><option value="2" '+(p.index===2?'selected':'')+'>2 · '+esc(p.away)+'</option></select></span><button type="button" data-remove-pick="'+esc(p.id)+'">TA BORT</button></div>').join('')+'<div class="v13-coupon-summary"><label for="v13CouponStake">INSATS (KR)</label><input id="v13CouponStake" type="number" min="1" max="10000" step="1" value="'+couponStake+'"><div><span>ANTAL VAL</span><b>'+rows.length+'</b></div><div><span>RADER (enkelrad)</span><b>1</b></div><div><span>BERÄKNAD KUPONGCHANS*</span><b>'+(rows.length?(combined*100).toFixed(2)+'%':'—')+'</b></div><small>*Förenklad produkt av modellens matchchanser; antar oberoende matcher och är inte en kalibrerad vinstgaranti. Insats visar bara din valda summa.</small></div>':'Välj matcher nedan för att bygga kupongen.';
+ const stake=$('v13CouponStake');if(stake)stake.addEventListener('change',()=>{couponStake=Math.max(1,Math.min(10000,Number(stake.value)||1));saveCoupon();});
 }
 function toggleCoupon(id){
  const m=liveBoard.upcoming.find(x=>String(x.id)===String(id));if(!m?.model)return;
  if(couponPicks[id])delete couponPicks[id];
- else {const vals=[Number(m.model.home)||0,Number(m.model.draw)||0,Number(m.model.away)||0],i=vals.indexOf(Math.max(...vals));couponPicks[id]={id,home:m.home,away:m.away,league:m.league||'Fotboll',pick:['1 · '+m.home,'X · Oavgjort','2 · '+m.away][i],prob:vals[i]};}
- paintCoupon();
+ else {const vals=[Number(m.model.home)||0,Number(m.model.draw)||0,Number(m.model.away)||0],i=vals.indexOf(Math.max(...vals));couponPicks[id]={id,home:m.home,away:m.away,league:m.league||'Fotboll',pick:['1 · '+m.home,'X · Oavgjort','2 · '+m.away][i],prob:vals[i],probs:vals,index:i};}
+ saveCoupon();paintCoupon();
  const b=$('openingHeroMatches')?.querySelector('[data-coupon-add="'+id+'"]');if(b){b.textContent=couponPicks[id]?'✓ TILLAGD':'＋ LÄGG I KUPONG';b.classList.toggle('selected',!!couponPicks[id]);}
 }
 $('v13ShowAllMatches')?.addEventListener('change',renderLiveScoreboard);
-$('v13ClearCoupon')?.addEventListener('click',()=>{couponPicks={};paintCoupon();renderLiveScoreboard();});
-$('v13CouponList')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-pick]');if(b){delete couponPicks[b.dataset.removePick];paintCoupon();renderLiveScoreboard();}});
+$('v13ClearCoupon')?.addEventListener('click',()=>{couponPicks={};saveCoupon();paintCoupon();renderLiveScoreboard();});
+$('v13CouponList')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-pick]');if(b){delete couponPicks[b.dataset.removePick];saveCoupon();paintCoupon();renderLiveScoreboard();}});\n$('v13CouponList')?.addEventListener('change',e=>{const s=e.target.closest('[data-edit-pick]');if(!s)return;const p=couponPicks[s.dataset.editPick];if(!p)return;p.index=Number(s.value);p.prob=Number(p.probs[p.index])||0;p.pick=['1 · '+p.home,'X · Oavgjort','2 · '+p.away][p.index];saveCoupon();paintCoupon();});
 $('openingHeroMatches')?.addEventListener('click',e=>{const b=e.target.closest('[data-coupon-add]');if(b)toggleCoupon(b.dataset.couponAdd);});
 function matchFilterValues(){
  const date=$('v13MatchDate')?.value||new Date().toLocaleDateString('sv-SE');
