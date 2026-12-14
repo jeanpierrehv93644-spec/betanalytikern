@@ -62,28 +62,38 @@ async function atgJson(path){
  return r.json();
 }
 function collectAtgGames(calendar){
- const found=new Map();
- const types=GAME_TYPES;
+ const found=new Map(),types=GAME_TYPES;
  const add=(type,item,keyHint)=>{
   const t=String(type||item?.type||item?.gameType||item?.game_type||"").toUpperCase();
   if(!types.has(t))return;
-  const rawId=item?.id||item?.gameId||item?.game_id||item?.game?.id||keyHint;
+  const rawId=(typeof item==="string"?item:null)||item?.id||item?.gameId||item?.game_id||item?.game?.id||keyHint;
   if(rawId==null)return;
   const id=String(rawId);
   if(!id.startsWith(t+"_")&&!/^\d+$/.test(id))return;
-  found.set(id,{...item,id,type:t});
+  found.set(id,{...(item&&typeof item==="object"?item:{}),id,type:t});
  };
  const walk=(node,inheritedType="",keyHint="")=>{
-  if(Array.isArray(node)){for(const value of node)walk(value,inheritedType,"");return;}
+  if(typeof node==="string"){
+   const type=String(inheritedType||"").toUpperCase();
+   if(types.has(type))add(type,node,keyHint);
+   return;
+  }
+  if(Array.isArray(node)){
+   for(const value of node)walk(value,inheritedType,"");
+   return;
+  }
   if(!node||typeof node!=="object")return;
   const ownType=String(node.type||node.gameType||node.game_type||inheritedType||"").toUpperCase();
   const keyType=types.has(String(keyHint).toUpperCase())?String(keyHint).toUpperCase():ownType;
-  const possibleId=node.id||node.gameId||node.game_id;
-  if(types.has(keyType)&&possibleId!=null)add(keyType,node);
+  const directId=node.id||node.gameId||node.game_id||node.game?.id;
+  if(types.has(keyType)&&directId!=null)add(keyType,node);
   for(const [key,value] of Object.entries(node)){
-   if(types.has(key.toUpperCase())){
-    walk(value,key.toUpperCase(),"");
+   const upper=key.toUpperCase();
+   if(types.has(upper)){
+    walk(value,upper,"");
    }else if(types.has(keyType)&&/^[A-Z0-9]+_\d{4}-\d{2}-\d{2}_/.test(key)){
+    add(keyType,value,key);
+   }else if(types.has(keyType)&&/^\d+$/.test(key)&&value&&typeof value==="object"){
     add(keyType,value,key);
    }else{
     walk(value,keyType,key);
@@ -126,16 +136,24 @@ function normalizeAtgGame(g,day){
 async function fetchAtgTrotting(days,gameType){
  const today=new Date(),dates=[];
  for(let i=0;i<days;i++){const d=new Date(today);d.setUTCDate(d.getUTCDate()+i);dates.push(d.toISOString().slice(0,10));}
- const calendars=await Promise.all(dates.map(async day=>({day,data:await atgJson("calendar/day/"+day)})));
- const ids=new Map();
- for(const {day,data} of calendars)for(const g of collectAtgGames(data)){
-  if(!gameType||g.type===gameType)ids.set(g.id,{...g,day});
+ const settled=await Promise.allSettled(dates.map(async day=>({day,data:await atgJson("calendar/day/"+day)})));
+ const calendars=settled.filter(x=>x.status==="fulfilled").map(x=>x.value);
+ const ids=new Map(),debug={calendarDays:dates.length,calendarSuccess:calendars.length,calendarErrors:settled.filter(x=>x.status==="rejected").length,calendarGameKeys:[],discoveredTypes:{}};
+ for(const {day,data} of calendars){
+  if(data.games&&typeof data.games==="object")debug.calendarGameKeys.push(...Object.keys(data.games));
+  for(const g of collectAtgGames(data)){
+   debug.discoveredTypes[g.type]=(debug.discoveredTypes[g.type]||0)+1;
+   if(!gameType||g.type===gameType)ids.set(g.id,{...g,day});
+  }
  }
- const rows=await Promise.all([...ids.values()].map(async item=>{
+ const settledGames=await Promise.allSettled([...ids.values()].map(async item=>{
   const detail=await atgJson("games/"+encodeURIComponent(item.id));
   return normalizeAtgGame({...detail,id:item.id,type:item.type},item.day);
  }));
- return rows.sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const rows=settledGames.filter(x=>x.status==="fulfilled").map(x=>x.value);
+ debug.gameDetailsFailed=settledGames.filter(x=>x.status==="rejected").length;
+ debug.gameIdsMatched=ids.size;
+ return {games:rows.sort((a,b)=>new Date(a.date)-new Date(b.date)),debug};
 }
 
 export default {async fetch(request,env){
@@ -155,8 +173,8 @@ export default {async fetch(request,env){
  if(u.pathname==="/trotting/games"){
   const n=Number(u.searchParams.get("days")||7),days=Number.isInteger(n)?Math.min(14,Math.max(1,n)):7,type=(u.searchParams.get("type")||"").toUpperCase();
   if(type&&!GAME_TYPES.has(type))return json({ok:false,error:"Ogiltig spelform."},400);
-  const games=await fetchAtgTrotting(days,type);
-  return json({ok:true,source:"ATG Racinginfo",unofficial:true,count:games.length,games,notes:["ATG:s publika men odokumenterade API används utan API-nyckel.","Streckprocent och odds visas bara när ATG returnerar dessa uppgifter.","Historisk form visas bara när den finns i API-svaret; saknade uppgifter fylls inte i."]});
+  const result=await fetchAtgTrotting(days,type),games=result.games;
+  return json({ok:true,source:"ATG Racinginfo",unofficial:true,count:games.length,games,diagnostics:result.debug,notes:["ATG:s publika men odokumenterade API används utan API-nyckel.","Streckprocent och odds visas bara när ATG returnerar dessa uppgifter.","Historisk form visas bara när den finns i API-svaret; saknade uppgifter fylls inte i."]});
  }
  return json({ok:false,error:"Endpoint hittades inte.",available:["/health","/football/leagues","/football/fixtures?league=all&days=7","/trotting/games?days=7"]},404);
  }catch(e){return json({ok:false,error:String(e.message||e)},502)}
