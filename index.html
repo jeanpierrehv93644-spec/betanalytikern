@@ -341,6 +341,7 @@ body{background:radial-gradient(ellipse at 10% -10%,#284b6138,transparent 36rem)
  .nav button{font-size:7px}
 }
 
+.v10-roadmap{padding:16px 18px}.v10-roadmap .sectionhead h3{margin-top:4px}.v10-progress{height:5px;border-radius:20px;background:#263747;overflow:hidden;margin:12px 0}.v10-progress span{display:block;width:0;height:100%;background:var(--accent);transition:width .25s}.v10-roadmap-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px}.v10-item{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0;border-bottom:1px solid #ffffff0b;font-size:10px}.v10-item>span:nth-child(2){flex:1}.v10-item small{color:var(--muted2);font-size:7px;letter-spacing:.08em}.v10-state{width:7px;height:7px;flex:none;border-radius:50%;background:#526274}.v10-state.active{background:var(--accent);box-shadow:0 0 0 4px #b9ef6316}.v10-state.done{background:var(--good)}@media(max-width:620px){.v10-roadmap{padding:12px}.v10-roadmap-list{grid-template-columns:1fr;gap:0}.v10-item{font-size:9px}.v10-roadmap .sectionhead h3{font-size:12px}}
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top">
  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
@@ -363,6 +364,13 @@ body{background:radial-gradient(ellipse at 10% -10%,#284b6138,transparent 36rem)
   <div class="metric"><div class="metric-top"><span class="k">TRAVOMGÅNGAR</span><span class="metric-icon">♞</span></div><strong id="raceN">—</strong><small>Kommande omgångar</small></div>
   <div class="metric"><div class="metric-top"><span class="k">ANALYSER</span><span class="metric-icon">⌁</span></div><strong id="calcN">0</strong><small>Genomförda beräkningar</small></div>
   <div class="metric"><div class="metric-top"><span class="k">DATAKVALITET</span><span class="metric-icon">◉</span></div><strong id="coverage">0%</strong><small>Täckning av analysfält</small></div>
+ </div>
+ <div class="section card v10-roadmap" id="v10Roadmap">
+  <div class="sectionhead"><div><div class="eyebrow">BETANALYTIKERN / PRODUCT TRACK</div><h3>Version 10.0 · Utvecklingsstatus</h3></div><span class="pill warn" id="v10Stage">Grundbygge</span></div>
+  <p id="v10Summary">Systemet kontrollerar datakällor, analysmotorer och validering.</p>
+  <div class="v10-progress"><span id="v10Progress"></span></div>
+  <div class="v10-roadmap-list" id="v10Items"><div class="empty">Hämtar utvecklingsstatus…</div></div>
+  <div class="tiny" id="v10Updated">Status hämtas från analysservern.</div>
  </div>
  <div class="dashboard-main">
   <div class="dashboard-primary">
@@ -452,6 +460,19 @@ async function api(path){
  }
  throw lastError||Error('Kunde inte nå backend.');
 }
+async function loadV10Status(){
+ const box=$('v10Items');if(!box)return;
+ try{
+  const d=await api('/v10/status'),items=Array.isArray(d.roadmap)?d.roadmap:[];
+  const done=items.filter(x=>x.status==='complete').length;
+  $('v10Stage').textContent='10.0 · '+(d.releaseStage||'under utveckling');
+  $('v10Summary').textContent='Fotboll och trav finns i grunden. Nästa fokus är datakvalitet, validering och bättre beslutsstöd. Inga automatiska modelländringar görs utan mätbara belägg.';
+  $('v10Progress').style.width=(items.length?Math.round(done/items.length*100):0)+'%';
+  box.innerHTML=items.map(x=>'<div class="v10-item"><span class="v10-state '+(x.status==='complete'?'done':x.status==='in_progress'?'active':'planned')+'"></span><span>'+esc(x.label)+'</span><small>'+(x.status==='complete'?'KLAR':x.status==='in_progress'?'PÅGÅR':'PLANERAD')+'</small></div>').join('');
+  $('v10Updated').textContent='API '+esc(d.apiVersion)+' · Senast kontrollerad '+new Date(d.generatedAt).toLocaleString('sv-SE');
+ }catch(e){$('v10Stage').textContent='Serverstatus saknas';$('v10Summary').textContent='Utvecklingsstatus kunde inte hämtas. Befintliga analysfunktioner påverkas inte.';box.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+
 function arrFrom(d,keys){for(const k of keys)if(Array.isArray(d?.[k]))return d[k];return Array.isArray(d)?d:[]}
 function num(...xs){for(const x of xs){const n=Number(x);if(Number.isFinite(n)&&n>0)return n}return null}
 function fixtureAnalysis(raw){
@@ -641,7 +662,7 @@ function buildSlipSuggestions(){
  out.innerHTML=html+'<div class="notice">Urvalet använder högst ett spel per match och kräver minst 4 procentenheters modellövertag. Insatsförslag lämnas inte automatiskt; håll insatsen låg och spela aldrig för att jaga förluster.</div>';
 }
 function setupInterval(){if(timer)clearInterval(timer);const mins=Number($('interval').value);if(mins>0){timer=setInterval(()=>{if(document.visibilityState==='visible')runAll()},mins*60000);$('autoMsg').textContent='Automatisk körning aktiv medan sidan är öppen. Stängs appen av pausas körningen.'}else $('autoMsg').textContent='Automatisk körning är avstängd.'}
-$('saveInterval').onclick=()=>{localStorage.setItem('ba3interval',$('interval').value);setupInterval()};$('buildSlips').onclick=buildSlipSuggestions;$('apiBase').value=localStorage.getItem('ba3base')||DEFAULT_API;$('matchDate').value=new Date().toISOString().slice(0,10);$('interval').value=localStorage.getItem('ba3interval')||'15';renderFootball();renderTrotting();renderTopPicks();persist();checkHealth();setupInterval();loadAutomaticLearning();
+$('saveInterval').onclick=()=>{localStorage.setItem('ba3interval',$('interval').value);setupInterval()};$('buildSlips').onclick=buildSlipSuggestions;$('apiBase').value=localStorage.getItem('ba3base')||DEFAULT_API;$('matchDate').value=new Date().toISOString().slice(0,10);$('interval').value=localStorage.getItem('ba3interval')||'15';renderFootball();renderTrotting();renderTopPicks();persist();checkHealth();setupInterval();loadAutomaticLearning();loadV10Status();
 
 async function loadAutomaticLearning(){
  const status=$('learningStatus'),summary=$('learningSummary'),meta=$('learningMeta');
