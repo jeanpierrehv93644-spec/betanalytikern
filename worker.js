@@ -392,11 +392,18 @@ export default {async fetch(request,env){
  if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"5.0",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/live"){
-  const requested=u.searchParams.get("date")||new Date().toISOString().slice(0,10);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);const today=requested,keys=Object.keys(LEAGUES);
-  const results=await Promise.all(keys.map(async k=>{try{return await espnFixtures(k,today,today)}catch(e){return [{_sourceError:LEAGUES[k].name+": "+e.message}]}}));
+  const requested=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
+  const from=new Date(requested+"T00:00:00Z"),to=new Date(from.getTime()+2*86400000).toISOString().slice(0,10),keys=Object.keys(LEAGUES);
+  const results=await Promise.all(keys.map(async k=>{try{return await espnFixtures(k,requested,to)}catch(e){return [{_sourceError:LEAGUES[k].name+": "+e.message}]}}));
   const all=results.flat().filter(x=>!x._sourceError).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const live=all.filter(x=>x.state==="in"),upcoming=all.filter(x=>x.state==="pre");
-  return json({ok:true,source:"ESPN",updatedAt:new Date().toISOString(),live,upcoming,sourceErrors:results.flat().filter(x=>x._sourceError).map(x=>x._sourceError)});
+  const detailMatches=upcoming.filter(m=>m.id).slice(0,6);
+  await enrich(detailMatches,keys);
+  if(env.ODDS_API_KEY)await attachOdds(detailMatches,keys,env.ODDS_API_KEY);
+  await attachLineups(detailMatches);
+  const details=new Map(detailMatches.map(m=>[m.id,m]));
+  return json({ok:true,source:"ESPN"+(env.ODDS_API_KEY?" + The Odds API":""),updatedAt:new Date().toISOString(),live,upcoming:upcoming.map(m=>details.get(m.id)||m),sourceErrors:results.flat().filter(x=>x._sourceError).map(x=>x._sourceError)});
  }
 
  if(u.pathname==="/football/fixtures"){
