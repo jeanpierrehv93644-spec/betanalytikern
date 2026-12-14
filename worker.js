@@ -195,8 +195,10 @@ async function fetchAtgTrotting(days,gameType){
 }
 
 async function fetchAtgBacktest(days,gameType){
+ // Cloudflare Workers has a per-invocation subrequest ceiling. Keep this backtest safely below it.
+ const scanDays=Math.min(Math.max(1,Number(days)||14),30);
  const dates=[];
- for(let i=1;i<=days;i++){const d=new Date();d.setUTCDate(d.getUTCDate()-i);dates.push(d.toISOString().slice(0,10));}
+ for(let i=1;i<=scanDays;i++){const d=new Date();d.setUTCDate(d.getUTCDate()-i);dates.push(d.toISOString().slice(0,10));}
  const calendars=[];
  for(let i=0;i<dates.length;i+=5){
   const batch=await Promise.allSettled(dates.slice(i,i+5).map(async day=>({day,data:await atgJson("calendar/day/"+day)})));
@@ -209,7 +211,7 @@ async function fetchAtgBacktest(days,gameType){
   calendarDiagnostics.push({day,topKeys:Object.keys(data||{}),gameKeys:Object.keys(data?.games||{}),allTypes:found.reduce((o,g)=>(o[g.type]=(o[g.type]||0)+1,o),{}),selected:selected.length,sample:selected.slice(0,2).map(g=>({id:g.id,type:g.type,keys:Object.keys(g)}))});
   for(const g of selected)gameMap.set(g.id,{...g,day});
  }
- const gameList=[...gameMap.values()].slice(0,30),raceMap=new Map(),gameFailures=[],gameDiagnostics=[];
+ const gameList=[...gameMap.values()].slice(0,2),raceMap=new Map(),gameFailures=[],gameDiagnostics=[];
  for(let i=0;i<gameList.length;i+=3){
   const batch=await Promise.allSettled(gameList.slice(i,i+3).map(async item=>{
    const data=await atgJson("games/"+encodeURIComponent(item.id));
@@ -228,7 +230,7 @@ async function fetchAtgBacktest(days,gameType){
    }
   }
  }
- const raceList=[...raceMap.values()],results=[],skipped={noStarters:0,noHistory:0,noResults:0,lowCoverage:0,noWinner:0},raceFailures=[],raceDiagnostics=[];
+ const raceList=[...raceMap.values()].slice(0,10),results=[],skipped={noStarters:0,noHistory:0,noResults:0,lowCoverage:0,noWinner:0},raceFailures=[],raceDiagnostics=[];
  for(let i=0;i<raceList.length;i+=3){
   const batch=await Promise.allSettled(raceList.slice(i,i+3).map(async row=>{
    const race=await atgJson("races/"+encodeURIComponent(row.id)+"/extended"),starts=race.starts||race.starters||race.horses||[];
@@ -248,7 +250,7 @@ async function fetchAtgBacktest(days,gameType){
   for(let k=0;k<batch.length;k++){const x=batch[k];if(x.status!=="fulfilled")raceFailures.push({raceId:raceList[i+k].id,error:String(x.reason?.message||x.reason).slice(0,180)});else if(x.value.skip){skipped[x.value.skip]++;if(x.value.diag)raceDiagnostics.push(x.value.diag);}else if(x.value.value)results.push(x.value.value);}
  }
  const marketRows=results.filter(x=>x.hasMarket),avg=(rows,key)=>rows.length?+(rows.filter(x=>x[key]).length/rows.length*100).toFixed(1):null;
- return {ok:true,source:"ATG Racinginfo",type:gameType,lookbackDays:days,gamesFound:gameList.length,gamesChecked:gameList.length-gameFailures.length,gameFailures:gameFailures.slice(0,8),gameDiagnostics:gameDiagnostics.slice(0,8),calendarDiagnostics:calendarDiagnostics.slice(-10),racesChecked:raceList.length,raceFailures:raceFailures.slice(0,8),raceDiagnostics:raceDiagnostics.slice(0,8),validRaces:results.length,marketComparableRaces:marketRows.length,modelWinRate:avg(results,"modelWin"),marketFavoriteWinRate:avg(marketRows,"marketWin"),modelTop3Rate:avg(results,"modelTop3"),marketFavoriteTop3Rate:avg(marketRows,"marketTop3"),meanBrier:results.length?+(results.reduce((s,x)=>s+x.brier,0)/results.length).toFixed(4):null,skipped,results:results.slice(0,40),limitations:["Historiska resultat måste kunna kopplas till samma lopp och startlista för att räknas.","Endast lopp med minst 80% täckning av hästar med minst tre tidigare resultat ingår.","Testresultat är inte en garanti för framtida utfall."]};
+ return {ok:true,source:"ATG Racinginfo",type:gameType,lookbackDays:scanDays,requestedDays:days,gamesFound:gameMap.size,gamesSelected:gameList.length,gamesChecked:gameList.length-gameFailures.length,gameFailures:gameFailures.slice(0,8),gameDiagnostics:gameDiagnostics.slice(0,8),calendarDiagnostics:calendarDiagnostics.slice(-10),racesFound:raceMap.size,racesChecked:raceList.length,raceFailures:raceFailures.slice(0,8),raceDiagnostics:raceDiagnostics.slice(0,8),validRaces:results.length,marketComparableRaces:marketRows.length,modelWinRate:avg(results,"modelWin"),marketFavoriteWinRate:avg(marketRows,"marketWin"),modelTop3Rate:avg(results,"modelTop3"),marketFavoriteTop3Rate:avg(marketRows,"marketTop3"),meanBrier:results.length?+(results.reduce((s,x)=>s+x.brier,0)/results.length).toFixed(4):null,skipped,results:results.slice(0,40),limitations:["Historiska resultat måste kunna kopplas till samma lopp och startlista för att räknas.","Endast lopp med minst 80% täckning av hästar med minst tre tidigare resultat ingår.","Testresultat är inte en garanti för framtida utfall."]};
 }
 export default {async fetch(request,env){
  const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
