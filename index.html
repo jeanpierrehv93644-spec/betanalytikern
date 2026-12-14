@@ -371,7 +371,7 @@ function trackFootballHistory(rows){
   const id=raw?.id||raw?.fixture?.id;if(!id)continue;
   const key=String(id),status=String(raw.state||raw.fixture?.status?.state||'').toLowerCase();
   const existing=byId.get(key);
-  if(existing&&status==='post'&&!existing.actual){
+  if(existing&&status==='post'&&(existing.actual===null||existing.actual===undefined)){
    const score=String(raw.score||'').match(/(\\d+)\\s*[-:]\\s*(\\d+)/);
    if(score){const h=Number(score[1]),a=Number(score[2]),actual=h>a?0:h===a?1:2;existing.actual=actual;existing.finalScore=h+'-'+a;existing.settledAt=new Date().toISOString();existing.brier=existing.probabilities.reduce((sum,p,i)=>sum+Math.pow(p-(i===actual?1:0),2),0);}
   }
