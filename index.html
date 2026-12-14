@@ -246,6 +246,101 @@ input,select{border-radius:11px}
  .report-card .report{max-height:190px}
 }
 
+
+/* Mobile-first product redesign v2 */
+html{scroll-padding-top:82px}
+body{background:radial-gradient(ellipse at 10% -10%,#284b6138,transparent 36rem),#070c12}
+.wrap{width:min(1360px,100%);padding:20px 30px}
+.top{border-bottom:1px solid #263b4e}
+.brand h1{font-size:18px;letter-spacing:.06em}
+.brand p{font-size:8px;letter-spacing:.2em}
+.top-right{gap:10px}
+.system-label{font-size:8px}
+.command-hero{min-height:0!important;grid-template-columns:minmax(0,1.4fr) minmax(190px,.6fr)!important;padding:27px 32px 18px!important}
+.command-hero .hero h2{font-size:clamp(34px,4vw,47px);line-height:1.02}
+.command-hero .hero p{font-size:12px;max-width:560px}
+.command-hero .hero-side{min-height:160px}
+.hero-orbit{width:150px;height:150px}
+.command-hero .hero-test{padding-top:10px}
+.nav{display:flex;justify-content:space-between;gap:4px;padding:5px}
+.nav button{flex:1;min-width:0;padding:10px 12px;text-align:center;white-space:nowrap}
+.nav button span{margin-right:4px}
+.dash-heading{margin:0 0 14px}
+.dash-heading h2{font-size:24px}
+.dashboard-metrics{margin-bottom:13px}
+.metric{min-height:98px}
+.sport-panel{min-height:178px}
+.opportunity-card .entry{transition:border-color .15s,background .15s}
+.opportunity-card .entry:hover{border-color:#496178;background:#122031}
+@media(max-width:760px){
+ .wrap{padding:10px 11px 22px}
+ .top{padding:5px 0 12px;margin-bottom:12px}
+ .logo{width:38px;height:38px;border-radius:11px}
+ .logo svg{width:29px;height:29px}
+ .brand{gap:9px}
+ .brand h1{font-size:14px;letter-spacing:.045em}
+ .brand p{font-size:7px;letter-spacing:.13em}
+ .top-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+ .system-label{font-size:6px;letter-spacing:.12em}
+ .status{max-width:116px;padding:5px 7px;font-size:8px;white-space:nowrap}
+ .hero.command-hero{display:block!important;position:relative;min-height:0!important;padding:17px 15px 13px!important;border-radius:15px}
+ .command-hero .hero-copy{max-width:100%}
+ .command-hero .eyebrow{font-size:8px;letter-spacing:.13em}
+ .command-hero .hero-date{display:inline;margin-left:5px;font-size:8px}
+ .command-hero .hero h2{max-width:300px;margin:9px 0 8px;font-size:clamp(26px,7.8vw,33px);line-height:1.04;letter-spacing:-.045em}
+ .command-hero .hero p{max-width:430px;margin:0 0 12px;font-size:10px;line-height:1.5}
+ .command-hero .hero-side{display:none!important}
+ .command-hero .actions{display:flex;flex-direction:row;gap:7px}
+ .command-hero .actions button{width:auto;flex:1;min-width:0;min-height:39px;padding:8px 9px;font-size:10px;line-height:1.25}
+ .command-hero .hero-foot{margin-top:11px;padding-top:8px;font-size:8px;gap:9px}
+ .command-hero .hero-test{margin-top:8px;padding-top:7px;font-size:8px;gap:7px}
+ .command-hero .hero-test button{padding:5px 8px;font-size:8px}
+ .nav{position:sticky;top:3px;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:9px 0 14px;padding:4px;border-radius:12px}
+ .nav button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:47px;padding:5px 2px;font-size:8px;line-height:1.1;white-space:normal;border-radius:8px}
+ .nav button span{margin:0;font-size:12px;line-height:1}
+ .dash-heading{align-items:flex-end;margin-bottom:10px}
+ .dash-heading h2{margin:3px 0 2px;font-size:19px}
+ .dash-heading p{max-width:245px;font-size:9px;line-height:1.4}
+ .dash-heading .eyebrow{font-size:7px}
+ .dash-date{max-width:105px;padding:6px 7px;font-size:8px;text-align:right}
+ .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:9px}
+ .metric{min-height:77px;padding:9px 10px;border-radius:12px}
+ .metric .k{font-size:7px;letter-spacing:.1em}
+ .metric-icon{font-size:11px}
+ .metric strong{margin:5px 0 0;font-size:22px}
+ .metric small{font-size:8px}
+ .dashboard-main{gap:8px}
+ .intelligence-panels{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}
+ .sport-panel{min-height:154px;padding:11px;border-radius:13px}
+ .panel-kicker{font-size:6px;letter-spacing:.09em;gap:4px;margin-bottom:9px}
+ .sport-mark{font-size:12px}
+ .sport-panel .sectionhead{display:block;margin-bottom:5px}
+ .sport-panel .sectionhead h3{font-size:11px}
+ .sport-panel .pill{margin-top:5px;padding:3px 7px;font-size:7px}
+ .sport-panel p{min-height:46px;font-size:9px;line-height:1.45}
+ .sport-panel .tiny{font-size:8px;line-height:1.4}
+ .sport-panel .bar{height:4px;margin-top:7px}
+ .panel-link{margin-top:8px;font-size:8px}
+ .opportunity-card{padding:11px;margin:0 0 8px}
+ .opportunity-card .sectionhead h3{font-size:12px}
+ .opportunity-card .sectionhead>.tiny{font-size:8px}
+ .dashboard-rail{gap:8px}
+ .dashboard-rail .card{padding:12px;margin:0 0 8px;border-radius:13px}
+ .model-card .sectionhead h3,.report-card .sectionhead h3{font-size:12px}
+ .model-card p,.report-card .report{font-size:9px;line-height:1.5}
+ .report-card .report{max-height:150px;padding:9px}
+ .dashboard-rail .eyebrow{font-size:7px}
+ .dashboard-rail .actions button{padding:7px 9px;font-size:9px}
+ .data-disclaimer{margin:4px 0 0;padding:9px;font-size:8px}
+}
+@media(max-width:390px){
+ .intelligence-panels{grid-template-columns:1fr}
+ .sport-panel{min-height:0}
+ .sport-panel p{min-height:0}
+ .command-hero .actions button{font-size:9px}
+ .nav button{font-size:7px}
+}
+
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top">
  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
