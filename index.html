@@ -19,7 +19,7 @@
 <script>
 const $=id=>document.getElementById(id), KEY='ba3';let state={football:[],trotting:[],reports:[],last:null,calc:0};let timer=null;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};const saved=load();Object.assign(state,saved);state.football=state.football||[];state.trotting=state.trotting||[];state.reports=state.reports||[];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const DEFAULT_API='https://betanalytikern-api-v2-test.jeanpierrehv93644.workers.dev';const base=()=>($('apiBase').value||localStorage.getItem('ba3base')||DEFAULT_API).trim().replace(/\/$/,'');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const DEFAULT_API='https://betanalytikern-api-v2.jeanpierrehv93644.workers.dev';const base=()=>($('apiBase').value||localStorage.getItem('ba3base')||DEFAULT_API).trim().replace(/\/$/,'');
 function persist(){localStorage.setItem(KEY,JSON.stringify(state));$('matchN').textContent=state.football.length||'0';$('raceN').textContent=state.trotting.length||'0';$('calcN').textContent=state.calc||0;$('lastRun').textContent=state.last?'Senast körd: '+new Date(state.last).toLocaleString('sv-SE'):'Ingen analys körd ännu';renderArchive()}
 function tab(name){['dash','football','trotting','reports','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==name));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===name))}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
