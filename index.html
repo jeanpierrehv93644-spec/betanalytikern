@@ -749,7 +749,8 @@ function renderLiveScoreboard(){
  $('v13RecommendationCount').textContent=showAll?liveBoard.upcoming.length+' matcher visas':Math.min(6,ranked.length)+' utvalda av '+liveBoard.upcoming.length;
  $('v12Updated').textContent=(liveBoard.error?'DATAFEL · ':'ESPN · Senast kontrollerad ')+(liveBoard.updatedAt?new Date(liveBoard.updatedAt).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—')+(liveBoard.error?' · '+liveBoard.error:'');
 }
-let couponPicks={};\ntry{couponPicks=JSON.parse(localStorage.getItem('ba13CouponPicks')||'{}')||{};}catch{couponPicks={};}
+let couponPicks={};
+try{couponPicks=JSON.parse(localStorage.getItem('ba13CouponPicks')||'{}')||{};}catch{couponPicks={};}
 let couponStake=Number(localStorage.getItem('ba13CouponStake'))||50;
 function saveCoupon(){localStorage.setItem('ba13CouponPicks',JSON.stringify(couponPicks));localStorage.setItem('ba13CouponStake',String(couponStake));}
 function aiCouponCandidates(){
@@ -814,7 +815,8 @@ function toggleCoupon(id){
 }
 $('v13ShowAllMatches')?.addEventListener('change',renderLiveScoreboard);
 $('v13ClearCoupon')?.addEventListener('click',()=>{couponPicks={};saveCoupon();paintCoupon();renderLiveScoreboard();});
-$('v13CouponList')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-pick]');if(b){delete couponPicks[b.dataset.removePick];saveCoupon();paintCoupon();renderLiveScoreboard();}});\n$('v13CouponList')?.addEventListener('change',e=>{const s=e.target.closest('[data-edit-pick]');if(!s)return;const p=couponPicks[s.dataset.editPick];if(!p)return;p.index=Number(s.value);p.prob=Number(p.probs[p.index])||0;p.pick=['1 · '+p.home,'X · Oavgjort','2 · '+p.away][p.index];saveCoupon();paintCoupon();});
+$('v13CouponList')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-pick]');if(b){delete couponPicks[b.dataset.removePick];saveCoupon();paintCoupon();renderLiveScoreboard();}});
+$('v13CouponList')?.addEventListener('change',e=>{const s=e.target.closest('[data-edit-pick]');if(!s)return;const p=couponPicks[s.dataset.editPick];if(!p)return;p.index=Number(s.value);p.prob=Number(p.probs[p.index])||0;p.pick=['1 · '+p.home,'X · Oavgjort','2 · '+p.away][p.index];saveCoupon();paintCoupon();});
 $('openingHeroMatches')?.addEventListener('click',e=>{const b=e.target.closest('[data-coupon-add]');if(b)toggleCoupon(b.dataset.couponAdd);});
 function matchFilterValues(){
  const date=$('v13MatchDate')?.value||new Date().toLocaleDateString('sv-SE');
