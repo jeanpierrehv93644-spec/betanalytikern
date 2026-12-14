@@ -87,6 +87,107 @@ hr{border:0;border-top:1px solid var(--line)}
 .horse-rank{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:8px;background:#25351f;color:var(--accent);font-weight:850;font-size:11px}
 .horse-name{min-width:0;flex:1}.horse-name b{font-size:11px}.horse-name small{display:block;color:var(--muted);font-size:9px}.horse-index{color:var(--accent);font-size:11px;font-weight:800}
 .leg-card details{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.leg-card summary{cursor:pointer;color:var(--blue);font-size:10px;font-weight:750}
+
+/* Product polish: premium dashboard system */
+:root{
+ --bg:#070c12;--panel:#101a26;--panel2:#142333;--panel3:#1b2c3e;
+ --line:#263b4e;--text:#f4f7fa;--muted:#a3b2c0;--muted2:#7f91a1;
+ --accent:#b9ef63;--accent-ink:#14200c;--blue:#8fc4e4;
+ --good:#79d9a5;--warn:#eac77c;--bad:#ef9298;--radius:18px;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(69,112,137,.13),transparent 34rem),
+  radial-gradient(ellipse at 92% 18%,rgba(185,239,99,.055),transparent 28rem),
+  var(--bg);
+ letter-spacing:.005em;
+}
+.wrap{width:min(1240px,100%);padding:24px 28px}
+.top{padding:10px 0 18px;margin-bottom:22px;border-bottom-color:#26394a}
+.logo{border-radius:13px;box-shadow:0 8px 24px #b9ef6320}
+.brand h1{letter-spacing:.045em}
+.status{border-color:#30475a;background:#111c28;box-shadow:inset 0 1px #ffffff08}
+.hero{
+ min-height:224px;padding:34px 38px;border-color:#354b5d;
+ background:linear-gradient(112deg,rgba(22,39,56,.98),rgba(15,31,40,.98) 66%,rgba(24,43,39,.98));
+ box-shadow:0 18px 48px #00000024,inset 0 1px #ffffff0b;
+}
+.hero h2{font-size:clamp(30px,4.2vw,48px);letter-spacing:-.045em}
+.hero p{max-width:620px;color:#c5d0d9}
+.hero .actions button{min-height:44px;border-radius:12px}
+button{border-radius:12px;box-shadow:0 2px 8px #00000012}
+button.primary{box-shadow:0 7px 20px #b9ef631b}
+.nav{
+ top:8px;gap:6px;margin:14px 0 20px;padding:6px;
+ border-color:#2b4052;border-radius:15px;background:rgba(9,16,24,.92);
+ box-shadow:0 8px 24px #00000025;
+ scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none}
+.nav button{min-height:42px;padding:10px 16px;font-size:12px;letter-spacing:.01em}
+.nav button.active{box-shadow:0 3px 12px #b9ef6324}
+.grid{gap:12px;margin:18px 0}
+.metric{
+ position:relative;overflow:hidden;min-height:112px;padding:17px;
+ border-color:#2a4053;border-radius:16px;
+ background:linear-gradient(145deg,#121f2d,#0e1823);
+ box-shadow:0 8px 24px #00000012,inset 0 1px #ffffff08;
+}
+.metric:after{content:"";position:absolute;right:-28px;top:-35px;width:95px;height:95px;border:1px solid #b9ef6310;border-radius:50%;box-shadow:0 0 0 12px #b9ef6305,0 0 0 25px #b9ef6303}
+.metric .k{font-size:9px;letter-spacing:.14em}
+.metric strong{font-size:30px;font-weight:780;letter-spacing:-.05em}
+.card{
+ border-color:#2a4053;border-radius:18px;
+ background:linear-gradient(145deg,rgba(17,28,41,.98),rgba(13,23,34,.98));
+ box-shadow:0 10px 28px #00000018,inset 0 1px #ffffff07;
+}
+.sectionhead{margin-bottom:12px}
+.sectionhead h3,.card h3{font-size:15px;letter-spacing:-.015em}
+.entry{
+ border-color:#2a4053;border-radius:14px;
+ background:linear-gradient(145deg,#101d2a,#0c1621);
+}
+.entrytop b,.entry b{letter-spacing:-.01em}
+.pill{border-radius:999px;padding:6px 10px;font-size:9px;letter-spacing:.02em}
+.prob{border-color:#2b4053;border-radius:12px;background:#0b1520}
+.prob b{font-size:17px}
+.analysis-verdict{border-radius:13px;background:linear-gradient(120deg,#17271e,#14221d)}
+.match-card{padding:18px}
+.game-card{padding:17px}
+.leg-card{border-radius:13px;background:#0c1722}
+.report{border-color:#2b4053;background:#0b1520;border-radius:13px}
+.notice{border-radius:13px}
+.empty{border-color:#354b5d;border-radius:14px}
+input,select{border-color:#30475a;border-radius:12px;background:#0b1520}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:active{transform:translateY(1px)}
+button:disabled{filter:saturate(.7)}
+@media(max-width:760px){
+ .wrap{padding:13px}
+ .top{gap:10px;padding-bottom:13px;margin-bottom:14px}
+ .hero{padding:22px 18px;min-height:0;border-radius:18px}
+ .hero h2{font-size:clamp(30px,8.5vw,40px);line-height:1.08}
+ .hero p{font-size:12px}
+ .hero-foot{font-size:9px}
+ .nav{top:4px;margin:11px 0 14px;padding:5px;border-radius:13px}
+ .nav button{min-height:40px;padding:9px 12px;font-size:11px}
+ .grid{gap:8px;margin:12px 0}
+ .metric{min-height:94px;padding:12px;border-radius:14px}
+ .metric strong{font-size:25px}
+ .card{padding:14px;border-radius:16px}
+ .match-card{padding:14px}
+ .game-card{padding:14px}
+ .sectionhead{align-items:flex-start}
+ .fieldgrid{grid-template-columns:1fr;gap:2px}
+ .actions{gap:8px}
+ .actions button{min-height:43px}
+}
+@media(max-width:380px){
+ .wrap{padding:10px}
+ .nav button{padding:9px 10px;font-size:10px}
+ .hero .actions button{width:100%}
+}
+
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--green)">ANALYTIKERN</span> <em>AI</em></h1><p>FOTBOLL · TRAV · ANALYS</p></div></div><div class="status" id="conn"><i></i>Backend ej testad</div></header>
 <section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> DIN ANALYSÖVERSIKT</div><h2>Din analys.<br><span class="hero-accent">Utan onödigt brus.</span></h2><p>Hämta matcher och travomgångar. Jämför modellens bedömning med marknaden och se tydligt när underlaget inte räcker.</p><div class="actions"><button class="primary" id="runAll">Analysera dagens utbud</button><button class="ghost" id="makeReport">Visa analysrapport</button></div><div class="hero-foot"><span>⚡ Data först. Beslut sedan.</span><span id="lastRun">Ingen analys körd ännu</span></div></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="hero-emblem">BA<span>AI</span></div><div class="art-caption">INTELLIGENCE<br><b>BUILT ON DATA</b></div></div><div class="hero-test"><button id="quickTest"></button><span id="quickTestMsg">Kontrollera anslutningen</span></div></section>
