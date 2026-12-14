@@ -2,10 +2,6 @@
 // ESPN's public endpoint is undocumented and may change; odds availability varies by event.
 const CORS = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type"};
 const LEAGUES = {
-  epl:{code:"eng.1",name:"Premier League"},
-  laliga:{code:"esp.1",name:"La Liga"},
-  bundesliga:{code:"ger.1",name:"Bundesliga"},
-  seriea:{code:"ita.1",name:"Serie A"},
   ligue1:{code:"fra.1",name:"Ligue 1",oddsKey:"soccer_france_ligue_one"},
   epl:{code:"eng.1",name:"Premier League",oddsKey:"soccer_epl"},
   laliga:{code:"esp.1",name:"La Liga",oddsKey:"soccer_spain_la_liga"},
@@ -52,9 +48,9 @@ async function fetchLeague(key,from,to){
   return {id:e.id,league:l.name,leagueCode:key,home:h.team?.displayName||h.team?.name||"Okänt hemmalag",away:a.team?.displayName||a.team?.name||"Okänt bortalag",date:e.date||c.date||null,status:c.status?.type?.shortDetail||e.status?.type?.shortDetail||"Okänd status",state:c.status?.type?.state||"pre",score:c.status?.type?.completed?(h.score||"0")+"-"+(a.score||"0"):null ,odds,oddsProviders,oddsAvailable:Boolean(odds),source:"ESPN public scoreboard"};
  });
 }
-export default {async fetch(request){
+export default {async fetch(request,env){
  const u=new URL(request.url);if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});if(request.method!=="GET")return json({ok:false,error:"Endast GET stöds."},405);
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"2.3-free",footballSource:env.ODDS_API_KEY?"The Odds API (Swedish bookmaker region)":"ESPN public scoreboard",leagues:Object.keys(LEAGUES),odds:"Only where ESPN provides bookmaker lines",trotting:"not-configured"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"2.3-free",footballSource:env.ODDS_API_KEY?"The Odds API (Swedish bookmaker region)":"ESPN public scoreboard",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Swedish bookmaker odds via The Odds API":"ESPN odds where available",trotting:"not-configured"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/fixtures"){
   const lp=(u.searchParams.get("league")||"all").toLowerCase(),keys=lp==="all"?Object.keys(LEAGUES):[lp];if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Välj epl, laliga, bundesliga, seriea, ligue1 eller all."},400);
