@@ -641,15 +641,19 @@ function renderLiveScoreboard(){
   const model=m.model?('Modell 1/X/2: '+m.model.home+'/'+m.model.draw+'/'+m.model.away+'%'):'Lagform: otillräckligt underlag';
   const goal=m.model?('Förväntade mål: '+m.model.lambdaHome+' – '+m.model.lambdaAway):'Förväntade mål: saknas';
   const market=odds?('Odds 1/X/2: '+odds.decimal.home+' / '+odds.decimal.draw+' / '+odds.decimal.away):'Odds: ej tillgängliga';
-  const injuries=m.injuries?('Skador: '+((m.injuries.home?.count||0)+(m.injuries.away?.count||0))+' rapporterade'):'Skador: ej verifierade';
+  const injuryKnown=!!m.injuries&&!m.injuries.home?.unavailable&&!m.injuries.away?.unavailable;
+  const injuries=injuryKnown?('Skador: '+((m.injuries.home?.count||0)+(m.injuries.away?.count||0))+' i rapporterad data'):'Skador: ej verifierade';
   const lineup=m.lineups?.status==='available'?'Startelvor: data tillgänglig':'Startelvor: ej bekräftade';
-  return '<div class="v12-upcoming-card"><div class="v12-upcoming-row"><b>'+esc(m.home)+' — '+esc(m.away)+'</b><span>'+esc(time)+'</span></div><div class="v12-match-meta">'+esc(m.league||'Fotboll')+' · '+esc(date)+'</div><div class="v12-match-facts"><span>'+esc(model)+'</span><span>'+esc(goal)+'</span><span>'+esc(market)+'</span><span>'+esc(injuries)+'</span><span>'+esc(lineup)+'</span></div><details class="v12-match-more"><summary>Visa analysunderlag</summary><p>'+esc(m.model?.confidence||m.modelError||'Ingen verifierad modellbedömning.')+'</p><p>'+esc((m.model?.reasons||[]).join(' '))+'</p><p>Oddsleverantör: '+esc(odds?.provider||'Ingen tillgänglig')+'</p></details></div>';
+  const oddsAge=odds?.lastUpdate?' · uppdaterade '+Math.max(0,Math.round((Date.now()-new Date(odds.lastUpdate).getTime())/60000))+' min sedan':'';
+  const modelDetail=m.model?('Förväntade mål '+(m.model.lambdaHome??'—')+'–'+(m.model.lambdaAway??'—')+'. Modellnivå: '+(m.model.confidence||'ej angiven')+'.'):(m.modelError||'Modellunderlag saknas.');
+  const detailReasons=Array.isArray(m.model?.reasons)?m.model.reasons.join(' '):'';
+  return '<div class="v12-upcoming-card"><div class="v12-upcoming-row"><b>'+esc(m.home)+' — '+esc(m.away)+'</b><span>'+esc(time)+'</span></div><div class="v12-match-meta">'+esc(m.league||'Fotboll')+' · '+esc(date)+'</div><div class="v12-match-facts"><span>'+esc(model)+'</span><span>'+esc(goal)+'</span><span>'+esc(market)+'</span><span>'+esc(injuries)+'</span><span>'+esc(lineup)+'</span></div><details class="v12-match-more"><summary>Visa analysunderlag</summary><p>'+esc(modelDetail)+'</p><p>'+esc(detailReasons)+'</p><p>Oddsleverantör: '+esc(odds?.provider||'Ingen tillgänglig')+esc(oddsAge)+'</p><p>Laguppställning: '+esc(m.lineups?.status||'inte verifierad')+'. Skadeuppgifter visas bara när källan rapporterar dem.</p></details></div>';
  }).join(''):'<div class="v12-live-none">Inga fler matcher schemalagda i de bevakade ligorna de närmaste dagarna.</div>';
- $('v12Updated').textContent='ESPN · Senast kontrollerad '+(liveBoard.updatedAt?new Date(liveBoard.updatedAt).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—');
+ $('v12Updated').textContent=(liveBoard.error?'DATAFEL · ':'ESPN · Senast kontrollerad ')+(liveBoard.updatedAt?new Date(liveBoard.updatedAt).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—')+(liveBoard.error?' · '+liveBoard.error:'');
 }
 async function refreshLiveScoreboard(){
  try{const localDate=new Date().toLocaleDateString('sv-SE');const d=await api('/football/live?date='+encodeURIComponent(localDate));if(!d||d.ok===false)throw Error(d?.error||'Livescore saknas');liveBoard={live:Array.isArray(d.live)?d.live:[],upcoming:Array.isArray(d.upcoming)?d.upcoming:[],updatedAt:d.updatedAt||new Date().toISOString(),error:null};}
- catch(e){liveBoard.error=e.message;}
+ catch(e){liveBoard={live:[],upcoming:[],updatedAt:null,error:e.message};}
  renderLiveScoreboard();
 }
 function renderV11Hero(){
