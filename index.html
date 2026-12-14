@@ -801,29 +801,30 @@ function aiCouponCandidates(profile='value'){
  for(const m of liveBoard.upcoming||[]){
   const mod=m.model;if(!mod||!m.id)continue;
   const games=Math.min(Number(mod.homeGames)||0,Number(mod.awayGames)||0);
-  if(games<5||mod.sampleQuality==='low')continue;
+  if(games<3)continue;
+  const raw=[Number(mod.home),Number(mod.draw),Number(mod.away)];
+  if(raw.some(v=>!Number.isFinite(v)||v<0||v>100))continue;
+  const total=raw.reduce((a,b)=>a+b,0);if(total<99||total>101)continue;
+  const probs=raw.map(v=>v/total);
   const fresh=(m.oddsProviders||[]).filter(o=>o.decimal?.home&&o.decimal?.draw&&o.decimal?.away&&o.lastUpdate).filter(o=>{const age=(now-Date.parse(o.lastUpdate))/60000;return Number.isFinite(age)&&age>=-5&&age<=360;});
-  if(!fresh.length)continue;
-  const odds=[0,1,2].map(i=>Math.max(...fresh.map(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])||0)));
-  if(odds.some(v=>!Number.isFinite(v)||v<=1))continue;
-  const raw=[Number(mod.home),Number(mod.draw),Number(mod.away)],sumRaw=raw.reduce((a,b)=>a+b,0);
-  if(raw.some(v=>!Number.isFinite(v)||v<0||v>100)||sumRaw<95||sumRaw>105)continue;
-  const probs=raw.map(v=>v/sumRaw);
-  const marketRows=fresh.map(o=>{const a=[Number(o.decimal.home),Number(o.decimal.draw),Number(o.decimal.away)].map(v=>1/v),sum=a.reduce((x,y)=>x+y,0);return a.map(v=>v/sum);});
-  const market=[0,1,2].map(i=>marketRows.reduce((s,row)=>s+row[i],0)/marketRows.length);
-  const choices=probs.map((p,i)=>({i,prob:p,edge:p-market[i],ev:p*odds[i]-1,odd:odds[i]}));
-  const best=profile==='safe'?choices.slice().sort((a,b)=>b.prob-a.prob)[0]:choices.slice().sort((a,b)=>b.ev-a.ev)[0];
+  const odds=fresh.length?[0,1,2].map(i=>Math.max(...fresh.map(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])||0))):[null,null,null];
+  const marketRows=fresh.map(o=>{const vals=[Number(o.decimal.home),Number(o.decimal.draw),Number(o.decimal.away)];const sum=vals.reduce((a,b)=>a+1/b,0);return vals.map(v=>(1/v)/sum);});
+  const market=marketRows.length?[0,1,2].map(i=>marketRows.reduce((s,row)=>s+row[i],0)/marketRows.length):[null,null,null];
+  const choices=probs.map((p,i)=>({i,prob:p,edge:market[i]==null?null:p-market[i],ev:odds[i]==null?null:p*odds[i]-1,odd:odds[i]}));
+  let best;
   if(profile==='safe'){
-   // Conservative profile: high model probability, short price and no material disagreement with market.
-   if(best.prob<.65||best.odd>1.65||best.edge<-.02)continue;
+   best=choices.sort((a,b)=>b.prob-a.prob)[0];
+   if(best.prob<.58)continue;
+   if(best.odd!=null&&(best.odd>1.90||best.edge<-.05))continue;
   }else{
-   if(best.ev<=0||best.edge<.02||best.prob<.30||best.odd<1.70)continue;
+   best=choices.filter(x=>x.odd!=null&&x.ev>0&&x.edge>=.02&&x.prob>=.30&&x.odd>=1.70).sort((a,b)=>(b.edge*.65+b.ev*.35)-(a.edge*.65+a.ev*.35))[0];
+   if(!best)continue;
   }
-  const age=Math.min(...fresh.map(o=>(now-Date.parse(o.lastUpdate))/60000));
-  const score=profile==='safe'?best.prob*.75+(best.edge+0.02)*.25:best.edge*.65+best.ev*.35;
-  out.push({id:String(m.id),home:m.home,away:m.away,league:m.league||'Fotboll',date:m.date,index:best.i,prob:best.prob*100,probs:probs.map(v=>v*100),pick:['1 · '+m.home,'X · Oavgjort','2 · '+m.away][best.i],odd:best.odd,edge:best.edge,ev:best.ev,games,age,provider:fresh[0].provider||'Oddsleverantör',score});
+  const age=fresh.length?Math.min(...fresh.map(o=>(now-Date.parse(o.lastUpdate))/60000)):null;
+  const score=profile==='safe'?best.prob*.85+(best.edge==null?0:(best.edge+0.02)*.15):best.edge*.65+best.ev*.35;
+  out.push({id:m.id,home:m.home,away:m.away,league:m.league,date:m.date,pick:['1','X','2'][best.i],prob:best.prob*100,probs:probs.map(v=>v*100),index:best.i,odd:best.odd,edge:best.edge,ev:best.ev,games,age,score});
  }
- return out.sort((a,b)=>b.score-a.score||b.edge-a.edge||b.games-a.games);
+ return out.sort((a,b)=>b.score-a.score);
 }
 function renderAiCouponCandidates(){
  const count=$('v13AiCandidateCount'),highNode=$('v13HighList'),safeNode=$('v13SafeList'),highBtn=$('v13BuildHighCoupon'),safeBtn=$('v13BuildSafeCoupon');if(!count||!highNode||!safeNode||!highBtn||!safeBtn)return;
