@@ -31,8 +31,9 @@ function formFromEvents(events,id){
 async function recentLeagueForms(league){return new Map()}
 async function teamForm(league,id){
  const key=league+":"+id,hit=formCache.get(key);if(hit&&Date.now()-hit.at<15*60*1000)return hit.data;
- const d=await getJson(API+league+"/teams/"+id+"/schedule");
- const events=Array.isArray(d?.events)?d.events:Array.isArray(d?.schedule)?d.schedule:Array.isArray(d?.items)?d.items:[];
+ let d,events=[];
+ try{d=await getJson(API+"all/teams/"+id+"/schedule");events=Array.isArray(d?.events)?d.events:Array.isArray(d?.schedule)?d.schedule:Array.isArray(d?.items)?d.items:[];}catch{}
+ if(!events.length){d=await getJson(API+league+"/teams/"+id+"/schedule");events=Array.isArray(d?.events)?d.events:Array.isArray(d?.schedule)?d.schedule:Array.isArray(d?.items)?d.items:[];}
  const done=events.map(e=>{
    const c=e?.competitions?.[0]||e?.competition||{},ts=Array.isArray(c.competitors)?c.competitors:Array.isArray(e?.competitors)?e.competitors:[];
    const state=String(c.status?.type?.state||c.status?.type?.name||e.status?.type?.state||e.status?.type?.name||"").toLowerCase();
