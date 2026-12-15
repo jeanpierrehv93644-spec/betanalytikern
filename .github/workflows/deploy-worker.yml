@@ -37,13 +37,13 @@ jobs:
           test -n "$(echo "$health" | jq -r '.version')"
           today="$(date -u +%F)"
           feed="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/football/live?date=$today&league=all&days=1")"
-          echo "$feed" | jq '{fixtureCount, modelledCount, oddsCount, sourceErrors, leagueCounts, sample: [.upcoming[:5][] | {league, leagueCode, home, away, homeTeamId, awayTeamId, modelError}]}'
+          echo "$feed" | jq '{fixtureCount, modelledCount, oddsCount, oddsDiagnostics, sourceErrors, leagueCounts, sample: [.upcoming[:5][] | {league, leagueCode, home, away, homeTeamId, awayTeamId, modelError}]}'
           test "$(echo "$feed" | jq -r '.ok')" = "true"
           test "$(echo "$feed" | jq '.sourceErrors | length')" -lt 18
           # A quiet current date is valid; test a known future match window separately.
           future="$(date -u -d '+4 days' +%F)"
           future_feed="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/football/live?date=$future&league=epl&days=1")"
-          echo "$future_feed" | jq '{dateFrom, fixtureCount, modelledCount, oddsCount, sourceErrors, sample: [.upcoming[:5][] | {home, away, homeTeamId, awayTeamId, modelError, model}]}'
+          echo "$future_feed" | jq '{dateFrom, fixtureCount, modelledCount, oddsCount, oddsDiagnostics, sourceErrors, sample: [.upcoming[:5][] | {home, away, homeTeamId, awayTeamId, modelError, model}]}'
           test "$(echo "$future_feed" | jq -r '.ok')" = "true"
           test "$(echo "$future_feed" | jq '.fixtureCount')" -gt 0
           test "$(echo "$future_feed" | jq '.modelledCount')" -gt 0
