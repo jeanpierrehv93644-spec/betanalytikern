@@ -357,7 +357,8 @@ async function normalizeAtgGame(g,day){
  const races=expanded.map((race,i)=>{
   const starts=race.starts||race.starters||race.horses||[];
   const horses=starts.map(s=>atgHorse({...s,distance:race.distance??race.raceDistance})),eligible=horses.filter(h=>!h.scratched&&h.formSample>=3&&h.formIndex!=null);
-  const ranked=[...eligible].sort((a,b)=>b.formIndex-a.formIndex),rankMap=new Map(ranked.map((h,index)=>[String(h.number),index+1]));
+  const rankScore=h=>Number(h.formIndex||0)+(h.formTrend==null?0:Math.max(-3,Math.min(3,h.formTrend))*1.5)+(Number(h.formWinRate)||0)*.035+(Number(h.formTop3Rate)||0)*.018-(Number(h.formGallops)||0)*1.5;
+  const ranked=[...eligible].sort((a,b)=>rankScore(b)-rankScore(a)),rankMap=new Map(ranked.map((h,index)=>[String(h.number),index+1]));
   const withModel=eligible.filter(h=>h.formIndex!=null),formRaw=withModel.map(h=>Math.exp((h.formIndex-75)/18)),formSum=formRaw.reduce((a,b)=>a+b,0);
   const marketRaw=withModel.map(h=>Math.max(0,Number(h.poolPct)||0)),marketSum=marketRaw.reduce((a,b)=>a+b,0);
   withModel.forEach((h,i)=>{
@@ -370,7 +371,7 @@ async function normalizeAtgGame(g,day){
    h.probabilityConfidence=h.formSample>=6?"Låg–medel": "Låg";
   });
   const probabilityRank=new Map([...withModel].sort((a,b)=>(b.estimatedWinProbability||0)-(a.estimatedWinProbability||0)).map((h,i)=>[String(h.number),i+1]));
-  for(const horse of horses){const rank=rankMap.get(String(horse.number));horse.formRank=rank||null;horse.probabilityRank=probabilityRank.get(String(horse.number))||null;horse.formSignal=rank?(rank===1?"Högst formindex i avdelningen":rank<=3?"Topp 3 i avdelningens formindex":"Lägre formindex i avdelningen"):null;horse.analysisBasis=horse.formSample>=3?"Viktad resultatform, senaste starter väger tyngre":"Otillräcklig historisk resultatform";}
+  for(const horse of horses){const rank=rankMap.get(String(horse.number));horse.formRank=rank||null;horse.probabilityRank=probabilityRank.get(String(horse.number))||null;horse.formSignal=rank?(rank===1?"Starkast samlad form":rank===2?"Främsta motbud":rank===3?"Gardering utifrån form":"Lägre samlad form"):null;horse.recommendationRole=rank===1?"Spikidé":rank===2?"Motbud":rank===3?"Gardering":rank?"Skräll/övrig":null;horse.recommendationReason=horse.formSample<3?"För få registrerade resultat":([horse.formTrend>0.5?"Formkurvan pekar uppåt":horse.formTrend<-.5?"Formkurvan pekar nedåt":"Formkurvan är stabil",horse.formWinRate>=25?"Visar segerresultat i närtid":null,horse.formTop3Rate>=50?"Återkommer ofta bland de tre främsta":null,horse.formGallops?"Galopp/diskvalifikationer drar ned bedömningen":null].filter(Boolean).join(" · ")||"Resultatraden är jämn men utan tydlig spetsignal");horse.analysisBasis=horse.formSample>=3?"Viktad resultatform med trend, segrar, topp-3 och galoppjustering":"Otillräcklig historisk resultatform";}
   return {id:race.id||race.raceId||null,number:race.number||i+1,name:race.name||("Avdelning "+(race.number||i+1)),startTime:race.startTime||race.scheduledStartTime||null,distance:race.distance??null,startMethod:race.startMethod||null,track:race.track?.name||null,trackCondition:race.track?.condition||null,historyError:race.historyError||null,horses};
  });
  const firstRace=expanded[0]||{};
