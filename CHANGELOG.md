@@ -49,3 +49,9 @@
 - Kupongbyggarnas knappar är aktiva även innan matchdata hunnit laddas; vid otillräckligt underlag visas en förklaring i stället för en låst knapp.
 - Knappar för sparade kuponger är alltid tryckbara och förklarar när ingen sparad kupong finns.
 - Enhetliga tryckytor, touch-hantering och synlig tangentbordsfokus för knappar och interaktiva element.
+
+## 25.4 – Inbyggd systemkontroll
+- Ny systemkontroll i Inställningar testar appens huvudflikar och identifierar uppenbart okopplade ID-knappar.
+- Testar backendens hälsokontroll, fotbollsdata, oddsdiagnostik och travdata.
+- Visar tydligt antal godkända kontroller och konkreta felorsaker utan att ändra kuponger eller placera spel.
+- Alla externa testanrop har 15 sekunders timeout.
