@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern 16.4 | AI-kuponger</title>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern 16.5 | AI-kuponger</title>
 <style>
 :root{
  --bg:#080d14;--panel:#101925;--panel2:#142131;--panel3:#1a2a3c;
@@ -503,7 +503,7 @@ button{border-radius:7px;font-size:10px}.notice{border-radius:8px;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.stadium-glow,.orb-ring,.orb-sweep,.pulse-dot,.feed-content{animation:none!important}}
 
-/* VERSION 16.4 premium command deck */
+/* VERSION 16.5 premium command deck */
 .v11-stage{position:relative;isolation:isolate;overflow:hidden;margin:0 0 11px;padding:20px 24px 12px;border:1px solid #36504e;border-radius:13px;background:#09131b;box-shadow:0 25px 80px #0008}
 .v11-atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(ellipse at 82% 35%,#27524b99,transparent 37%),linear-gradient(112deg,#0c1921,#101e27 48%,#0a141c)}
 .v11-light{position:absolute;inset:-30% -10% auto 38%;height:130%;background:conic-gradient(from 220deg at 50% 50%,transparent 0 22%,#b9ef6310 30%,transparent 42%);filter:blur(20px);animation:v11Light 18s ease-in-out infinite alternate}
@@ -925,9 +925,15 @@ function aiCouponCandidates(profile='value'){
   const bestOdds=[0,1,2].map(i=>Math.max(...fresh.map(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i]))));
   const providers=[0,1,2].map(i=>fresh.filter(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])===bestOdds[i]).map(o=>o.provider||'Spelbolag'));
   const choices=probs.map((prob,i)=>({i,prob,edge:prob-market[i],ev:prob*bestOdds[i]-1,odd:bestOdds[i],bookmakers:providers[i]}));
-  const eligible=choices.filter(x=>(!marketDominant||x.i===marketFavoriteIndex)&&x.edge>=.05&&x.ev>0&&(profile==='safe'?(x.odd>=1.01&&x.odd<=2.20):x.odd>=1.70));
+  // Two genuinely different coupon profiles: 5 higher-price selections and
+  // 10 lower-price selections. Both still require positive expected value.
+  const eligible=choices.filter(x=>(!marketDominant||x.i===marketFavoriteIndex)&&
+   (profile==='safe'?(x.odd>=1.20&&x.odd<=1.85&&x.edge>=.02&&x.ev>0):
+    (x.odd>=1.80&&x.edge>=.04&&x.ev>0)));
   if(!eligible.length)continue;
-  const best=eligible.sort((a,b)=>profile==='safe'?(b.prob-a.prob||b.edge-a.edge):(b.edge-a.edge||b.ev-a.ev))[0];
+  const best=eligible.sort((a,b)=>profile==='safe'?
+   (b.prob-a.prob||b.ev-a.ev||b.edge-a.edge):
+   (b.ev-a.ev||b.edge-a.edge||b.odd-a.odd))[0];
   const age=Math.min(...fresh.map(o=>(now-Date.parse(o.lastUpdate))/60000));
   out.push({id:m.id,home:m.home,away:m.away,league:m.league,date:m.date,pick:['1','X','2'][best.i],prob:best.prob*100,probs:probs.map(v=>v*100),index:best.i,odd:best.odd,bookmakers:best.bookmakers,providers:fresh.map(o=>({name:o.provider||'Spelbolag',home:o.decimal.home,draw:o.decimal.draw,away:o.decimal.away,lastUpdate:o.lastUpdate})),edge:best.edge,ev:best.ev,games,age,score:profile==='safe'?best.prob:best.edge+best.ev,provisional:false,source:'market+model',marketFavorite:['1','X','2'][marketFavoriteIndex],marketFavoriteProbability:market[marketFavoriteIndex]*100});
  }
@@ -937,12 +943,12 @@ function renderAiCouponCandidates(){
  const count=$('v13AiCandidateCount'),highNode=$('v13HighList'),safeNode=$('v13SafeList'),highBtn=$('v13BuildHighCoupon'),safeBtn=$('v13BuildSafeCoupon');
  const status=$('v15FixtureStatus'),pending=$('v15UnmodelledMatches');
  if(!count||!highNode||!safeNode||!highBtn||!safeBtn)return;
- const fixtures=liveBoard.upcoming||[],high=aiCouponCandidates('value'),safe=aiCouponCandidates('safe'),highPicks=high.slice(0,3),safePicks=safe.slice(0,3);
+ const fixtures=liveBoard.upcoming||[],high=aiCouponCandidates('value'),safe=aiCouponCandidates('safe'),highPicks=high.slice(0,5),safePicks=safe.slice(0,10);
  count.textContent=fixtures.length+' MATCHER · '+high.length+' GODKÄNDA HÖGODDSVAL · '+safe.length+' GODKÄNDA FAVORITER · KRÄVER 3 FÄRSKA SPELBOLAG';
  if(status){const sourceErrors=liveBoard.sourceErrors?.length?' · KÄLLFEL: '+liveBoard.sourceErrors.join(' / '):'';const oddsMissing=!fixtures.some(m=>(m.oddsProviders||[]).length);const oddsNote=oddsMissing?(String(liveBoard.source||'').includes('The Odds API')?' Ingen bookmakerodds matchade de hämtade matcherna.':' Odds saknas – kontrollera ODDS_API_KEY i Cloudflare.') :'';status.textContent=liveBoard.error?'KÄLLFEL: '+liveBoard.error:fixtures.length+' kommande matcher hämtade · '+fixtures.filter(m=>m.model).length+' med modell · '+fixtures.filter(m=>(m.oddsProviders||[]).length).length+' med odds.'+(fixtures.length&&!fixtures.some(m=>m.model)?' Kontrollera ESPN:s historiska matchdata.':'')+oddsNote+sourceErrors;}
  const card=(p,i)=>`<div class="v13-ai-candidate"><span class="v13-ai-rank">${i+1}</span><div class="v13-ai-details"><b>${esc(p.home)} – ${esc(p.away)}</b><small>${esc(p.league)} · ${p.date?new Date(p.date).toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Tid saknas'}</small><strong>${esc(p.pick)} · odds ${p.odd==null?'SAKNAS':p.odd.toFixed(2)} · ${p.source==='market+model'?'marknad + modell':p.source==='market'?'marknad':'modell'} ${p.prob.toFixed(1)}%</strong><small>${p.edge==null?'Marknadsjämförelse saknas':'Edge '+(p.edge>=0?'+':'')+(p.edge*100).toFixed(1)+' pp'} · ${p.ev==null?'EV ej beräknat':'EV '+(p.ev>=0?'+':'')+(p.ev*100).toFixed(1)+'%'} · ${p.games} matcher/lag · ${p.providers?.length||0} spelbolag · marknadsfavorit ${p.marketFavorite} (${p.marketFavoriteProbability.toFixed(1)}%)</small><small>${p.provisional?'PRELIMINÄRT URVAL – odds saknas eller når inte strategins oddsgräns.':'Bästa odds hos: '+esc((p.bookmakers||[]).join(', ')||'—')}</small><details><summary>Visa alla tillgängliga odds</summary>${(p.providers||[]).map(o=>`<small>${esc(o.name)}: 1 ${Number(o.home).toFixed(2)} · X ${Number(o.draw).toFixed(2)} · 2 ${Number(o.away).toFixed(2)}</small>`).join('')||'<small>Ingen oddsnotering har hämtats.</small>'}</details></div></div>`;
- highBtn.disabled=false;highBtn.textContent=highPicks.length?'BYGG HÖGRE ODDS · '+highPicks.length+' MATCHER':'INGA GODKÄNDA HÖGODDSVAL';
- safeBtn.disabled=false;safeBtn.textContent=safePicks.length?'BYGG FAVORITKUPONG · '+safePicks.length+' MATCHER':'INGA GODKÄNDA FAVORITVAL';
+ highBtn.disabled=false;highBtn.textContent=highPicks.length?'BYGG 5 HÖGRE ODDS · '+highPicks.length+'/5 MATCHER':'BYGG 5 HÖGRE ODDS · INVÄNTAR UNDERLAG';
+ safeBtn.disabled=false;safeBtn.textContent=safePicks.length?'BYGG 10 LÄGRE ODDS · '+safePicks.length+'/10 MATCHER':'BYGG 10 LÄGRE ODDS · INVÄNTAR UNDERLAG';
  highNode.innerHTML=highPicks.length?highPicks.map(card).join(''):'<div class="empty">Inga kvalificerade högoddsval just nu. Matcherna finns kvar i matchlistan nedan.</div>';
  safeNode.innerHTML=safePicks.length?safePicks.map(card).join(''):'<div class="empty">Inga kvalificerade favoritval just nu. Matcherna finns kvar i matchlistan nedan.</div>';
  const unmodelled=fixtures.filter(m=>!m.model),reasons=[...new Set(unmodelled.map(m=>m.modelError||'Historiskt modellunderlag saknas.'))];
@@ -986,10 +992,11 @@ function aiCouponFailureMessage(profile){
  if(!modeled.length)return fixtures.length+' matcher hämtades, men ingen har minst fem verifierade historiska matcher per lag.';
  if(!freshOdds.length)return modeled.length+' matcher har tillräckligt modellunderlag, men inga har kompletta färska odds.';
  if(!both)return 'Modellunderlag och odds finns, men de gäller inte samma matcher. Inget spel föreslås.';
- return 'Underlaget fungerar: '+modeled.length+' matcher har modellunderlag, '+freshOdds.length+' har färska odds och '+both+' har båda. Inget '+(profile==='high'?'högoddsval':'favoritval')+' klarar just nu kraven på minst 4 procentenheters modellövertag och positivt förväntat värde. Avstå hellre än att hitta på en kupong.';
+ const target=profile==='high'?5:10,eligible=aiCouponCandidates(profile==='high'?'value':'safe').length; return 'Målet är '+target+' val. Just nu finns '+eligible+' godkända matcher av '+both+' med både modell och odds. '+(profile==='high'?'Högre odds kräver minst 1,80 i odds, positivt förväntat värde och minst 4 pp edge.':'Lägre odds kräver 1,20–1,85 i odds, positivt förväntat värde och minst 2 pp edge.')+' Jag fyller inte resten med slumpmässiga eller negativa värdespel.';
 }
 function buildAiCouponFromProfile(profile){
- const picks=aiCouponCandidates(profile==='high'?'value':'safe').slice(0,profile==='high'?5:10);
+ const target=profile==='high'?5:10;
+ const picks=aiCouponCandidates(profile==='high'?'value':'safe').slice(0,target);
  if(!picks.length){return false;}
  setAiCoupon(picks,profile);return true;
 }
