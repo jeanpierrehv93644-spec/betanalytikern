@@ -236,10 +236,10 @@ function oddsTeamKey(value){
 async function attachOdds(matches,keys,apiKey){
  const byTeamDate=new Map();
  for(const m of matches){if(!m.date)continue;byTeamDate.set(norm(m.home)+"|"+norm(m.away)+"|"+new Date(m.date).toISOString().slice(0,10),m);m.oddsStatus="Ingen matchande marknadsnotering hittades ännu.";}
- const oddsKeys=keys.filter(key=>LEAGUES[key]?.oddsKey&&matches.some(m=>m.leagueCode===key)).sort((a,b)=>matches.filter(m=>m.leagueCode===b).length-matches.filter(m=>m.leagueCode===a).length).slice(0,5);
+ const oddsKeys=keys.filter(key=>LEAGUES[key]?.oddsKey&&matches.some(m=>m.leagueCode===key)).sort((a,b)=>matches.filter(m=>m.leagueCode===b).length-matches.filter(m=>m.leagueCode===a).length);
  const results=await Promise.all(oddsKeys.map(async key=>{try{
   const cached=oddsCache.get(key);if(cached&&Date.now()-cached.at<5*60*1000)return {league:key,events:cached.events,error:null,cached:true};
-  const l=LEAGUES[key],url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?regions=eu&markets=h2h&oddsFormat=decimal";
+  const l=LEAGUES[key],times=matches.filter(m=>m.leagueCode===key&&m.date).map(m=>new Date(m.date).getTime()).filter(Number.isFinite),from=times.length?new Date(Math.min(...times)-6*3600000):new Date(),to=times.length?new Date(Math.max(...times)+30*3600000):new Date(Date.now()+5*86400000),params=new URLSearchParams({regions:"eu",markets:"h2h",oddsFormat:"decimal",commenceTimeFrom:from.toISOString(),commenceTimeTo:to.toISOString()}),url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?"+params.toString();
   const raw=await getJson(url,{"x-api-key":apiKey}),events=Array.isArray(raw)?raw:[];oddsCache.set(key,{at:Date.now(),events});return {league:key,events,error:null,cached:false};
  }catch(e){return {league:key,events:[],error:String(e.message||e),cached:false}}}));
  let matchedEvents=0,providerRows=0;
