@@ -33,6 +33,17 @@ jobs:
           test "$(echo "$health" | jq -r '.version')" = "15.5"
           today="$(date -u +%F)"
           feed="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/football/live?date=$today&league=all&days=1")"
-          echo "$feed" | jq '{fixtureCount, modelledCount, oddsCount, sourceErrors, leagueCounts}'
+          echo "$feed" | jq '{fixtureCount, modelledCount, oddsCount, sourceErrors, leagueCounts, sample: [.upcoming[:5][] | {league, leagueCode, home, away, homeTeamId, awayTeamId, modelError}]}'
           test "$(echo "$feed" | jq -r '.ok')" = "true"
           test "$(echo "$feed" | jq '.sourceErrors | length')" -lt 18
+          sample="$(echo "$feed" | jq -c '.upcoming[0] // empty')"
+          if [ -n "$sample" ]; then
+            key="$(echo "$sample" | jq -r '.leagueCode')"
+            team="$(echo "$sample" | jq -r '.homeTeamId')"
+            league_data="$(curl --retry 2 --retry-delay 1 --retry-all-errors -fsS "$API_URL/football/leagues")"
+            code="$(echo "$league_data" | jq -r --arg key "$key" '.leagues[] | select(.id==$key) | (.formCode // .code)')"
+            if [ -n "$code" ] && [ "$team" != "null" ]; then
+              schedule="$(curl --retry 2 --retry-delay 1 --retry-all-errors -fsS "https://site.api.espn.com/apis/site/v2/sports/soccer/$code/teams/$team/schedule")"
+              echo "$schedule" | jq '{topKeys:keys, eventsType:(.events|type), eventCount:(.events|length), scheduleType:(.schedule|type), scheduleCount:(.schedule|length), sampleEvent:(.events[0] // .schedule[0] // null)}'
+            fi
+          fi
