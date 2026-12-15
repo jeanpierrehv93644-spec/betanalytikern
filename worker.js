@@ -517,7 +517,7 @@ export default {async fetch(request,env){
  if(u.pathname==="/football/fixtures"){
   const lp=(u.searchParams.get("league")||"all").toLowerCase(),keys=lp==="all"?Object.keys(LEAGUES):[lp];
   if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
-  const rawStart=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
+  const rawStart=u.searchParams.get("date")||stockholmDateKey();
   const start=normalizeISODate(rawStart);
   if(!start)return json({ok:false,error:"Ogiltigt datum. Använd ÅÅÅÅ-MM-DD eller DD/MM/ÅÅÅÅ."},400);
   const results=await Promise.all(keys.map(async k=>{try{return await espnFixtures(k,start,start)}catch(e){return [{_sourceError:LEAGUES[k].name+": "+e.message}]}}));
