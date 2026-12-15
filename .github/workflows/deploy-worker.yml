@@ -16,6 +16,7 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      # Release guard: validate all inline app scripts before deployment.
       - name: Check frontend and Worker syntax
         run: node scripts/syntax-check.mjs
 
