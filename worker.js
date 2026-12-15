@@ -31,22 +31,24 @@ function formFromEvents(events,id){
 async function recentLeagueForms(league){return new Map()}
 async function teamForm(league,id){
  const key=league+":"+id,hit=formCache.get(key);if(hit&&Date.now()-hit.at<15*60*1000)return hit.data;
- const d=await getJson(API+league+"/teams/"+id+"/schedule"),events=d.events||d.schedule||[];
+ const d=await getJson(API+league+"/teams/"+id+"/schedule");
+ const events=Array.isArray(d?.events)?d.events:Array.isArray(d?.schedule)?d.schedule:Array.isArray(d?.items)?d.items:[];
  const done=events.map(e=>{
-   const c=e.competitions?.[0]||e.competition||{},ts=c.competitors||e.competitors||[];
-   const state=c.status?.type?.state||c.status?.type?.name||e.status?.type?.state||e.status?.type?.name||"";
-   const completed=Boolean(c.status?.type?.completed||e.status?.type?.completed||["post","final","completed"].includes(String(state).toLowerCase()));
+   const c=e?.competitions?.[0]||e?.competition||{},ts=Array.isArray(c.competitors)?c.competitors:Array.isArray(e?.competitors)?e.competitors:[];
+   const state=String(c.status?.type?.state||c.status?.type?.name||e.status?.type?.state||e.status?.type?.name||"").toLowerCase();
+   const completed=Boolean(c.status?.type?.completed||e.status?.type?.completed||/post|final|complete/.test(state));
    if(!completed)return null;
-   const teamId=x=>x.team?.id??x.id??x.teamId;
+   const teamId=x=>x.team?.id??x.team?.uid??x.id??x.teamId;
    const me=ts.find(x=>String(teamId(x))===String(id)),opp=ts.find(x=>String(teamId(x))!==String(id));
    if(!me||!opp)return null;
-   const scoreValue=x=>Number(typeof x.score==="object"?(x.score.value??x.score.displayValue):x.score);
+   const scoreValue=x=>{const v=x.score&&typeof x.score==="object"?(x.score.value??x.score.displayValue??x.score.value):x.score;const n=Number(v);return Number.isFinite(n)?n:null;};
    const gf=scoreValue(me),ga=scoreValue(opp);
-   if(!Number.isFinite(gf)||!Number.isFinite(ga))return null;
-   const venue=me.homeAway||me.home_away||"";
+   if(gf===null||ga===null)return null;
+   const venue=String(me.homeAway||me.home_away||"").toLowerCase();
    return {date:e.date||c.date||null,gf,ga,home:venue==="home",result:gf>ga?"V":gf===ga?"O":"F"};
-  }).filter(Boolean).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
- const data=done.length>=3?{games:done.length,gf:done.reduce((s,x)=>s+x.gf,0),ga:done.reduce((s,x)=>s+x.ga,0),form:done.map(x=>x.result).join(""),last:done}:null;formCache.set(key,{at:Date.now(),data});return data;
+  }).filter(Boolean).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,8);
+ const data=done.length?{games:done.length,gf:done.reduce((s,x)=>s+x.gf,0),ga:done.reduce((s,x)=>s+x.ga,0),form:done.map(x=>x.result).join(""),last:done}:null;
+ formCache.set(key,{at:Date.now(),data});return data;
 }
 function poisson(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
 function weightedRate(games,key){let total=0,weight=0;games.forEach((g,i)=>{const w=Math.pow(.86,i);total+=g[key]*w;weight+=w});return weight?total/weight:0}
@@ -88,7 +90,8 @@ async function enrich(matches,leagueKeys){
  for(const m of selected){
   const league=LEAGUES[m.leagueCode]?.formCode||LEAGUES[m.leagueCode]?.code;
   for(const id of [m.homeTeamId,m.awayTeamId])if(id&&league){
-   const key=league+":"+id;if(!formJobs.has(key))formJobs.set(key,teamForm(league,String(id)).catch(()=>null));
+   const key=league+":"+id;
+   if(!formJobs.has(key))formJobs.set(key,teamForm(league,String(id)).catch(e=>({__error:String(e?.message||e)})));
   }
  }
  const formRows=new Map(await Promise.all([...formJobs.entries()].map(async ([key,p])=>[key,await p])));
@@ -97,8 +100,12 @@ async function enrich(matches,leagueKeys){
   if(!selected.includes(m)){m.modelError="Matchen finns i listan men ingår inte i dagens begränsade modellhämtning.";continue;}
   const league=LEAGUES[m.leagueCode]?.formCode||LEAGUES[m.leagueCode]?.code;
   const home=formRows.get(league+":"+m.homeTeamId),away=formRows.get(league+":"+m.awayTeamId);
+  const errors=[home?.__error&&"Hemmalagets formdata: "+home.__error,away?.__error&&"Bortalagets formdata: "+away.__error].filter(Boolean);
   m.model=modelFromForm(home,away);
-  if(!m.model)m.modelError="ESPN:s lagspelschema gav inte minst tre verifierade avslutade matcher för båda lagen.";
+  if(!m.model){
+   const homeGames=Number(home?.games)||0,awayGames=Number(away?.games)||0;
+   m.modelError=errors.length?errors.join(" · "):"För få verifierade historiska matcher från ESPN (hemma: "+homeGames+", borta: "+awayGames+"). Minst tre krävs för modell och fem för kupongurval.";
+  }
  }
  return matches;
 }
