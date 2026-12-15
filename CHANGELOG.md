@@ -1,0 +1,35 @@
+# BetAnalytikern AI — versionslogg
+
+## 25.0 — samlad release
+- Ny kompakt datakvalitetspanel med antal kommande matcher, live-matcher, färska odds och modellanalyser.
+- Manuell uppdateringsknapp som använder samma livescore-/matchflöde som appen.
+- Tydligare status när data är ny, behöver uppdateras eller är gammal.
+- Responsiv panel som fungerar på mobil och större skärmar.
+- Versionsmärkning uppdaterad till 25.0.
+
+## 24.9
+- Tillgängligare statusyta med tydliga etiketter och fel-/varningslägen.
+
+## 24.8
+- Datastatusen kopplas till den befintliga sekvensskyddade livescore-uppdateringen så att äldre svar inte ska ersätta nyare resultat.
+
+## 24.7
+- Oddsstatus räknar endast kompletta 1-X-2-odds med verifierbar tidsstämpel och högst 180 minuters ålder.
+
+## 24.6
+- Separat räknare för matcher med användbar modellanalys; saknade modeller räknas inte som prognoser.
+
+## 24.5
+- Färskhetsbedömning visar när senaste lyckade hämtning börjar bli gammal.
+
+## 24.4
+- Manuell uppdatering tillgänglig direkt från översikten.
+
+## 24.3
+- Ny översiktspanel för datakvalitet och täckning.
+
+## 24.2
+- Dubbletter tas bort från matchlistan med match-ID som primär nyckel och lag/datum som reservnyckel.
+
+## 24.1
+- API-anrop får en 20-sekunders tidsgräns och ett begripligt felmeddelande i stället för att kunna fastna obegränsat.
