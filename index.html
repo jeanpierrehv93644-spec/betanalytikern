@@ -854,6 +854,17 @@ button:disabled{cursor:not-allowed;opacity:.48}
  .coupon-command-center .v13-ai-candidate{padding:11px}
 }
 @media(prefers-reduced-motion:no-preference){.coupon-command-center{animation:none!important}.v11-atmosphere *,.hero-art *{animation:none!important}}
+
+/* 19.1 odds-source panel + clearer first-screen hierarchy */
+.ba-odds-source{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 14px;padding:13px 14px;border:1px solid #35516a;border-radius:14px;background:linear-gradient(105deg,#142537,#0d1824 65%,#152a25);box-shadow:inset 0 1px #ffffff0a}
+.ba-odds-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.ba-odds-mark{display:grid;place-items:center;width:44px;height:40px;border-radius:10px;background:#d9e8f2;color:#142332;font-size:12px;font-weight:950;letter-spacing:-.04em}
+.ba-odds-brand b{display:block;color:#eaf2f8;font-size:10px;letter-spacing:.1em}
+.ba-odds-brand small{display:block;margin-top:3px;color:#91a9ba;font-size:9px}
+.ba-odds-state{padding:7px 10px;border:1px solid #765b3b;border-radius:99px;background:#2c241b;color:#eac77c;font-size:9px;font-weight:900;letter-spacing:.06em}
+.ba-odds-state.is-live{border-color:#38684e;background:#142b20;color:#8ce0ae}
+.ba-odds-source p{flex-basis:100%;margin:0;color:#9eb0bd;font-size:10px;line-height:1.5}
+@media(max-width:600px){.ba-odds-source{gap:9px;padding:11px}.ba-odds-mark{width:39px;height:37px}.ba-odds-brand b{font-size:9px}.ba-odds-state{font-size:8px}}
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top">
  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
@@ -1125,6 +1136,12 @@ function aiCouponCandidates(profile='value'){
  return out.sort((a,b)=>b.score-a.score||b.edge-a.edge);
 }
 function renderAiCouponCandidates(){
+ const oddsProvider=$('baOddsProvider'),oddsState=$('baOddsState'),oddsMeta=$('baOddsMeta');
+ const actualOdds=(liveBoard.upcoming||[]).reduce((n,m)=>n+((m.oddsProviders||[]).length?1:0),0);
+ const sourceName=String(liveBoard.source||'ESPN');
+ if(oddsProvider)oddsProvider.textContent=sourceName.includes('The Odds API')?'The Odds API · bookmakerjämförelser': 'Ingen aktiv bookmakerkälla bekräftad';
+ if(oddsState){oddsState.textContent=actualOdds?'ODDS HÄMTADE · '+actualOdds:'ODDS EJ TILLGÄNGLIGA';oddsState.classList.toggle('is-live',actualOdds>0);}
+ if(oddsMeta)oddsMeta.textContent=actualOdds+' av '+(liveBoard.upcoming||[]).length+' matcher har oddsdata. '+(actualOdds?'Senast mottagen marknadsdata visas per match.':'Kontrollera att ODDS_API_KEY är sparad som Cloudflare Worker Secret. Appen hämtar inte Bet365 direkt.');
  const count=$('v13AiCandidateCount'),highNode=$('v13HighList'),safeNode=$('v13SafeList'),highBtn=$('v13BuildHighCoupon'),safeBtn=$('v13BuildSafeCoupon');
  const status=$('v15FixtureStatus'),pending=$('v15UnmodelledMatches');
  if(!count||!highNode||!safeNode||!highBtn||!safeBtn)return;
@@ -1256,7 +1273,9 @@ async function refreshLiveScoreboard(){
    errors.push(...(d.sourceErrors||[]));
    for(const c of (d.leagueCounts||[])){const old=counts.get(c.league)||{league:c.league,count:0,error:null};old.count+=Number(c.count)||0;if(c.error)old.error=c.error;counts.set(c.league,old);}
   }
-  liveBoard={live:[...liveMap.values()],upcoming:[...upcomingMap.values()],updatedAt:new Date().toISOString(),error:null,source:'ESPN',sourceErrors:[...new Set(errors)],leagueCounts:[...counts.values()],filters:f};
+  const sourceLabels=[...new Set(responses.map(d=>d?.source).filter(Boolean))];
+  const allUpcoming=[...upcomingMap.values()];
+  liveBoard={live:[...liveMap.values()],upcoming:allUpcoming,updatedAt:new Date().toISOString(),error:null,source:sourceLabels.join(' + ')||'ESPN',oddsCount:allUpcoming.filter(m=>(m.oddsProviders||[]).length>0).length,modelledCount:allUpcoming.filter(m=>m.model).length,sourceErrors:[...new Set(errors)],leagueCounts:[...counts.values()],filters:f};
   renderLiveScoreboard();
  }catch(e){
   if(sequence!==liveRefreshSequence)return;
@@ -1571,7 +1590,7 @@ renderFootball=function(){renderFootballBase();renderTopPicks()};
   hub.className='coupon-command-center';
   hub.id='couponCommandCenter';
   hub.setAttribute('aria-label','AI-kuponger och aktiv kupong');
-  hub.innerHTML='<div class="coupon-command-title"><div><b>DAGENS AI-KUPONGER</b><small>ANALYS · SPELVÄRDE · AKTIV KUPONG</small></div><span>KUPONGCENTRUM · 19.0.1</span></div>';
+  hub.innerHTML='<div class="coupon-command-title"><div><b>DAGENS AI-KUPONGER</b><small>ANALYS · SPELVÄRDE · AKTIV KUPONG</small></div><span>KUPONGCENTRUM · 19.1</span></div><div class="ba-odds-source" id="baOddsSource"><div class="ba-odds-brand"><span class="ba-odds-mark">ODDS</span><div><b>ODDSMARKNAD · LIVEKONTROLL</b><small id="baOddsProvider">Kontrollerar anslutna oddsleverantörer</small></div></div><div class="ba-odds-state" id="baOddsState">INVÄNTAR DATA</div><p id="baOddsMeta">Vi visar bara odds som faktiskt hämtats och kan verifieras. Ingen bookmaker-logotyp används som falsk källa.</p></div>';
   header.insertAdjacentElement('afterend',hub);
   hub.append(ai,active);
  };
