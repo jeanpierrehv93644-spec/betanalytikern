@@ -8,6 +8,13 @@ const API="https://site.api.espn.com/apis/site/v2/sports/soccer/";
 const TROTTING="https://api.travmaskinen.se/api/v1/data/";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{...CORS,"Content-Type":"application/json; charset=utf-8","Cache-Control":"public, max-age=90"}})}
 function dateKey(d){return d.toISOString().slice(0,10).replaceAll("-","")}
+function stockholmDateKey(date=new Date(),offset=0){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Stockholm",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+ const value=type=>Number(parts.find(part=>part.type===type)?.value);
+ const day=new Date(Date.UTC(value("year"),value("month")-1,value("day")));
+ day.setUTCDate(day.getUTCDate()+offset);
+ return day.toISOString().slice(0,10);
+}
 function normalizeISODate(value){
  const raw=String(value??"").trim();
  let m=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|T)/),y,mo,d;
@@ -376,8 +383,8 @@ async function normalizeAtgGame(g,day){
  return {...g,id:g.id||g.gameId||null,name:g.name||g.type||g.gameType||"Travomgång",type:g.type||g.gameType||"",date:g.date||firstRace.date||day,track:firstRace.track?.name||g.track?.name||g.track||null,races,analysis:{horseCount,rankedCount,historyErrors,coverage:horseCount?Math.round(rankedCount/horseCount*100):0,method:"Formindex plus experimentell sannolikhetsfördelning; ej kalibrerad mot historiska lopp och får inte tolkas som säker vinstchans."},source:"ATG Racinginfo"};
 }
 async function fetchAtgTrotting(days,gameType){
- const today=new Date(),dates=[];
- for(let i=0;i<days;i++){const d=new Date(today);d.setUTCDate(d.getUTCDate()+i);dates.push(d.toISOString().slice(0,10));}
+ const dates=[];
+ for(let i=0;i<days;i++)dates.push(stockholmDateKey(new Date(),i));
  const settled=await Promise.allSettled(dates.map(async day=>({day,data:await atgJson("calendar/day/"+day)})));
  const calendars=settled.filter(x=>x.status==="fulfilled").map(x=>x.value);
  const ids=new Map(),debug={calendarDays:dates.length,calendarSuccess:calendars.length,calendarErrors:settled.filter(x=>x.status==="rejected").length,calendarGameKeys:[],discoveredTypes:{}};
@@ -402,7 +409,7 @@ async function fetchAtgBacktest(days,gameType){
  // Cloudflare Workers has a per-invocation subrequest ceiling. Keep this backtest safely below it.
  const scanDays=Math.min(Math.max(1,Number(days)||14),30);
  const dates=[];
- for(let i=1;i<=scanDays;i++){const d=new Date();d.setUTCDate(d.getUTCDate()-i);dates.push(d.toISOString().slice(0,10));}
+ for(let i=1;i<=scanDays;i++)dates.push(stockholmDateKey(new Date(),-i));
  const calendars=[];
  for(let i=0;i<dates.length;i+=5){
   const batch=await Promise.allSettled(dates.slice(i,i+5).map(async day=>({day,data:await atgJson("calendar/day/"+day)})));
@@ -478,7 +485,7 @@ export default {async fetch(request,env){
   return json({ok:true,checkedAt:new Date().toISOString(),injuries:{home:home?{...home,unavailable:false}:{unavailable:true,players:[]},away:away?{...away,unavailable:false,players:[]}: {unavailable:true,players:[]}},lineups:match.lineups||{status:"unavailable",teams:[],source:"ESPN"}});
  }
  if(u.pathname==="/football/live"){
-  const rawRequested=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
+  const rawRequested=u.searchParams.get("date")||stockholmDateKey();
   const requested=normalizeISODate(rawRequested);
   if(!requested)return json({ok:false,error:"Ogiltigt datum. Använd ÅÅÅÅ-MM-DD eller DD/MM/ÅÅÅÅ i datumfältet."},400);
   const league=(u.searchParams.get("league")||"all").toLowerCase();
