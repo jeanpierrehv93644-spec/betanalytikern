@@ -61,3 +61,9 @@
 - Resultat, netto, ROI, träffprocent och väntande spel beräknas automatiskt.
 - Väntande spel kan markeras som vinst, förlust eller ogiltigt; poster kan tas bort.
 - Journalen sparas lokalt på enheten och skickar eller placerar inga spel.
+
+## 25.6 – Export och säkerhetskopiering av speljournal
+- Speljournalen kan exporteras som CSV för kalkylblad och uppföljning.
+- JSON-säkerhetskopia kan laddas ned och återställas på en annan enhet.
+- Återställning validerar poster, undviker dubbletter och begränsar datamängden.
+- CSV-export skyddar kalkylblad från att tolka användartext som formler.
