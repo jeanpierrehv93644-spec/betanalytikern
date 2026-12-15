@@ -43,6 +43,9 @@ jobs:
           if [ -n "$sample" ]; then
             key="$(echo "$sample" | jq -r '.leagueCode')"
             team="$(echo "$sample" | jq -r '.homeTeamId')"
+            details="$(curl --retry 2 --retry-delay 1 --retry-all-errors -fsS "$API_URL/football/match-details?league=$key&id=$(echo "$sample" | jq -r '.id')&homeTeamId=$team&awayTeamId=$(echo "$sample" | jq -r '.awayTeamId')&date=$(echo "$sample" | jq -r '.date')")"
+            echo "$details" | jq '{ok, checkedAt, homeInjuryRows:(.injuries.home.count // null), awayInjuryRows:(.injuries.away.count // null), lineupStatus:.lineups.status}'
+            test "$(echo "$details" | jq -r '.ok')" = "true"
             league_data="$(curl --retry 2 --retry-delay 1 --retry-all-errors -fsS "$API_URL/football/leagues")"
             code="$(echo "$league_data" | jq -r --arg key "$key" '.leagues[] | select(.id==$key) | (.formCode // .code)')"
             if [ -n "$code" ] && [ "$team" != "null" ]; then
