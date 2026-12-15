@@ -117,9 +117,16 @@ async function enrich(matches,leagueKeys){
  return matches;
 }
 async function espnFixtures(key,from,to){
- const l=LEAGUES[key],all=[],start=new Date(from+"T00:00:00Z"),end=new Date(to+"T00:00:00Z");
- for(let day=new Date(start);day<=end;day.setUTCDate(day.getUTCDate()+1)){const d=dateKey(day),p=await getJson(API+l.code+"/scoreboard?dates="+d+"&limit=1000");if(Array.isArray(p.events))all.push(...p.events)}
- return [...new Map(all.map(e=>[e.id,e])).values()].map(e=>{const c=e.competitions?.[0]||{},ts=c.competitors||[],h=ts.find(x=>x.homeAway==="home")||ts[0]||{},a=ts.find(x=>x.homeAway==="away")||ts[1]||{};return {id:e.id,league:l.name,leagueCode:key,home:h.team?.displayName||h.team?.name||"Okänt hemmalag",away:a.team?.displayName||a.team?.name||"Okänt bortalag",homeTeamId:h.team?.id||null,awayTeamId:a.team?.id||null,date:e.date||c.date||null,status:c.status?.type?.shortDetail||e.status?.type?.shortDetail||"Okänd status",state:c.status?.type?.state||"pre",score:(h.score!=null&&a.score!=null)?String(h.score)+"-"+String(a.score):null,clock:c.status?.displayClock||c.status?.status?.displayClock||null,period:c.status?.period||null,odds:null,oddsProviders:[],oddsAvailable:false,source:"ESPN"}});
+ const l=LEAGUES[key],start=new Date(from+"T00:00:00Z"),end=new Date(to+"T00:00:00Z"),days=[];
+ for(let day=new Date(start);day<=end;day.setUTCDate(day.getUTCDate()+1))days.push(dateKey(day));
+ const pages=await Promise.all(days.map(async d=>{try{const p=await getJson(API+l.code+"/scoreboard?dates="+d+"&limit=1000");return Array.isArray(p.events)?p.events:[]}catch(e){return []}}));
+ const all=pages.flat();
+ return [...new Map(all.map(e=>[e.id,e])).values()].map(e=>{
+  const c=e.competitions?.[0]||{},ts=c.competitors||[],h=ts.find(x=>x.homeAway==="home")||ts[0]||{},a=ts.find(x=>x.homeAway==="away")||ts[1]||{};
+  const st=c.status?.type||e.status?.type||{},rawState=String(st.state||"").toLowerCase();
+  const state=st.completed||["post","final","completed"].includes(rawState)?"post":st.inProgress||["in","live"].includes(rawState)?"in":"pre";
+  return {id:e.id,league:l.name,leagueCode:key,home:h.team?.displayName||h.team?.name||"Okänt hemmalag",away:a.team?.displayName||a.team?.name||"Okänt bortalag",homeTeamId:h.team?.id||null,awayTeamId:a.team?.id||null,date:e.date||c.date||null,status:st.shortDetail||e.status?.type?.shortDetail||"Okänd status",state,score:(h.score!=null&&a.score!=null)?String(h.score)+"-"+String(a.score):null,clock:c.status?.displayClock||c.status?.status?.displayClock||null,period:c.status?.period||null,odds:null,oddsProviders:[],oddsAvailable:false,source:"ESPN"};
+ });
 }
 async function attachLineups(matches){
  const upcoming=matches.filter(m=>m.id&&m.state!=="post"&&m.date&&new Date(m.date).getTime()>Date.now()-3*3600000).slice(0,8);
@@ -406,11 +413,14 @@ export default {async fetch(request,env){
   const all=results.flat().filter(x=>!x._sourceError).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const live=all.filter(x=>x.state==="in"),upcoming=all.filter(x=>x.state==="pre");
   const detailMatches=upcoming.filter(m=>m.id);
-  await enrich(detailMatches,keys);
-  if(env.ODDS_API_KEY)await attachOdds(detailMatches,keys,env.ODDS_API_KEY);
-  await attachLineups(detailMatches);
+  const detailTasks=[enrich(detailMatches,keys),attachLineups(detailMatches)];
+  if(env.ODDS_API_KEY)detailTasks.push(attachOdds(detailMatches,keys,env.ODDS_API_KEY));
+  await Promise.allSettled(detailTasks);
   const details=new Map(detailMatches.map(m=>[m.id,m]));
-  return json({ok:true,source:"ESPN"+(env.ODDS_API_KEY?" + The Odds API":""),updatedAt:new Date().toISOString(),dateFrom:requested,dateTo:to,live,upcoming:upcoming.map(m=>details.get(m.id)||m),sourceErrors:results.flat().filter(x=>x._sourceError).map(x=>x._sourceError),leagueCounts:keys.map(k=>({league:LEAGUES[k].name,count:all.filter(m=>m.leagueCode===k).length,error:results.flat().find(x=>x._sourceError&&x._sourceError.startsWith(LEAGUES[k].name+":"))?._sourceError||null}))});
+  const finalUpcoming=upcoming.map(m=>details.get(m.id)||m);
+  const sourceErrors=results.flat().filter(x=>x._sourceError).map(x=>x._sourceError);
+  const modelledCount=finalUpcoming.filter(m=>m.model).length,oddsCount=finalUpcoming.filter(m=>m.oddsAvailable).length;
+  return json({ok:true,source:"ESPN"+(env.ODDS_API_KEY?" + The Odds API":""),updatedAt:new Date().toISOString(),dateFrom:requested,dateTo:to,fixtureCount:all.length,modelledCount,oddsCount,live,upcoming:finalUpcoming,sourceErrors,leagueCounts:keys.map(k=>({league:LEAGUES[k].name,count:all.filter(m=>m.leagueCode===k).length,error:sourceErrors.find(x=>x.startsWith(LEAGUES[k].name+":"))||null}))});
  }
 
  if(u.pathname==="/football/fixtures"){
