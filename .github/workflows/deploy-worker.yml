@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           health="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/health")"
-          echo "$health" | jq '{version, footballSource, odds, trotting}'
+          echo "$health" | jq '{version, footballSource, odds, apiFootballOddsFallbackConfigured, trotting}'
           test -n "$(echo "$health" | jq -r '.version')"
           today="$(date -u +%F)"
           feed="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/football/live?date=$today&league=all&days=1")"
