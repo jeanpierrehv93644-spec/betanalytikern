@@ -1,3 +1,8 @@
+## 25.12 – AI-huvudkupong och datumstyrda odds
+- Ny huvudkupong visas först på startsidan och väljer 3–5 matcher efter högsta bedömda sannolikhet, med marknadsdata när färska odds finns.
+- Huvudkupongen fylls inte ut med slumpval om modellunderlaget inte räcker; modellprognoser utan marknadsodds märks som experimentella.
+- Oddsfrågor avgränsas till matchernas faktiska starttider och samtliga valda ligor med oddsnyckel söks, inte bara fem.
+
 ## 25.11 – Fix av renderloop och systemkontroll
 - Åtgärdar en rekursiv renderkedja mellan livescorepanelen och startsidans matchyta som orsakade `Maximum call stack size exceeded`.
 - Systemkontrollen använder samma femdagarsintervall som matchhämtningen.
