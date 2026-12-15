@@ -746,14 +746,14 @@ function renderLiveTips(){
  node.innerHTML=picks.length?'<div class="v12-tip-grid">'+picks.map(p=>'<div class="v12-tip"><strong>'+esc(p.match.home)+' – '+esc(p.match.away)+'</strong><div class="v12-tip-pick">GRANSKA '+esc(p.pick)+' · ODDS '+p.odd.toFixed(2)+'</div><small>Modellövertag +'+(p.edge*100).toFixed(1)+' procentenheter · uppskattat EV +'+(p.ev*100).toFixed(1)+'% · '+p.games+' historiska matcher/lag · odds '+Math.round(p.age)+' min gamla · '+esc(p.provider)+'. Signal, inte garanti.</small></div>').join('')+'</div>':'<div class="v12-tip-empty">Inga spel klarar just nu kraven på modellövertag, positivt förväntat värde, minst fem historiska matcher per lag och odds uppdaterade inom sex timmar. <b>Rekommendation: avstå tills bättre läge finns.</b></div>';
 }
 function renderMatchEvidence(m){
- const x=m.model||{},p=[x.home,x.draw,x.away].map(Number),valid=p.every(v=>Number.isFinite(v)&&v>=0&&v<=100),best=valid?p.indexOf(Math.max(...p)):-1;
- const odds=(m.oddsProviders||[]).find(o=>o.decimal?.home&&o.decimal?.draw&&o.decimal?.away&&o.lastUpdate&&(Date.now()-Date.parse(o.lastUpdate))/60000<=360),ov=odds?[+odds.decimal.home,+odds.decimal.draw,+odds.decimal.away]:null,raw=ov&&ov.map(v=>1/v),sum=raw?.reduce((a,b)=>a+b,0)||0,market=raw&&raw.map(v=>v/sum),ev=valid&&ov?p.map((v,i)=>v/100*ov[i]-1):null;
+ const x=m.model&&typeof m.model==="object"?m.model:{},p=[x.home,x.draw,x.away].map(Number),probSum=p.reduce((a,b)=>a+b,0),valid=p.every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&probSum>=99&&probSum<=101,best=valid?p.indexOf(Math.max(...p)):-1;
+ const odds=(Array.isArray(m.oddsProviders)?m.oddsProviders:[]).find(o=>{const v=[Number(o?.decimal?.home),Number(o?.decimal?.draw),Number(o?.decimal?.away)],age=o?.lastUpdate?(Date.now()-Date.parse(o.lastUpdate))/60000:Infinity;return v.every(n=>Number.isFinite(n)&&n>1)&&Number.isFinite(age)&&age>=-5&&age<=360;}),ov=odds?[Number(odds.decimal.home),Number(odds.decimal.draw),Number(odds.decimal.away)]:null,raw=ov?ov.map(v=>1/v):null,sum=raw?raw.reduce((a,b)=>a+b,0):0,market=raw&&sum>0?raw.map(v=>v/sum):null,ev=valid&&ov? p.map((v,i)=>v/100*ov[i]-1):null;
  const form=s=>String(s||'').split('').map(v=>v==='V'?'Vinst':v==='O'?'Oavgjort':v==='F'?'Förlust':v).join(' · ')||'Saknas',tile=(a,b)=>'<div class="v15-detail-tile"><small>'+a+'</small><b>'+b+'</b></div>',why=Array.isArray(x.reasons)?x.reasons:[];
  return (valid?'<div class="v15-detail-grid">'+tile('MODELLFAVORIT',esc(['1 · '+m.home,'X · Oavgjort','2 · '+m.away][best]))+tile('BEDÖMNING',esc(x.confidence||'Ej graderad'))+tile('FÖRVÄNTADE MÅL',esc((x.lambdaHome??'—')+' – '+(x.lambdaAway??'—')))+tile('HISTORISKT URVAL',esc((x.homeGames??'?')+' / '+(x.awayGames??'?')+' matcher'))+'</div>':'<p>Ingen tillförlitlig modell finns för matchen. Vi visar ingen påhittad vinstprocent.</p>')+
  '<div class="v15-detail-section"><h4>FORM OCH MÅLPRODUKTION</h4><div class="v15-form-row"><span>'+esc(m.home)+'</span><b>'+esc(form(x.homeForm))+'</b></div><div class="v15-form-row"><span>'+esc(m.away)+'</span><b>'+esc(form(x.awayForm))+'</b></div><ul><li>Hemmalagets mål framåt/bakåt per match: '+esc(x.homeGoalsFor??'—')+' / '+esc(x.homeGoalsAgainst??'—')+'</li><li>Bortalagets mål framåt/bakåt per match: '+esc(x.awayGoalsFor??'—')+' / '+esc(x.awayGoalsAgainst??'—')+'</li><li>Hemma-/bortasplit: '+(x.homeVenueSplit?'hemmasiffror används':'för få hemmamatcher; totalform används')+' och '+(x.awayVenueSplit?'bortasiffror används':'för få bortamatcher; totalform används')+'.</li></ul></div>'+
  '<div class="v15-detail-section"><h4>VARFÖR AI:N LÄNAR ÅT DET HÅLLET</h4>'+(why.length?'<ul>'+why.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul>':'<p>'+esc(m.modelError||'Verifierade modellskäl saknas.')+'</p>')+'</div>'+
  '<div class="v15-detail-section"><h4>ODDS OCH SPELVÄRDE</h4>'+(odds?'<p>'+esc(odds.provider||'Oddsleverantör')+' · uppdaterat '+esc(new Date(odds.lastUpdate).toLocaleString('sv-SE'))+'</p><div class="v15-form-row"><span>Odds 1 / X / 2</span><b>'+ov.map(v=>v.toFixed(2)).join(' / ')+'</b></div><div class="v15-form-row"><span>Marknadens sannolikhet</span><b>'+market.map(v=>(v*100).toFixed(1)+'%').join(' / ')+'</b></div><div class="v15-form-row"><span>Modellens EV 1 / X / 2</span><b>'+ev.map(v=>(v>=0?'+':'')+(v*100).toFixed(1)+'%').join(' / ')+'</b></div>':'<p>Inga kompletta, färska odds hittades. Spelvärde kan inte beräknas.</p>')+'</div>'+
- '<div class="v15-detail-section"><h4>SKADOR OCH STARTELVOR</h4><p>'+((m.injuries?.home?.unavailable||m.injuries?.away?.unavailable)?'Skadeuppgifter kunde inte verifieras från källan.':'Skadeposter enligt ESPN: '+esc(m.home)+' '+(m.injuries?.home?.count??0)+' · '+esc(m.away)+' '+(m.injuries?.away?.count??0)+'.')+'</p><p>'+(m.lineups?.status==='available'?'Bekräftad laguppställningsdata finns tillgänglig.':'Startelvor är ännu inte bekräftade och ingår inte i modellberäkningen.')+'</p>'+(m.lineups?.teams||[]).map(t=>'<p><b>'+esc(t.team||'Lag')+':</b> '+t.players.map(p=>esc(p.name)+(p.position?' ('+esc(p.position)+')':'')).join(', ')+'</p>').join('')+'</div>'+
+ '<div class="v15-detail-section"><h4>SKADOR OCH STARTELVOR</h4><p>'+((m.injuries?.home?.unavailable||m.injuries?.away?.unavailable)?'Skadeuppgifter kunde inte verifieras från källan.':'Skadeposter enligt ESPN: '+esc(m.home)+' '+(m.injuries?.home?.count??0)+' · '+esc(m.away)+' '+(m.injuries?.away?.count??0)+'.')+'</p><p>'+(m.lineups?.status==='available'?'Bekräftad laguppställningsdata finns tillgänglig.':'Startelvor är ännu inte bekräftade och ingår inte i modellberäkningen.')+'</p>'+(Array.isArray(m.lineups?.teams)?m.lineups.teams:[]).map(t=>'<p><b>'+esc(t.team||'Lag')+':</b> '+(Array.isArray(t.players)?t.players:[]).map(p=>esc(p.name)+(p.position?' ('+esc(p.position)+')':'')).join(', ')+'</p>').join('')+'</div>'+
  '<div class="v15-detail-section"><h4>RISKER OCH OSÄKERHETER</h4><ul>'+(Array.isArray(x.limitations)?x.limitations:['Modellen använder historiska målresultat och är inte en garanti.']).map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul><p><b>AI:s slutsats:</b> '+(valid&&odds&&ev&&Math.max(...ev)>.03?'Möjligt spelvärde enligt modellen – kontrollera nyheter och startelvor före beslut.':valid?'Sannolikhetsbedömning finns, men inget tydligt verifierat spelvärde.':'Avstå tills bättre underlag finns.')+'</p></div>';
 }
 async function loadMatchDeepDetails(id){
@@ -819,54 +819,49 @@ let couponStake=Number(localStorage.getItem('ba13CouponStake'))||50;
 let activeCouponProfile=localStorage.getItem('ba13ActiveProfile')||'manual';
 function saveCoupon(){localStorage.setItem('ba13CouponPicks',JSON.stringify(couponPicks));if(activeCouponProfile==='high'||activeCouponProfile==='safe')localStorage.setItem('ba13'+(activeCouponProfile==='high'?'High':'Safe')+'Coupon',JSON.stringify(couponPicks));localStorage.setItem('ba13CouponStake',String(couponStake));}
 function aiCouponCandidates(profile='value'){
- const now=Date.now(),out=[];
- for(const m of liveBoard.upcoming||[]){
-  if(!m.id)continue;
-  const mod=m.model,games=Math.min(Number(mod?.homeGames)||0,Number(mod?.awayGames)||0);
-  const fresh=(m.oddsProviders||[]).filter(o=>o.decimal?.home&&o.decimal?.draw&&o.decimal?.away&&o.lastUpdate).filter(o=>{const age=(now-Date.parse(o.lastUpdate))/60000;return Number.isFinite(age)&&age>=-5&&age<=360;});
-  const odds=[0,1,2].map(i=>fresh.length?Math.max(...fresh.map(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])||0)):null);
-  const providers=[0,1,2].map(i=>fresh.filter(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])===odds[i]).map(o=>o.provider));
-  const allProviders=(m.oddsProviders||[]).filter(o=>o.decimal?.home&&o.decimal?.draw&&o.decimal?.away).map(o=>({name:o.provider,home:o.decimal.home,draw:o.decimal.draw,away:o.decimal.away,lastUpdate:o.lastUpdate}));
-  const marketRows=fresh.map(o=>{const v=[Number(o.decimal.home),Number(o.decimal.draw),Number(o.decimal.away)],sum=v.reduce((s,n)=>s+1/n,0);return v.map(n=>(1/n)/sum);});
-  const market=marketRows.length?[0,1,2].map(i=>marketRows.reduce((s,row)=>s+row[i],0)/marketRows.length):null;
-  let probs=null,source='market';
-  if(mod){
-   const raw=[Number(mod.home),Number(mod.draw),Number(mod.away)],total=raw.reduce((x,y)=>x+y,0);
-   if(raw.every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&total>=99&&total<=101){probs=raw.map(v=>v/total);source='model';}
-  }
-  if(!probs&&market){probs=market;source='market';}
-  if(!probs)continue;
-  if(source==="model"&&games<5)continue;
-  if(profile!=="safe"&&source!=="model")continue;
-  const choices=probs.map((p,i)=>({i,prob:p,edge:market? p-market[i]:null,ev:odds[i]==null?null:p*odds[i]-1,odd:odds[i],bookmakers:providers[i]}));
-  let best;
-  if(profile==='safe'){
-   best=choices.filter(x=>x.odd!=null&&x.odd>=1.01&&x.odd<=2.20).sort((a,b)=>b.prob-a.prob)[0];
-  }else{
-   best=choices.filter(x=>x.odd!=null&&x.odd>=1.70&&x.ev!=null&&x.ev>0).sort((a,b)=>b.ev-a.ev)[0];
-   
-  }
-  if(!best)continue;
-  const age=fresh.length?Math.min(...fresh.map(o=>(now-Date.parse(o.lastUpdate))/60000)):null;
-  const score=profile==='safe'?best.prob:(best.ev??best.prob);
-  out.push({id:m.id,home:m.home,away:m.away,league:m.league,date:m.date,pick:['1','X','2'][best.i],prob:best.prob*100,probs:probs.map(v=>v*100),index:best.i,odd:best.odd,bookmakers:best.bookmakers,providers:allProviders,edge:best.edge,ev:best.ev,games,age,score,provisional:source!=='model',source});
+ const now=Date.now(),out=[],fixtures=Array.isArray(liveBoard.upcoming)?liveBoard.upcoming:[];
+ for(const m of fixtures){
+  if(!m?.id||!m.home||!m.away)continue;
+  const mod=m.model&&typeof m.model==='object'?m.model:null;
+  if(!mod)continue;
+  const games=Math.min(Number(mod.homeGames)||0,Number(mod.awayGames)||0);
+  if(games<5)continue;
+  const raw=[Number(mod.home),Number(mod.draw),Number(mod.away)],total=raw.reduce((x,y)=>x+y,0);
+  if(!raw.every(v=>Number.isFinite(v)&&v>=0&&v<=100)||total<99||total>101)continue;
+  const probs=raw.map(v=>v/total);
+  const fresh=(Array.isArray(m.oddsProviders)?m.oddsProviders:[]).filter(o=>{
+   const v=[Number(o?.decimal?.home),Number(o?.decimal?.draw),Number(o?.decimal?.away)];
+   const age=o?.lastUpdate?(now-Date.parse(o.lastUpdate))/60000:Infinity;
+   return v.every(n=>Number.isFinite(n)&&n>1)&&Number.isFinite(age)&&age>=-5&&age<=360;
+  });
+  if(!fresh.length)continue;
+  const odds=[0,1,2].map(i=>Math.max(...fresh.map(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i]))));
+  const providers=[0,1,2].map(i=>fresh.filter(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])===odds[i]).map(o=>o.provider||'Spelbolag'));
+  const marketRows=fresh.map(o=>{const v=[Number(o.decimal.home),Number(o.decimal.draw),Number(o.decimal.away)],inv=v.map(n=>1/n),sum=inv.reduce((x,y)=>x+y,0);return inv.map(n=>n/sum);});
+  const market=[0,1,2].map(i=>marketRows.reduce((sum,row)=>sum+row[i],0)/marketRows.length);
+  const choices=probs.map((prob,i)=>({i,prob,edge:prob-market[i],ev:prob*odds[i]-1,odd:odds[i],bookmakers:providers[i]}));
+  const eligible=choices.filter(x=>x.edge>=.04&&x.ev>0&&(profile==='safe'?(x.odd>=1.01&&x.odd<=2.20):x.odd>=1.70));
+  if(!eligible.length)continue;
+  const best=eligible.sort((a,b)=>profile==='safe'?(b.prob-a.prob||b.edge-a.edge):(b.edge-a.edge||b.ev-a.ev))[0];
+  const age=Math.min(...fresh.map(o=>(now-Date.parse(o.lastUpdate))/60000));
+  out.push({id:m.id,home:m.home,away:m.away,league:m.league,date:m.date,pick:['1','X','2'][best.i],prob:best.prob*100,probs:probs.map(v=>v*100),index:best.i,odd:best.odd,bookmakers:best.bookmakers,providers:fresh.map(o=>({name:o.provider||'Spelbolag',home:o.decimal.home,draw:o.decimal.draw,away:o.decimal.away,lastUpdate:o.lastUpdate})),edge:best.edge,ev:best.ev,games,age,score:profile==='safe'?best.prob:best.edge+best.ev,provisional:false,source:'model'});
  }
- return out.sort((a,b)=>b.score-a.score);
+ return out.sort((a,b)=>b.score-a.score||b.edge-a.edge);
 }
 function renderAiCouponCandidates(){
  const count=$('v13AiCandidateCount'),highNode=$('v13HighList'),safeNode=$('v13SafeList'),highBtn=$('v13BuildHighCoupon'),safeBtn=$('v13BuildSafeCoupon');
  const status=$('v15FixtureStatus'),pending=$('v15UnmodelledMatches');
  if(!count||!highNode||!safeNode||!highBtn||!safeBtn)return;
- const fixtures=liveBoard.upcoming||[],high=aiCouponCandidates('value'),safe=aiCouponCandidates('safe'),highPicks=high.slice(0,5),safePicks=safe.slice(0,10);
- count.textContent=fixtures.length+' MATCHER · '+high.length+' HÖGRE ODDS · '+safe.length+' FAVORITER';
+ const fixtures=liveBoard.upcoming||[],high=aiCouponCandidates('value'),safe=aiCouponCandidates('safe'),highPicks=high.slice(0,3),safePicks=safe.slice(0,3);
+ count.textContent=fixtures.length+' MATCHER · '+high.length+' GODKÄNDA HÖGODDSVAL · '+safe.length+' GODKÄNDA FAVORITER';
  if(status){const sourceErrors=liveBoard.sourceErrors?.length?' · KÄLLFEL: '+liveBoard.sourceErrors.join(' / '):'';const oddsMissing=!fixtures.some(m=>(m.oddsProviders||[]).length);const oddsNote=oddsMissing?(String(liveBoard.source||'').includes('The Odds API')?' Ingen bookmakerodds matchade de hämtade matcherna.':' Odds saknas – kontrollera ODDS_API_KEY i Cloudflare.') :'';status.textContent=liveBoard.error?'KÄLLFEL: '+liveBoard.error:fixtures.length+' kommande matcher hämtade · '+fixtures.filter(m=>m.model).length+' med modell · '+fixtures.filter(m=>(m.oddsProviders||[]).length).length+' med odds.'+(fixtures.length&&!fixtures.some(m=>m.model)?' Kontrollera ESPN:s historiska matchdata.':'')+oddsNote+sourceErrors;}
  const card=(p,i)=>`<div class="v13-ai-candidate"><span class="v13-ai-rank">${i+1}</span><div class="v13-ai-details"><b>${esc(p.home)} – ${esc(p.away)}</b><small>${esc(p.league)} · ${p.date?new Date(p.date).toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Tid saknas'}</small><strong>${esc(p.pick)} · odds ${p.odd==null?'SAKNAS':p.odd.toFixed(2)} · ${p.source==='market'?'marknad':'modell'} ${p.prob.toFixed(1)}%</strong><small>${p.edge==null?'Marknadsjämförelse saknas':'Edge '+(p.edge>=0?'+':'')+(p.edge*100).toFixed(1)+' pp'} · ${p.ev==null?'EV ej beräknat':'EV '+(p.ev>=0?'+':'')+(p.ev*100).toFixed(1)+'%'} · ${p.games} matcher/lag · ${p.providers?.length||0} spelbolag</small><small>${p.provisional?'PRELIMINÄRT URVAL – odds saknas eller når inte strategins oddsgräns.':'Bästa odds hos: '+esc((p.bookmakers||[]).join(', ')||'—')}</small><details><summary>Visa alla tillgängliga odds</summary>${(p.providers||[]).map(o=>`<small>${esc(o.name)}: 1 ${Number(o.home).toFixed(2)} · X ${Number(o.draw).toFixed(2)} · 2 ${Number(o.away).toFixed(2)}</small>`).join('')||'<small>Ingen oddsnotering har hämtats.</small>'}</details></div></div>`;
- highBtn.disabled=false;highBtn.textContent=highPicks.length?'BYGG HÖGRE ODDS · '+highPicks.length+' MATCHER':'INGET AI-UNDERLAG – VISA ORSAK';
- safeBtn.disabled=false;safeBtn.textContent=safePicks.length?'BYGG FAVORITKUPONG · '+safePicks.length+' MATCHER':'INGET AI-UNDERLAG – VISA ORSAK';
+ highBtn.disabled=false;highBtn.textContent=highPicks.length?'BYGG HÖGRE ODDS · '+highPicks.length+' MATCHER':'INGA GODKÄNDA HÖGODDSVAL';
+ safeBtn.disabled=false;safeBtn.textContent=safePicks.length?'BYGG FAVORITKUPONG · '+safePicks.length+' MATCHER':'INGA GODKÄNDA FAVORITVAL';
  highNode.innerHTML=highPicks.length?highPicks.map(card).join(''):'<div class="empty">Inga kvalificerade högoddsval just nu. Matcherna finns kvar i matchlistan nedan.</div>';
  safeNode.innerHTML=safePicks.length?safePicks.map(card).join(''):'<div class="empty">Inga kvalificerade favoritval just nu. Matcherna finns kvar i matchlistan nedan.</div>';
- const unmodelled=fixtures.filter(m=>!m.model);
- if(pending)pending.innerHTML=unmodelled.length?'<div class="v13-ai-foot"><b>'+unmodelled.length+' matcher väntar på modellunderlag</b></div>'+unmodelled.slice(0,12).map(m=>'<div class="v13-ai-candidate"><div class="v13-ai-details"><b>'+esc(m.home)+' – '+esc(m.away)+'</b><small>'+esc(m.league)+' · '+(m.date?new Date(m.date).toLocaleString('sv-SE'):'Tid saknas')+'</small><small>'+esc(m.modelError||'Lagform hämtas eller saknas från datakällan. Matchen är hittad men får inget automatiskt tips ännu.')+'</small></div></div>').join(''):'';
+ const unmodelled=fixtures.filter(m=>!m.model),reasons=[...new Set(unmodelled.map(m=>m.modelError||'Historiskt modellunderlag saknas.'))];
+ if(pending)pending.innerHTML=unmodelled.length?'<div class="v13-ai-foot"><b>'+unmodelled.length+' matcher saknar modellunderlag</b>'+(reasons.length?'<small>Orsak: '+reasons.map(esc).join(' · ')+'</small>':'')+'</div>'+unmodelled.slice(0,12).map(m=>'<div class="v13-ai-candidate"><div class="v13-ai-details"><b>'+esc(m.home)+' – '+esc(m.away)+'</b><small>'+esc(m.league)+' · '+(m.date?new Date(m.date).toLocaleString('sv-SE'):'Tid saknas')+'</small></div></div>').join(''):'';
 }
 function setAiCoupon(picks,profile){
  if(!picks.length)return;
