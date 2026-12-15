@@ -2,6 +2,7 @@
 // Secrets (Cloudflare Worker): ODDS_API_KEY (optional), ATG Racinginfo (public, unofficial; no key).
 const CORS={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type"};
 const LEAGUES={epl:{code:"eng.1",name:"Premier League",oddsKey:"soccer_epl"},laliga:{code:"esp.1",name:"La Liga",oddsKey:"soccer_spain_la_liga"},bundesliga:{code:"ger.1",name:"Bundesliga",oddsKey:"soccer_germany_bundesliga"},seriea:{code:"ita.1",name:"Serie A",oddsKey:"soccer_italy_serie_a"},ligue1:{code:"fra.1",name:"Ligue 1",oddsKey:"soccer_france_ligue_one"},championship:{code:"eng.2",formCode:"eng.2",name:"Championship",oddsKey:"soccer_efl_champ"},eredivisie:{code:"ned.1",formCode:"ned.1",name:"Eredivisie",oddsKey:"soccer_netherlands_eredivisie"},primeira:{code:"por.1",formCode:"por.1",name:"Primeira Liga",oddsKey:"soccer_portugal_primeira_liga"},ucl:{code:"uefa.champions",name:"Champions League",oddsKey:"soccer_uefa_champs_league"},uel:{code:"uefa.europa",name:"Europa League",oddsKey:"soccer_uefa_europa_league"},uecl:{code:"uefa.europa.conf",name:"Conference League",oddsKey:"soccer_uefa_europa_conference_league"},facup:{code:"eng.fa",formCode:"eng.1",name:"FA Cup",oddsKey:"soccer_fa_cup"},eflcup:{code:"eng.league_cup",formCode:"eng.1",name:"Carabao Cup",oddsKey:"soccer_england_efl_cup"},copadelrey:{code:"esp.copa_del_rey",formCode:"esp.1",name:"Copa del Rey",oddsKey:"soccer_spain_copa_del_rey"},dfbpokal:{code:"ger.dfb_pokal",formCode:"ger.1",name:"DFB-Pokal",oddsKey:"soccer_germany_dfb_pokal"},coppaitalia:{code:"ita.coppa_italia",formCode:"ita.1",name:"Coppa Italia",oddsKey:"soccer_italy_coppa_italia"},coupefrance:{code:"fra.coupe_de_france",formCode:"fra.1",name:"Coupe de France",oddsKey:"soccer_france_coupe_de_france"},supercopa:{code:"esp.super_cup",formCode:"esp.1",name:"Supercopa de España",oddsKey:null}};
+const CUP_COMPETITIONS=new Set(["facup","eflcup","copadelrey","dfbpokal","coppaitalia","coupefrance","supercopa"]);
 const CORE_ODDS_LEAGUES=new Set(["epl","laliga","bundesliga","seriea","ligue1"]);
 const API="https://site.api.espn.com/apis/site/v2/sports/soccer/";
 const TROTTING="https://api.travmaskinen.se/api/v1/data/";
@@ -87,7 +88,10 @@ async function teamInjuries(league,id){
  injuryCache.set(key,{at:Date.now(),data});return data;
 }
 async function enrich(matches,leagueKeys){
- const selected=matches.filter(m=>m.id&&m.state!=="post").slice(0,12),formJobs=new Map();
+ // Cup fixtures can pair clubs from very different divisions. The current
+ // goal-only form model uses a single league context and is not qualified
+ // to rate cross-division strength. Never let it create a cup upset pick.
+ const selected=matches.filter(m=>m.id&&m.state!=="post"&&!CUP_COMPETITIONS.has(m.leagueCode)).slice(0,12),formJobs=new Map();
  for(const m of selected){
   const league=LEAGUES[m.leagueCode]?.formCode||LEAGUES[m.leagueCode]?.code;
   for(const id of [m.homeTeamId,m.awayTeamId])if(id&&league){
@@ -98,6 +102,7 @@ async function enrich(matches,leagueKeys){
  const formRows=new Map(await Promise.all([...formJobs.entries()].map(async ([key,p])=>[key,await p])));
  for(const m of matches){
   m.injuries={home:{unavailable:true,players:[],source:"ESPN"},away:{unavailable:true,players:[],source:"ESPN"},checkedAt:new Date().toISOString()};
+  if(CUP_COMPETITIONS.has(m.leagueCode)){m.model=null;m.modelError="Cupmatch mellan lag från potentiellt olika divisioner. Formmodellen saknar verifierad jämförelse av klubbarnas nivå och får därför inte utse favorit. Använd endast färska kompletta marknadsodds; annars avstå.";m.modelStatus="market_only";continue;}
   if(!selected.includes(m)){m.modelError="Matchen finns i listan men ingår inte i dagens begränsade modellhämtning.";continue;}
   const league=LEAGUES[m.leagueCode]?.formCode||LEAGUES[m.leagueCode]?.code;
   const home=formRows.get(league+":"+m.homeTeamId),away=formRows.get(league+":"+m.awayTeamId);
@@ -396,7 +401,7 @@ export default {async fetch(request,env){
   roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
   principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
  });
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"15.8",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.1",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/match-details"){
   const league=u.searchParams.get("league"),id=u.searchParams.get("id"),homeTeamId=u.searchParams.get("homeTeamId"),awayTeamId=u.searchParams.get("awayTeamId"),date=u.searchParams.get("date");
