@@ -835,6 +835,25 @@ label{font-size:10px;letter-spacing:.07em}
  .coupon-command-center .v13-profile{padding:12px!important}
  .coupon-command-center .v13-profile>button{min-height:46px}
 }
+
+/* 19.0.1 — first-screen coupon layout, responsive controls and lighter motion */
+.coupon-command-center{grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);margin:14px 0 22px;padding:20px;gap:18px;border-radius:22px;background:radial-gradient(ellipse at 10% 0%,#b9ef6322,transparent 45%),linear-gradient(145deg,#14251f,#0a121b 75%);}
+.coupon-command-title{padding-bottom:15px}.coupon-command-title b{font-size:clamp(20px,2.4vw,27px)}
+.coupon-command-center .v13-ai-coupon{padding:18px!important;border:1px solid #536e4d!important;background:linear-gradient(145deg,#1b3024,#101d20)!important}
+.coupon-command-center .v13-coupon-panel{padding:18px!important;background:linear-gradient(145deg,#17283a,#0c1722)!important}
+.coupon-command-center button{min-height:46px;touch-action:manipulation;cursor:pointer}
+.coupon-command-center .v13-ai-candidate{padding:12px;gap:11px}
+.coupon-command-center .v13-ai-details b{font-size:12px}.coupon-command-center .v13-ai-details small{font-size:10px}.coupon-command-center .v13-ai-details strong{font-size:11px}
+button,select,input,summary{touch-action:manipulation}
+button:disabled{cursor:not-allowed;opacity:.48}
+@media(max-width:820px){
+ .coupon-command-center{grid-template-columns:minmax(0,1fr);margin:12px 0 17px;padding:12px;gap:12px}
+ .coupon-command-title{align-items:flex-start}.coupon-command-title b{font-size:20px}.coupon-command-title span{font-size:8px;white-space:nowrap}
+ .coupon-command-center .v13-ai-coupon,.coupon-command-center .v13-coupon-panel{padding:13px!important}
+ .coupon-command-center .v13-profile{padding:13px!important}
+ .coupon-command-center .v13-ai-candidate{padding:11px}
+}
+@media(prefers-reduced-motion:no-preference){.coupon-command-center{animation:none!important}.v11-atmosphere *,.hero-art *{animation:none!important}}
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top">
  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
@@ -1226,21 +1245,19 @@ async function refreshLiveScoreboard(){
  const sequence=++liveRefreshSequence;
  const f=matchFilterValues(),liveMap=new Map(),upcomingMap=new Map(),errors=[],counts=new Map();
  try{
-  const total=Math.max(1,Math.min(14,Number(f.days)||7)),start=new Date(f.date+'T00:00:00Z');
-  for(let offset=0;offset<total;offset++){
-   const day=new Date(start);day.setUTCDate(day.getUTCDate()+offset);
-   const date=day.toISOString().slice(0,10);
-   const query='?date='+encodeURIComponent(date)+'&league='+encodeURIComponent(f.league)+'&days=1';
-   const d=await api('/football/live'+query);
-   if(sequence!==liveRefreshSequence)return;
+  const total=Math.max(1,Math.min(5,Number(f.days)||3)),start=new Date(f.date+'T00:00:00Z');
+  const dates=Array.from({length:total},(_,offset)=>{const day=new Date(start);day.setUTCDate(day.getUTCDate()+offset);return day.toISOString().slice(0,10);});
+  const responses=await Promise.all(dates.map(async date=>api('/football/live?date='+encodeURIComponent(date)+'&league='+encodeURIComponent(f.league)+'&days=1')));
+  if(sequence!==liveRefreshSequence)return;
+  for(const d of responses){
    if(!d||d.ok===false)throw Error(d?.error||'Livescore saknas');
    for(const m of (d.live||[]))liveMap.set(String(m.id),m);
    for(const m of (d.upcoming||[]))upcomingMap.set(String(m.id),m);
    errors.push(...(d.sourceErrors||[]));
    for(const c of (d.leagueCounts||[])){const old=counts.get(c.league)||{league:c.league,count:0,error:null};old.count+=Number(c.count)||0;if(c.error)old.error=c.error;counts.set(c.league,old);}
-   liveBoard={live:[...liveMap.values()],upcoming:[...upcomingMap.values()],updatedAt:d.updatedAt||new Date().toISOString(),error:null,source:d.source||null,sourceErrors:[...new Set(errors)],leagueCounts:[...counts.values()],filters:f};
-   renderLiveScoreboard();
   }
+  liveBoard={live:[...liveMap.values()],upcoming:[...upcomingMap.values()],updatedAt:new Date().toISOString(),error:null,source:'ESPN',sourceErrors:[...new Set(errors)],leagueCounts:[...counts.values()],filters:f};
+  renderLiveScoreboard();
  }catch(e){
   if(sequence!==liveRefreshSequence)return;
   liveBoard={...liveBoard,error:e.message||'Kunde inte uppdatera matchdata.'};
@@ -1513,7 +1530,7 @@ function buildSlipSuggestions(){
  out.innerHTML=html+'<div class="notice">Urvalet använder högst ett spel per match och kräver minst 4 procentenheters modellövertag. Insatsförslag lämnas inte automatiskt; håll insatsen låg och spela aldrig för att jaga förluster.</div>';
 }
 function setupInterval(){if(timer)clearInterval(timer);const mins=Number($('interval').value);if(mins>0){timer=setInterval(()=>{if(document.visibilityState==='visible')runAll()},mins*60000);$('autoMsg').textContent='Automatisk körning aktiv medan sidan är öppen. Stängs appen av pausas körningen.'}else $('autoMsg').textContent='Automatisk körning är avstängd.'}
-$('saveInterval').onclick=()=>{localStorage.setItem('ba3interval',$('interval').value);setupInterval()};$('buildSlips').onclick=buildSlipSuggestions;$('apiBase').value=localStorage.getItem('ba3base')||DEFAULT_API;$('matchDate').value=new Date().toISOString().slice(0,10);$('interval').value=localStorage.getItem('ba3interval')||'15';renderFootball();renderTrotting();renderTopPicks();persist();renderOpeningIntelligence();checkHealth();setupInterval();loadAutomaticLearning();loadV10Status();refreshLiveScoreboard();setInterval(()=>{if(document.visibilityState==='visible')refreshLiveScoreboard()},90000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshLiveScoreboard()});
+$('saveInterval').onclick=()=>{localStorage.setItem('ba3interval',$('interval').value);setupInterval()};$('buildSlips').onclick=buildSlipSuggestions;$('apiBase').value=localStorage.getItem('ba3base')||DEFAULT_API;$('matchDate').value=new Date().toISOString().slice(0,10);$('interval').value=localStorage.getItem('ba3interval')||'15';renderFootball();renderTrotting();renderTopPicks();persist();renderOpeningIntelligence();checkHealth();setupInterval();loadAutomaticLearning();loadV10Status();refreshLiveScoreboard();setInterval(()=>{if(document.visibilityState==='visible')refreshLiveScoreboard()},300000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshLiveScoreboard()});
 
 async function loadAutomaticLearning(){
  const status=$('learningStatus'),summary=$('learningSummary'),meta=$('learningMeta');
@@ -1545,17 +1562,17 @@ renderFootball=function(){renderFootballBase();renderTopPicks()};
    This keeps the coupon centre visible on every screen size and preserves its IDs/listeners. */
 (function mountCouponCommandCenter(){
  const mount=()=>{
+  const header=document.querySelector('.top');
   const stage=document.getElementById('openingStage');
-  const main=stage?.querySelector('.v11-main');
   const ai=document.querySelector('.v13-ai-coupon');
   const active=document.querySelector('.v13-coupon-panel');
-  if(!stage||!main||!ai||!active||document.querySelector('.coupon-command-center'))return;
+  if(!header||!stage||!ai||!active||document.querySelector('.coupon-command-center'))return;
   const hub=document.createElement('section');
   hub.className='coupon-command-center';
   hub.id='couponCommandCenter';
   hub.setAttribute('aria-label','AI-kuponger och aktiv kupong');
-  hub.innerHTML='<div class="coupon-command-title"><div><b>DAGENS AI-KUPONGER</b><small>ANALYS · SPELVÄRDE · AKTIV KUPONG</small></div><span>KUPONGCENTRUM · 19.0</span></div>';
-  main.insertAdjacentElement('afterend',hub);
+  hub.innerHTML='<div class="coupon-command-title"><div><b>DAGENS AI-KUPONGER</b><small>ANALYS · SPELVÄRDE · AKTIV KUPONG</small></div><span>KUPONGCENTRUM · 19.0.1</span></div>';
+  header.insertAdjacentElement('afterend',hub);
   hub.append(ai,active);
  };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountCouponCommandCenter,{once:true});
