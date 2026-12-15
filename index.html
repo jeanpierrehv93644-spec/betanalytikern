@@ -760,7 +760,7 @@ async function loadMatchDeepDetails(id){
  const m=(liveBoard.upcoming||[]).find(x=>String(x.id)===String(id));if(!m||m._detailsLoading||m._detailsLoaded)return;
  m._detailsLoading=true;const loading=document.querySelector('[data-match-loading="'+CSS.escape(String(id))+'"]');if(loading)loading.hidden=false;
  try{
-  const q=new URLSearchParams({league:m.leagueCode||'',id:String(m.id),homeTeamId:String(m.homeTeamId||''),awayTeamId:String(m.awayTeamId||'')});
+  const q=new URLSearchParams({league:m.leagueCode||'',id:String(m.id),homeTeamId:String(m.homeTeamId||''),awayTeamId:String(m.awayTeamId||''),date:m.date||''});
   const d=await api('/football/match-details?'+q.toString());if(!d?.ok)throw Error(d?.error||'Detaljer kunde inte hämtas.');
   m.injuries=d.injuries||m.injuries;m.lineups=d.lineups||m.lineups;m._detailsLoaded=true;
  }catch(e){m._detailsError=e.message||'Detaljer kunde inte hämtas.';m._detailsLoaded=true;}
