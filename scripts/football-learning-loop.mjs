@@ -2,12 +2,20 @@ const API = "https://betanalytikern-api-v2.jeanpierrehv93644.workers.dev";
 const file = "data/football-history.json";
 const fs = await import("node:fs/promises");
 const today = new Date();
-const from = new Date(today.getTime() - 3 * 86400000).toISOString().slice(0, 10);
-const url = API + "/football/fixtures?league=all&date=" + from + "&days=7";
-const response = await fetch(url, { headers: { accept: "application/json" } });
-if (!response.ok) throw new Error("Worker HTTP " + response.status);
-const payload = await response.json();
-if (!payload.ok || !Array.isArray(payload.response)) throw new Error("Worker returned an invalid fixture payload");
+const firstDay = new Date(today.getTime() - 3 * 86400000);
+const payload = { ok: true, source: "ESPN", response: [], sourceErrors: [] };
+for (let offset = 0; offset < 7; offset++) {
+  const day = new Date(firstDay);
+  day.setUTCDate(day.getUTCDate() + offset);
+  const date = day.toISOString().slice(0, 10);
+  const url = API + "/football/fixtures?league=all&date=" + date + "&days=1";
+  const response = await fetch(url, { headers: { accept: "application/json" } });
+  if (!response.ok) throw new Error("Worker HTTP " + response.status + " for " + date);
+  const part = await response.json();
+  if (!part.ok || !Array.isArray(part.response)) throw new Error("Worker returned invalid fixture data for " + date);
+  payload.response.push(...part.response);
+  payload.sourceErrors.push(...(part.sourceErrors || []));
+}
 
 let db = { version: 1, updatedAt: null, source: "ESPN via BetAnalytikern Worker", forecasts: [] };
 try { db = { ...db, ...JSON.parse(await fs.readFile(file, "utf8")) }; } catch {}
