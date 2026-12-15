@@ -488,7 +488,7 @@ export default {async fetch(request,env){
  }
  if(u.pathname==="/football/live"){
   const requested=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
   const league=(u.searchParams.get("league")||"all").toLowerCase();
   const keys=league==="all"?[...CORE_ODDS_LEAGUES]:[league];
   if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
