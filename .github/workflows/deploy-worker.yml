@@ -36,10 +36,25 @@ jobs:
           echo "$feed" | jq '{fixtureCount, modelledCount, oddsCount, sourceErrors, leagueCounts, sample: [.upcoming[:5][] | {league, leagueCode, home, away, homeTeamId, awayTeamId, modelError}]}'
           test "$(echo "$feed" | jq -r '.ok')" = "true"
           test "$(echo "$feed" | jq '.sourceErrors | length')" -lt 18
+          # A quiet current date is valid; test a known future match window separately.
           future="$(date -u -d '+4 days' +%F)"
           future_feed="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/football/live?date=$future&league=epl&days=1")"
           echo "$future_feed" | jq '{dateFrom, fixtureCount, modelledCount, oddsCount, sourceErrors, sample: [.upcoming[:5][] | {home, away, homeTeamId, awayTeamId, modelError, model}]}'
+          test "$(echo "$future_feed" | jq -r '.ok')" = "true"
+          test "$(echo "$future_feed" | jq '.fixtureCount')" -gt 0
+          test "$(echo "$future_feed" | jq '.modelledCount')" -gt 0
+          # Verify the same multi-day request the mobile app uses.
+          range_feed="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/football/live?date=$future&league=epl&days=5")"
+          echo "$range_feed" | jq '{dateFrom, dateTo, days, fixtureCount, modelledCount, sourceErrors}'
+          test "$(echo "$range_feed" | jq -r '.ok')" = "true"
+          test "$(echo "$range_feed" | jq '.days')" = "5"
+          test "$(echo "$range_feed" | jq '.fixtureCount')" -gt 0
+          # Invalid dates must return a clear 400, not a misleading empty feed.
+          invalid_status="$(curl -sS -o /tmp/invalid-date.json -w '%{http_code}' "$API_URL/football/live?date=not-a-date&league=epl&days=1")"
+          test "$invalid_status" = "400"
+          jq -e '.ok == false and (.error | length > 0)' /tmp/invalid-date.json >/dev/null
           sample="$(echo "$future_feed" | jq -c '.upcoming[0] // empty')"
+          
           if [ -n "$sample" ]; then
             key="$(echo "$sample" | jq -r '.leagueCode')"
             team="$(echo "$sample" | jq -r '.homeTeamId')"
