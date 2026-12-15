@@ -36,7 +36,10 @@ jobs:
           echo "$feed" | jq '{fixtureCount, modelledCount, oddsCount, sourceErrors, leagueCounts, sample: [.upcoming[:5][] | {league, leagueCode, home, away, homeTeamId, awayTeamId, modelError}]}'
           test "$(echo "$feed" | jq -r '.ok')" = "true"
           test "$(echo "$feed" | jq '.sourceErrors | length')" -lt 18
-          sample="$(echo "$feed" | jq -c '.upcoming[0] // empty')"
+          future="$(date -u -d '+4 days' +%F)"
+          future_feed="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/football/live?date=$future&league=epl&days=1")"
+          echo "$future_feed" | jq '{dateFrom, fixtureCount, modelledCount, oddsCount, sourceErrors, sample: [.upcoming[:5][] | {home, away, homeTeamId, awayTeamId, modelError, model}]}'
+          sample="$(echo "$future_feed" | jq -c '.upcoming[0] // empty')"
           if [ -n "$sample" ]; then
             key="$(echo "$sample" | jq -r '.leagueCode')"
             team="$(echo "$sample" | jq -r '.homeTeamId')"
