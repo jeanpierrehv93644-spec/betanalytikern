@@ -790,7 +790,7 @@ function renderLiveScoreboard(){
  if(!showAll&&ranked.length){const keep=new Set(ranked.slice(0,6).map(x=>String(x.m.id)));upcoming.querySelectorAll('[data-match-id]').forEach(card=>{card.style.display=keep.has(card.dataset.matchId)?'':'none';});}
  $('v13RecommendationCount').textContent=showAll?liveBoard.upcoming.length+' matcher visas':Math.min(6,ranked.length)+' utvalda av '+liveBoard.upcoming.length;
  renderOpeningLiveData();
- $('v12Updated').textContent=(liveBoard.error?'DATAFEL · ':'ESPN · Senast kontrollerad '+(liveBoard.updatedAt?new Date(liveBoard.updatedAt).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—')+(liveBoard.error?' · '+liveBoard.error:'');
+ $('v12Updated').textContent=(liveBoard.error?'DATAFEL · ':'ESPN · Senast kontrollerad ')+(liveBoard.updatedAt?new Date(liveBoard.updatedAt).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—')+(liveBoard.error?' · '+liveBoard.error:'');
 }
 let couponPicks={};
 try{couponPicks=JSON.parse(localStorage.getItem('ba13CouponPicks')||'{}')||{};}catch{couponPicks={};}
