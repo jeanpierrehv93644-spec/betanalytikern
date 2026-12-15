@@ -1,3 +1,9 @@
+## 25.11 – Fix av renderloop och systemkontroll
+- Åtgärdar en rekursiv renderkedja mellan livescorepanelen och startsidans matchyta som orsakade `Maximum call stack size exceeded`.
+- Systemkontrollen använder samma femdagarsintervall som matchhämtningen.
+- Knappkontrollen tar hänsyn till knappar som kopplas via `addEventListener`.
+- Oddsdiagnostiken visar antal returnerade evenemang och hur många som kunde matchas mot matchlistan.
+
 # BetAnalytikern AI — versionslogg
 
 ## 25.10 – Synlig felsökning av bookmakerodds
