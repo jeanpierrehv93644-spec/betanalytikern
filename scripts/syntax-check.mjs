@@ -20,7 +20,7 @@ const markup = html.replace(/<script\b[\s\S]*?<\/script>/gi, "");
 const ids = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(x => x[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert.deepEqual([...new Set(duplicates)], [], "Duplicate static HTML IDs found");
-assert.match(html, /BetAnalytikern AI 25\.8/);
+assert.match(html, /BetAnalytikern AI 25\\.9/);
 assert.match(html, /id="footballDays"/);
 assert.match(worker, /function stockholmDateKey/);
 console.log("Syntax and release checks passed:", scripts.length, "inline scripts;", ids.length, "static IDs.");
