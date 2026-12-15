@@ -38,6 +38,7 @@ async function getJson(url,headers={}){
 const formCache=new Map();
 const standingsCache=new Map();
 const oddsCache=new Map();
+let oddsQuotaBlockedUntil=0;
 const liveRangeCache=new Map();
 const leagueFormCache=new Map();
 async function fetchTeamIds(league){const d=await getJson(API+league+"/teams"),teams=d.sports?.[0]?.leagues?.[0]?.teams||d.teams||[];return teams.map(x=>x.team||x).filter(t=>t.id&&t.displayName)}
@@ -246,6 +247,7 @@ function oddsTeamSimilarity(a,b){
  return overlap/Math.max(xt.length,yt.length);
 }
 async function attachOdds(matches,keys,apiKey){
+ if(oddsQuotaBlockedUntil>Date.now())return {configured:true,provider:"The Odds API",leagues:[],eventCount:0,matchedEvents:0,providerRows:0,errors:[{league:"Alla",error:"Oddsleverantörens kvot är förbrukad. Väntar på automatisk ny kontroll."}]};
  const byTeamDate=new Map();
  for(const m of matches){if(!m.date)continue;byTeamDate.set(norm(m.home)+"|"+norm(m.away)+"|"+new Date(m.date).toISOString().slice(0,10),m);m.oddsStatus="Ingen matchande marknadsnotering hittades ännu.";}
  const oddsKeys=keys.filter(key=>LEAGUES[key]?.oddsKey&&matches.some(m=>m.leagueCode===key)).sort((a,b)=>matches.filter(m=>m.leagueCode===b).length-matches.filter(m=>m.leagueCode===a).length);
@@ -257,7 +259,7 @@ async function attachOdds(matches,keys,apiKey){
   const params=new URLSearchParams({regions:"eu",markets:"h2h",oddsFormat:"decimal",commenceTimeFrom:from.toISOString().slice(0,19)+"Z",commenceTimeTo:to.toISOString().slice(0,19)+"Z"}),url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?"+params.toString();
   const raw=await getJson(url,{"x-api-key":apiKey}),events=Array.isArray(raw)?raw:[];
   oddsCache.set(cacheKey,{at:Date.now(),events});return {league:key,events,error:null,cached:false,window:{from:from.toISOString().slice(0,19)+"Z",to:to.toISOString().slice(0,19)+"Z"}};
- }catch(e){return {league:key,events:[],error:String(e.message||e),cached:false}}}));
+ }catch(e){const error=String(e.message||e);if(/Usage quota has been reached/i.test(error))oddsQuotaBlockedUntil=Date.now()+12*60*60*1000;return {league:key,events:[],error,cached:false}}}));
  let matchedEvents=0,providerRows=0;
  for(const result of results){if(result.error)continue;for(const e of result.events){
   if(!e.commence_time)continue;const dt=new Date(e.commence_time);if(!Number.isFinite(dt.getTime()))continue;
@@ -504,7 +506,7 @@ export default {async fetch(request,env){
   roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
   principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
  });
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.10.5",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.10.6",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/match-details"){
   const league=u.searchParams.get("league"),id=u.searchParams.get("id"),homeTeamId=u.searchParams.get("homeTeamId"),awayTeamId=u.searchParams.get("awayTeamId"),date=u.searchParams.get("date");
