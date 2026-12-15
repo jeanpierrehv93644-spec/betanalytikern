@@ -44,3 +44,8 @@
 - Backend returnerar oddsdiagnostik per liga: antal evenemang från oddsleverantören, antal matchade matcher, bookmakerposter och eventuella API-fel.
 - Matchkopplingen hanterar vanliga klubbprefix och suffix samt tidszonsskillnader vid matchning av lag och avsparkstid.
 - Om inga odds matchas visas den faktiska felorsaken på matcherna i stället för ett generiskt tomt oddsmeddelande.
+
+## 25.3 – Alla kupongknappar går att trycka på
+- Kupongbyggarnas knappar är aktiva även innan matchdata hunnit laddas; vid otillräckligt underlag visas en förklaring i stället för en låst knapp.
+- Knappar för sparade kuponger är alltid tryckbara och förklarar när ingen sparad kupong finns.
+- Enhetliga tryckytor, touch-hantering och synlig tangentbordsfokus för knappar och interaktiva element.
