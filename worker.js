@@ -8,6 +8,17 @@ const API="https://site.api.espn.com/apis/site/v2/sports/soccer/";
 const TROTTING="https://api.travmaskinen.se/api/v1/data/";
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{...CORS,"Content-Type":"application/json; charset=utf-8","Cache-Control":"public, max-age=90"}})}
 function dateKey(d){return d.toISOString().slice(0,10).replaceAll("-","")}
+function normalizeISODate(value){
+ const raw=String(value??"").trim();
+ let m=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|T)/),y,mo,d;
+ if(m){y=Number(m[1]);mo=Number(m[2]);d=Number(m[3]);}
+ else if((m=raw.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/))){d=Number(m[1]);mo=Number(m[2]);y=Number(m[3]);}
+ else if((m=raw.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/))){d=Number(m[1]);mo=Number(m[2]);y=Number(m[3]);}
+ else return null;
+ const iso=String(y).padStart(4,"0")+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+ const parsed=new Date(iso+"T00:00:00Z");
+ return Number.isFinite(parsed.getTime())&&parsed.toISOString().slice(0,10)===iso?iso:null;
+}
 function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function americanToDecimal(v){if(v==null||v==="")return null;const n=Number(String(v).replace("+",""));if(!Number.isFinite(n)||n===0)return null;return n>0?1+n/100:1+100/Math.abs(n)}
 async function getJson(url,headers={}){const r=await fetch(url,{headers:{Accept:"application/json",...headers}});if(!r.ok)throw Error("HTTP "+r.status+" från datakällan");return r.json()}
@@ -476,7 +487,7 @@ export default {async fetch(request,env){
   roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
   principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
  });
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.6",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.7",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/match-details"){
   const league=u.searchParams.get("league"),id=u.searchParams.get("id"),homeTeamId=u.searchParams.get("homeTeamId"),awayTeamId=u.searchParams.get("awayTeamId"),date=u.searchParams.get("date");
@@ -487,10 +498,9 @@ export default {async fetch(request,env){
   return json({ok:true,checkedAt:new Date().toISOString(),injuries:{home:home?{...home,unavailable:false}:{unavailable:true,players:[]},away:away?{...away,unavailable:false,players:[]}: {unavailable:true,players:[]}},lineups:match.lineups||{status:"unavailable",teams:[],source:"ESPN"}});
  }
  if(u.pathname==="/football/live"){
-  const rawRequested=String(u.searchParams.get("date")||new Date().toISOString().slice(0,10)).trim();
-  const requested=rawRequested.slice(0,10);
-  const parsedRequested=new Date(requested+"T00:00:00Z");
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(requested)||!Number.isFinite(parsedRequested.getTime())||parsedRequested.toISOString().slice(0,10)!==requested)return json({ok:false,error:"Ogiltigt datum. Välj ett datum i datumfältet."},400);
+  const rawRequested=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
+  const requested=normalizeISODate(rawRequested);
+  if(!requested)return json({ok:false,error:"Ogiltigt datum. Använd ÅÅÅÅ-MM-DD eller DD/MM/ÅÅÅÅ i datumfältet."},400);
   const league=(u.searchParams.get("league")||"all").toLowerCase();
   const keys=league==="all"?[...CORE_ODDS_LEAGUES]:[league];
   if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
@@ -520,8 +530,9 @@ export default {async fetch(request,env){
  if(u.pathname==="/football/fixtures"){
   const lp=(u.searchParams.get("league")||"all").toLowerCase(),keys=lp==="all"?Object.keys(LEAGUES):[lp];
   if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
-  const start=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(start))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
+  const rawStart=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
+  const start=normalizeISODate(rawStart);
+  if(!start)return json({ok:false,error:"Ogiltigt datum. Använd ÅÅÅÅ-MM-DD eller DD/MM/ÅÅÅÅ."},400);
   const results=await Promise.all(keys.map(async k=>{try{return await espnFixtures(k,start,start)}catch(e){return [{_sourceError:LEAGUES[k].name+": "+e.message}]}}));
   const errors=results.flat().filter(x=>x._sourceError).map(x=>x._sourceError),matches=results.flat().filter(x=>!x._sourceError).sort((a,b)=>new Date(a.date)-new Date(b.date));
   await enrich(matches,keys);
