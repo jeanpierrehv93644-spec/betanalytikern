@@ -39,3 +39,8 @@
 - När odds saknas visas backendens faktiska oddsstatus i kortet i stället för en tom yta.
 - Samma tydliga oddsrad visas i både livescore/matchflödet och fotbollsanalysen.
 - Detta förbättrar presentationen och felsökningen; faktisk oddsdata kräver fortfarande en aktiv och fungerande oddsleverantörsnyckel i Cloudflare Worker.
+
+## 25.2 – Diagnostik och robust matchning av bookmakerodds
+- Backend returnerar oddsdiagnostik per liga: antal evenemang från oddsleverantören, antal matchade matcher, bookmakerposter och eventuella API-fel.
+- Matchkopplingen hanterar vanliga klubbprefix och suffix samt tidszonsskillnader vid matchning av lag och avsparkstid.
+- Om inga odds matchas visas den faktiska felorsaken på matcherna i stället för ett generiskt tomt oddsmeddelande.
