@@ -1,3 +1,11 @@
+## 26.1 – Kupongen först och tydligare datakontroll
+- Startsidan visar kupongcentret direkt under varumärkesraden; den långa gamla hero-/statusdelen döljs.
+- Tog bort den gamla separata statusremsan som hade en felaktig referens till en odefinierad variabel.
+- Matchdatafel visas direkt i kupongens datastatus med faktiskt felmeddelande.
+- Frontend behåller oddsdiagnostik från Worker och skiljer mellan saknad nyckel, leverantörsfel och matcher som inte kunde matchas.
+- Odds-cache nycklas per liga och datumintervall; odds för en tidigare period återanvänds inte för en ny period.
+- Försiktig namnmatchning hanterar vanliga namnvarianter med tidsgräns för att undvika felaktiga matchkopplingar.
+
 ## 26.0 – Enklare och mer professionell användarupplevelse
 - Startsidan har skrivits om med tydligare svenska rubriker, färre tekniska etiketter och en tydlig huvudåtgärd.
 - Huvudförslaget lyfts fram som primärt val; högodds- och favoritstrategier ligger bakom en separat utfällbar sektion.
