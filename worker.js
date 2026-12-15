@@ -118,7 +118,7 @@ async function enrich(matches,leagueKeys){
 }
 async function espnFixtures(key,from,to){
  const l=LEAGUES[key],all=[],start=new Date(from+"T00:00:00Z"),end=new Date(to+"T00:00:00Z");
- for(let day=new Date(start);day<=end;day.setUTCDate(day.getUTCDate()+1)){const d=dateKey(day),p=await getJson(API+l.code+"/scoreboard?dates="+d+"&limit=100");if(Array.isArray(p.events))all.push(...p.events)}
+ for(let day=new Date(start);day<=end;day.setUTCDate(day.getUTCDate()+1)){const d=dateKey(day),p=await getJson(API+l.code+"/scoreboard?dates="+d+"&limit=1000");if(Array.isArray(p.events))all.push(...p.events)}
  return [...new Map(all.map(e=>[e.id,e])).values()].map(e=>{const c=e.competitions?.[0]||{},ts=c.competitors||[],h=ts.find(x=>x.homeAway==="home")||ts[0]||{},a=ts.find(x=>x.homeAway==="away")||ts[1]||{};return {id:e.id,league:l.name,leagueCode:key,home:h.team?.displayName||h.team?.name||"Okänt hemmalag",away:a.team?.displayName||a.team?.name||"Okänt bortalag",homeTeamId:h.team?.id||null,awayTeamId:a.team?.id||null,date:e.date||c.date||null,status:c.status?.type?.shortDetail||e.status?.type?.shortDetail||"Okänd status",state:c.status?.type?.state||"pre",score:(h.score!=null&&a.score!=null)?String(h.score)+"-"+String(a.score):null,clock:c.status?.displayClock||c.status?.status?.displayClock||null,period:c.status?.period||null,odds:null,oddsProviders:[],oddsAvailable:false,source:"ESPN"}});
 }
 async function attachLineups(matches){
@@ -410,7 +410,7 @@ export default {async fetch(request,env){
   if(env.ODDS_API_KEY)await attachOdds(detailMatches,keys,env.ODDS_API_KEY);
   await attachLineups(detailMatches);
   const details=new Map(detailMatches.map(m=>[m.id,m]));
-  return json({ok:true,source:"ESPN"+(env.ODDS_API_KEY?" + The Odds API":""),updatedAt:new Date().toISOString(),live,upcoming:upcoming.map(m=>details.get(m.id)||m),sourceErrors:results.flat().filter(x=>x._sourceError).map(x=>x._sourceError)});
+  return json({ok:true,source:"ESPN"+(env.ODDS_API_KEY?" + The Odds API":""),updatedAt:new Date().toISOString(),dateFrom:requested,dateTo:to,live,upcoming:upcoming.map(m=>details.get(m.id)||m),sourceErrors:results.flat().filter(x=>x._sourceError).map(x=>x._sourceError),leagueCounts:keys.map(k=>({league:LEAGUES[k].name,count:all.filter(m=>m.leagueCode===k).length,error:results.flat().find(x=>x._sourceError&&x._sourceError.startsWith(LEAGUES[k].name+":"))?._sourceError||null}))});
  }
 
  if(u.pathname==="/football/fixtures"){
