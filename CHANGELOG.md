@@ -33,3 +33,9 @@
 
 ## 24.1
 - API-anrop får en 20-sekunders tidsgräns och ett begripligt felmeddelande i stället för att kunna fastna obegränsat.
+
+## 25.1 – Odds synliga direkt på matchkorten
+- Bookmakeroddsen 1/X/2 visas nu direkt på matchkorten utan att användaren behöver öppna detaljpanelen.
+- När odds saknas visas backendens faktiska oddsstatus i kortet i stället för en tom yta.
+- Samma tydliga oddsrad visas i både livescore/matchflödet och fotbollsanalysen.
+- Detta förbättrar presentationen och felsökningen; faktisk oddsdata kräver fortfarande en aktiv och fungerande oddsleverantörsnyckel i Cloudflare Worker.
