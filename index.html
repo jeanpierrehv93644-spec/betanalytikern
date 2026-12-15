@@ -804,25 +804,25 @@ function aiCouponCandidates(profile='value'){
   if(games<3)continue;
   const raw=[Number(mod.home),Number(mod.draw),Number(mod.away)];
   if(raw.some(v=>!Number.isFinite(v)||v<0||v>100))continue;
-  const total=raw.reduce((a,b)=>a+b,0);if(total<99||total>101)continue;
+  const total=raw.reduce((x,y)=>x+y,0);if(total<99||total>101)continue;
   const probs=raw.map(v=>v/total);
   const fresh=(m.oddsProviders||[]).filter(o=>o.decimal?.home&&o.decimal?.draw&&o.decimal?.away&&o.lastUpdate).filter(o=>{const age=(now-Date.parse(o.lastUpdate))/60000;return Number.isFinite(age)&&age>=-5&&age<=360;});
-  const odds=fresh.length?[0,1,2].map(i=>Math.max(...fresh.map(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])||0))):[null,null,null];
-  const marketRows=fresh.map(o=>{const vals=[Number(o.decimal.home),Number(o.decimal.draw),Number(o.decimal.away)];const sum=vals.reduce((a,b)=>a+1/b,0);return vals.map(v=>(1/v)/sum);});
+  const odds=[0,1,2].map(i=>fresh.length?Math.max(...fresh.map(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])||0)):null);
+  const providers=[0,1,2].map(i=>fresh.filter(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])===odds[i]).map(o=>o.provider));
+  const marketRows=fresh.map(o=>{const v=[Number(o.decimal.home),Number(o.decimal.draw),Number(o.decimal.away)],sum=v.reduce((s,n)=>s+1/n,0);return v.map(n=>(1/n)/sum);});
   const market=marketRows.length?[0,1,2].map(i=>marketRows.reduce((s,row)=>s+row[i],0)/marketRows.length):[null,null,null];
-  const choices=probs.map((p,i)=>({i,prob:p,edge:market[i]==null?null:p-market[i],ev:odds[i]==null?null:p*odds[i]-1,odd:odds[i]}));
+  const choices=probs.map((p,i)=>({i,prob:p,edge:market[i]==null?null:p-market[i],ev:odds[i]==null?null:p*odds[i]-1,odd:odds[i],bookmakers:providers[i]}));
   let best;
   if(profile==='safe'){
-   best=choices.sort((a,b)=>b.prob-a.prob)[0];
-   if(best.prob<.58)continue;
-   if(best.odd!=null&&(best.odd>1.90||best.edge<-.05))continue;
+   best=choices.filter(x=>x.odd!=null&&x.odd>=1.01&&x.odd<=2.20).sort((a,b)=>b.prob-a.prob)[0];
+   if(!best)continue;
   }else{
-   best=choices.filter(x=>x.odd!=null&&x.ev>0&&x.edge>=.02&&x.prob>=.30&&x.odd>=1.70).sort((a,b)=>(b.edge*.65+b.ev*.35)-(a.edge*.65+a.ev*.35))[0];
+   best=choices.filter(x=>x.odd!=null&&x.odd>=1.70).sort((a,b)=>(b.ev??-1)-(a.ev??-1))[0];
    if(!best)continue;
   }
   const age=fresh.length?Math.min(...fresh.map(o=>(now-Date.parse(o.lastUpdate))/60000)):null;
-  const score=profile==='safe'?best.prob*.85+(best.edge==null?0:(best.edge+0.02)*.15):best.edge*.65+best.ev*.35;
-  out.push({id:m.id,home:m.home,away:m.away,league:m.league,date:m.date,pick:['1','X','2'][best.i],prob:best.prob*100,probs:probs.map(v=>v*100),index:best.i,odd:best.odd,edge:best.edge,ev:best.ev,games,age,score});
+  const score=profile==='safe'?best.prob:(best.ev??-1);
+  out.push({id:m.id,home:m.home,away:m.away,league:m.league,date:m.date,pick:['1','X','2'][best.i],prob:best.prob*100,probs:probs.map(v=>v*100),index:best.i,odd:best.odd,bookmakers:best.bookmakers,providers:fresh.map(o=>({name:o.provider,home:o.decimal.home,draw:o.decimal.draw,away:o.decimal.away,lastUpdate:o.lastUpdate})),edge:best.edge,ev:best.ev,games,age,score});
  }
  return out.sort((a,b)=>b.score-a.score);
 }
@@ -830,16 +830,16 @@ function renderAiCouponCandidates(){
  const count=$('v13AiCandidateCount'),highNode=$('v13HighList'),safeNode=$('v13SafeList'),highBtn=$('v13BuildHighCoupon'),safeBtn=$('v13BuildSafeCoupon');if(!count||!highNode||!safeNode||!highBtn||!safeBtn)return;
  const high=aiCouponCandidates('value'),safe=aiCouponCandidates('safe'),highPicks=high.slice(0,5),safePicks=safe.slice(0,10);
  count.textContent=high.length+' HÖGRE ODDS · '+safe.length+' FAVORITER';
- const card=(p,i)=>'<div class="v13-ai-candidate"><span class="v13-ai-rank">'+(i+1)+'</span><div class="v13-ai-details"><b>'+esc(p.home)+' – '+esc(p.away)+'</b><small>'+esc(p.league)+' · '+(p.date?new Date(p.date).toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Tid saknas')+'</small><strong>'+esc(p.pick)+' · odds '+(p.odd==null?'Odds saknas':p.odd.toFixed(2))+' · modell '+p.prob.toFixed(1)+'%</strong><small>Edge '+(p.edge>=0?'+':'')+(p.edge*100).toFixed(1)+' pp · EV '+(p.ev>=0?'+':'')+(p.ev*100).toFixed(1)+'% · '+p.games+' matcher/lag · odds '+Math.round(p.age)+' min gamla</small></div></div>';
+ const card=(p,i)=>'<div class="v13-ai-candidate"><span class="v13-ai-rank">'+(i+1)+'</span><div class="v13-ai-details"><b>'+esc(p.home)+' – '+esc(p.away)+'</b><small>'+esc(p.league)+' · '+(p.date?new Date(p.date).toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Tid saknas')+'</small><strong>'+esc(p.pick)+' · odds '+(p.odd==null?'Odds saknas':p.odd.toFixed(2))+' · modell '+p.prob.toFixed(1)+'%</strong><small>Edge '+(p.edge>=0?'+':'')+(p.edge*100).toFixed(1)+' pp · EV '+(p.ev>=0?'+':'')+(p.ev*100).toFixed(1)+'% · '+p.games+' matcher/lag · '+(p.providers?.length||0)+' spelbolag · odds '+(p.age==null?'saknas':Math.round(p.age)+' min gamla')</small><small>Högsta odds hos: '+esc((p.bookmakers||[]).join(', ')||'—')+'</small><details><summary>Visa alla tillgängliga odds</summary>'+(p.providers||[]).map(o=>'<small>'+esc(o.name)+': 1 '+Number(o.home).toFixed(2)+' · X '+Number(o.draw).toFixed(2)+' · 2 '+Number(o.away).toFixed(2)+'</small>').join('')+'</details></div></div>';
  highBtn.disabled=!highPicks.length;highBtn.textContent=highPicks.length?'BYGG HÖGRE ODDS · '+highPicks.length+' MATCHER':'INGA GODKÄNDA HÖGODDSVAL';
  safeBtn.disabled=!safePicks.length;safeBtn.textContent=safePicks.length?'BYGG LÄGRE ODDS · '+safePicks.length+' AV 10':'INGA FAVORITER KLARAR KRAVEN';
- highNode.innerHTML=highPicks.length?highPicks.map(card).join(''):'<div class="empty">Inga matcher klarar just nu kraven på positivt värde, modellövertag och odds från 1,70.</div>';
+ highNode.innerHTML=highPicks.length?highPicks.map(card).join(''):'<div class="empty">Inga matcher med tillgängliga odds från 1,70 eller högre klarar minimikravet på historiskt modellunderlag.</div>';
  safeNode.innerHTML=safePicks.length?safePicks.map(card).join(''):'<div class="empty">Inga matcher har just nu tillräckligt modellunderlag för favoritlistan. Matcher utan odds kan visas, men får ingen beräknad spelvärdesbedömning.</div>';
 }
 function setAiCoupon(picks,profile){
  if(!picks.length)return;
  couponPicks={};
- for(const p of picks)couponPicks[p.id]={id:p.id,home:p.home,away:p.away,league:p.league,pick:p.pick,prob:p.prob,probs:p.probs,index:p.index};
+ for(const p of picks)couponPicks[p.id]={id:p.id,home:p.home,away:p.away,league:p.league,pick:p.pick,prob:p.prob,probs:p.probs,index:p.index,odd:p.odd,bookmakers:p.bookmakers,providers:p.providers};
  activeCouponProfile=profile;localStorage.setItem('ba13ActiveProfile',profile);
  saveCoupon();paintCoupon();renderLiveScoreboard();updateSavedCouponButtons();
 }
@@ -859,7 +859,7 @@ function paintCoupon(){
  const node=$('v13CouponList'),count=$('v13CouponCount');if(!node||!count)return;
  const rows=Object.values(couponPicks);count.textContent=rows.length+' VALDA';
  const combined=rows.reduce((v,p)=>v*(Number(p.probs?.[p.index]??p.prob)/100),1);
- node.innerHTML=rows.length?rows.map(p=>'<div class="v13-coupon-row"><span>'+esc(p.home)+' – '+esc(p.away)+'<br><small>'+esc(p.league)+' · '+Number(p.probs?.[p.index]??p.prob).toFixed(1)+'% modellchans</small><select class="v13-coupon-pick" data-edit-pick="'+esc(p.id)+'"><option value="0" '+(p.index===0?'selected':'')+'>1 · '+esc(p.home)+'</option><option value="1" '+(p.index===1?'selected':'')+'>X · Oavgjort</option><option value="2" '+(p.index===2?'selected':'')+'>2 · '+esc(p.away)+'</option></select></span><button type="button" data-remove-pick="'+esc(p.id)+'">TA BORT</button></div>').join('')+'<div class="v13-coupon-summary"><label for="v13CouponStake">INSATS (KR)</label><input id="v13CouponStake" type="number" min="1" max="10000" step="1" value="'+couponStake+'"><div><span>ANTAL VAL</span><b>'+rows.length+'</b></div><div><span>RADER (enkelrad)</span><b>1</b></div><div><span>BERÄKNAD KUPONGCHANS*</span><b>'+(rows.length?(combined*100).toFixed(2)+'%':'—')+'</b></div><small>*Förenklad produkt av modellens matchchanser; antar oberoende matcher och är inte en kalibrerad vinstgaranti. Insats visar bara din valda summa.</small></div>':'Välj matcher nedan för att bygga kupongen.';
+ node.innerHTML=rows.length?rows.map(p=>'<div class="v13-coupon-row"><span>'+esc(p.home)+' – '+esc(p.away)+'<br><small>'+esc(p.league)+' · '+Number(p.probs?.[p.index]??p.prob).toFixed(1)+'% modellchans'+(p.odd?' · odds '+Number(p.odd).toFixed(2):' · odds saknas')+(p.bookmakers?.length?' · '+esc(p.bookmakers.join(', ')):'')+'</small><select class="v13-coupon-pick" data-edit-pick="'+esc(p.id)+'"><option value="0" '+(p.index===0?'selected':'')+'>1 · '+esc(p.home)+'</option><option value="1" '+(p.index===1?'selected':'')+'>X · Oavgjort</option><option value="2" '+(p.index===2?'selected':'')+'>2 · '+esc(p.away)+'</option></select></span><button type="button" data-remove-pick="'+esc(p.id)+'">TA BORT</button></div>').join('')+'<div class="v13-coupon-summary"><label for="v13CouponStake">INSATS (KR)</label><input id="v13CouponStake" type="number" min="1" max="10000" step="1" value="'+couponStake+'"><div><span>ANTAL VAL</span><b>'+rows.length+'</b></div><div><span>RADER (enkelrad)</span><b>1</b></div><div><span>BERÄKNAD KUPONGCHANS*</span><b>'+(rows.length?(combined*100).toFixed(2)+'%':'—')+'</b></div><small>*Förenklad produkt av modellens matchchanser; antar oberoende matcher och är inte en kalibrerad vinstgaranti. Insats visar bara din valda summa.</small></div>':'Välj matcher nedan för att bygga kupongen.';
  const stake=$('v13CouponStake');if(stake)stake.addEventListener('change',()=>{couponStake=Math.max(1,Math.min(10000,Number(stake.value)||1));saveCoupon();});
 }
 function toggleCoupon(id){
