@@ -6,7 +6,7 @@ const CUP_COMPETITIONS=new Set(["facup","eflcup","copadelrey","dfbpokal","coppai
 const CORE_ODDS_LEAGUES=new Set(["epl","laliga","bundesliga","seriea","ligue1"]);
 const API="https://site.api.espn.com/apis/site/v2/sports/soccer/";
 const TROTTING="https://api.travmaskinen.se/api/v1/data/";
-function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{...CORS,"Content-Type":"application/json; charset=utf-8","Cache-Control":"public, max-age=90"}})}
+function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{...CORS,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store, max-age=0"}})}
 function dateKey(d){return d.toISOString().slice(0,10).replaceAll("-","")}
 function stockholmDateKey(date=new Date(),offset=0){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Stockholm",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
@@ -254,9 +254,9 @@ async function attachOdds(matches,keys,apiKey){
   const from=times.length?new Date(Math.min(...times)-6*3600000):new Date(),to=times.length?new Date(Math.max(...times)+30*3600000):new Date(Date.now()+5*86400000);
   const cacheKey=key+"|"+from.toISOString().slice(0,10)+"|"+to.toISOString().slice(0,10),cached=oddsCache.get(cacheKey);
   if(cached&&Date.now()-cached.at<2*60*1000)return {league:key,events:cached.events,error:null,cached:true};
-  const params=new URLSearchParams({regions:"eu",markets:"h2h",oddsFormat:"decimal",commenceTimeFrom:from.toISOString().replace(/\.\d{3}Z$/,"Z"),commenceTimeTo:to.toISOString().replace(/\.\d{3}Z$/,"Z")}),url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?"+params.toString();
+  const params=new URLSearchParams({regions:"eu",markets:"h2h",oddsFormat:"decimal",commenceTimeFrom:from.toISOString().slice(0,19)+"Z",commenceTimeTo:to.toISOString().slice(0,19)+"Z"}),url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?"+params.toString();
   const raw=await getJson(url,{"x-api-key":apiKey}),events=Array.isArray(raw)?raw:[];
-  oddsCache.set(cacheKey,{at:Date.now(),events});return {league:key,events,error:null,cached:false};
+  oddsCache.set(cacheKey,{at:Date.now(),events});return {league:key,events,error:null,cached:false,window:{from:from.toISOString().slice(0,19)+"Z",to:to.toISOString().slice(0,19)+"Z"}};
  }catch(e){return {league:key,events:[],error:String(e.message||e),cached:false}}}));
  let matchedEvents=0,providerRows=0;
  for(const result of results){if(result.error)continue;for(const e of result.events){
@@ -284,7 +284,7 @@ async function attachOdds(matches,keys,apiKey){
   m.oddsSource="The Odds API";
  }}
  const errors=results.filter(x=>x.error).map(x=>({league:LEAGUES[x.league]?.name||x.league,error:x.error}));
- const diagnostics={configured:true,provider:"The Odds API",leagues:results.map(x=>({league:LEAGUES[x.league]?.name||x.league,events:x.events.length,error:x.error||null,cached:!!x.cached})),eventCount:results.reduce((n,x)=>n+x.events.length,0),matchedEvents,providerRows,errors};
+ const diagnostics={configured:true,provider:"The Odds API",leagues:results.map(x=>({league:LEAGUES[x.league]?.name||x.league,events:x.events.length,error:x.error||null,cached:!!x.cached,window:x.window||null})),eventCount:results.reduce((n,x)=>n+x.events.length,0),matchedEvents,providerRows,errors};
  if(!matchedEvents){const reason=errors.length?"Oddsleverantören svarade med fel: "+errors.map(x=>x.error).join("; "):diagnostics.eventCount===0?"Oddsleverantören returnerade inga evenemang för de valda ligorna.":"Matcher hittades hos oddsleverantören men kunde inte matchas mot ESPN-fixturerna.";for(const m of matches)m.oddsStatus=reason;}
  return diagnostics;
 }
@@ -504,7 +504,7 @@ export default {async fetch(request,env){
   roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
   principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
  });
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.10.4",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.10.5",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/match-details"){
   const league=u.searchParams.get("league"),id=u.searchParams.get("id"),homeTeamId=u.searchParams.get("homeTeamId"),awayTeamId=u.searchParams.get("awayTeamId"),date=u.searchParams.get("date");
