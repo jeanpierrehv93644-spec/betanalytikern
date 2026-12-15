@@ -992,7 +992,7 @@ function aiCouponFailureMessage(profile){
  if(!modeled.length)return fixtures.length+' matcher hämtades, men ingen har minst fem verifierade historiska matcher per lag.';
  if(!freshOdds.length)return modeled.length+' matcher har tillräckligt modellunderlag, men inga har kompletta färska odds.';
  if(!both)return 'Modellunderlag och odds finns, men de gäller inte samma matcher. Inget spel föreslås.';
- const target=profile==='high'?5:10,eligible=aiCouponCandidates(profile==='high'?'value':'safe').length; return 'Målet är '+target+' val. Just nu finns '+eligible+' godkända matcher av '+both+' med både modell och odds. '+(profile==='high'?'Högre odds kräver minst 1,80 i odds, positivt förväntat värde och minst 4 pp edge.':'Lägre odds kräver 1,20–1,85 i odds, positivt förväntat värde och minst 2 pp edge.')+' Jag fyller inte resten med slumpmässiga eller negativa värdespel.';
+ const target=profile==='high'?5:10; return 'Målet är '+target+' val. Just nu finns '+eligible+' godkända matcher av '+both+' med både modell och odds. '+(profile==='high'?'Högre odds kräver minst 1,80 i odds, positivt förväntat värde och minst 4 pp edge.':'Lägre odds kräver 1,20–1,85 i odds, positivt förväntat värde och minst 2 pp edge.')+' Jag fyller inte resten med slumpmässiga eller negativa värdespel.';
 }
 function buildAiCouponFromProfile(profile){
  const target=profile==='high'?5:10;
