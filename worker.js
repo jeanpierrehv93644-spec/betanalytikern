@@ -262,10 +262,16 @@ async function attachOdds(matches,keys,apiKey){
 }
 const ATG="https://www.atg.se/services/racinginfo/v1/api/";
 const GAME_TYPES=new Set(["V85","V75","V86","V64","V65","V5","V4"]);
+const atgResponseCache=new Map();
 async function atgJson(path){
+ const ttl=path.startsWith("calendar/day/")?120000:path.startsWith("games/")?300000:path.includes("/extended")?1800000:60000;
+ const cached=atgResponseCache.get(path);
+ if(cached&&Date.now()-cached.at<ttl)return cached.data;
  const r=await fetch(ATG+path,{headers:{Accept:"application/json","User-Agent":"BetAnalytikern/1.0 contact: betanalytikern"}});
  if(!r.ok)throw Error("ATG svarade HTTP "+r.status+" på "+path);
- return r.json();
+ const data=await r.json();atgResponseCache.set(path,{at:Date.now(),data});
+ if(atgResponseCache.size>350){const oldest=[...atgResponseCache.entries()].sort((a,b)=>a[1].at-b[1].at).slice(0,70);for(const [key] of oldest)atgResponseCache.delete(key);}
+ return data;
 }
 function collectAtgGames(calendar){
  const found=new Map(),types=GAME_TYPES;
