@@ -758,7 +758,27 @@ label{font-size:10px;letter-spacing:.07em}
  .v11-intro>p{font-size:11px;line-height:1.55;max-width:92%}
  .v11-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
  .v11-actions button{min-width:0;padding:10px 8px;font-size:9px;min-height:44px}
- .v11-intel{display:none}
+ .v11-intel{display:block!important;margin-top:14px;padding:13px 11px;border-radius:16px;overflow:visible}
+ .v11-intel-head{font-size:8px}
+ .v12-scoreboard{padding-top:10px}
+ .v13-ai-coupon{margin:12px 0;padding:13px;border:1px solid #405a48;border-radius:15px;background:linear-gradient(145deg,#17291f,#101d20)}
+ .v13-ai-head b{font-size:12px}
+ .v13-ai-head small,.v13-ai-head>span{font-size:8px}
+ .v13-ai-coupon>p{font-size:11px}
+ .v13-profile{padding:12px;margin-top:10px;border:1px solid #30483a;border-radius:13px;background:#0d1918}
+ .v13-profile>b{font-size:11px}
+ .v13-profile>small{font-size:9px}
+ .v13-profile>button{min-height:44px;font-size:10px}
+ .v13-ai-candidate{align-items:flex-start;padding:11px;border-radius:11px}
+ .v13-ai-rank{width:25px;height:25px;font-size:10px}
+ .v13-ai-details b{font-size:11px}
+ .v13-ai-details strong{font-size:10px}
+ .v13-ai-details small{font-size:9px;overflow-wrap:anywhere}
+ .v13-coupon-panel{padding:13px;border-radius:14px}
+ .v13-coupon-row{align-items:flex-start;flex-wrap:wrap}
+ .v13-coupon-row>span{min-width:0;flex:1}
+ .v13-coupon-row select{width:100%;margin-top:7px}
+ .v13-manual-tools{margin-top:12px}
  .v11-kpis{gap:6px;margin-top:12px}.v11-kpis>div{flex:1;padding:8px 7px}.v11-kpis b{font-size:17px}.v11-kpis span{font-size:7px}
  .nav{
   position:fixed;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));top:auto;z-index:1000;
@@ -1033,17 +1053,21 @@ function aiCouponCandidates(profile='value'){
   for(let i=0;i<3;i++)market[i]/=marketSum;
   const dispersion=Math.max(...[0,1,2].map(i=>Math.max(...normalizedRows.map(r=>r[i]))-Math.min(...normalizedRows.map(r=>r[i]))));
   if(dispersion>.12)continue; // bookmakers disagree too much
-  const marketFavoriteIndex=market.indexOf(Math.max(...market)),marketDominant=market[marketFavoriteIndex]>=.75;
+  const marketFavoriteIndex=market.indexOf(Math.max(...market));
   const model=raw.map(v=>v/total);
-  const probs=marketDominant?market:market.map((v,i)=>v*.85+model[i]*.15);
+  // Blend market consensus and model consistently; do not disable value detection
+  // merely because one outcome is a strong market favorite.
+  const probs=market.map((v,i)=>v*.70+model[i]*.30);
+  const probTotal=probs.reduce((a,b)=>a+b,0);
+  for(let i=0;i<3;i++)probs[i]/=probTotal;
   const bestOdds=[0,1,2].map(i=>Math.max(...fresh.map(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i]))));
   const providers=[0,1,2].map(i=>fresh.filter(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])===bestOdds[i]).map(o=>o.provider||'Spelbolag'));
   const choices=probs.map((prob,i)=>({i,prob,edge:prob-market[i],ev:prob*bestOdds[i]-1,odd:bestOdds[i],bookmakers:providers[i]}));
   // Two genuinely different coupon profiles: 5 higher-price selections and
   // 10 lower-price selections. Both still require positive expected value.
-  const eligible=choices.filter(x=>(!marketDominant||x.i===marketFavoriteIndex)&&
-   (profile==='safe'?(x.odd>=1.20&&x.odd<=1.85&&x.edge>=.02&&x.ev>0):
-    (x.odd>=1.80&&x.edge>=.04&&x.ev>0)));
+  const eligible=choices.filter(x=>
+   (profile==='safe'?(x.odd>=1.20&&x.odd<=1.90&&x.edge>=.015&&x.ev>0):
+    (x.odd>=1.80&&x.edge>=.03&&x.ev>0)));
   if(!eligible.length)continue;
   const best=eligible.sort((a,b)=>profile==='safe'?
    (b.prob-a.prob||b.ev-a.ev||b.edge-a.edge):
@@ -1106,7 +1130,7 @@ function aiCouponFailureMessage(profile){
  if(!modeled.length)return fixtures.length+' matcher hämtades, men ingen har minst fem verifierade historiska matcher per lag.';
  if(!freshOdds.length)return modeled.length+' matcher har tillräckligt modellunderlag, men inga har kompletta färska odds.';
  if(!both)return 'Modellunderlag och odds finns, men de gäller inte samma matcher. Inget spel föreslås.';
- const target=profile==='high'?5:10; return 'Målet är '+target+' val. Just nu finns '+eligible+' godkända matcher av '+both+' med både modell och odds. '+(profile==='high'?'Högre odds kräver minst 1,80 i odds, positivt förväntat värde och minst 4 pp edge.':'Lägre odds kräver 1,20–1,85 i odds, positivt förväntat värde och minst 2 pp edge.')+' Jag fyller inte resten med slumpmässiga eller negativa värdespel.';
+ const target=profile==='high'?5:10; return 'Målet är '+target+' val. Just nu finns '+eligible+' godkända matcher av '+both+' med både modell och odds. '+(profile==='high'?'Högre odds kräver minst 1,80 i odds, positivt förväntat värde och minst 3 pp edge.':'Favoriturvalet kräver 1,20–1,90 i odds, positivt förväntat värde och minst 1,5 pp edge.')+' Jag fyller inte resten med slumpmässiga eller negativa värdespel.';
 }
 function buildAiCouponFromProfile(profile){
  const target=profile==='high'?5:10;
