@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern 16.1 | AI-kuponger</title>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern 16.2 | AI-kuponger</title>
 <style>
 :root{
  --bg:#080d14;--panel:#101925;--panel2:#142131;--panel3:#1a2a3c;
@@ -503,7 +503,7 @@ button{border-radius:7px;font-size:10px}.notice{border-radius:8px;font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.stadium-glow,.orb-ring,.orb-sweep,.pulse-dot,.feed-content{animation:none!important}}
 
-/* VERSION 16.1 premium command deck */
+/* VERSION 16.2 premium command deck */
 .v11-stage{position:relative;isolation:isolate;overflow:hidden;margin:0 0 11px;padding:20px 24px 12px;border:1px solid #36504e;border-radius:13px;background:#09131b;box-shadow:0 25px 80px #0008}
 .v11-atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(ellipse at 82% 35%,#27524b99,transparent 37%),linear-gradient(112deg,#0c1921,#101e27 48%,#0a141c)}
 .v11-light{position:absolute;inset:-30% -10% auto 38%;height:130%;background:conic-gradient(from 220deg at 50% 50%,transparent 0 22%,#b9ef6310 30%,transparent 42%);filter:blur(20px);animation:v11Light 18s ease-in-out infinite alternate}
@@ -662,7 +662,7 @@ button,button *,summary,[role="button"]{pointer-events:auto!important;touch-acti
 .v13-prob-note{display:block;margin-top:8px;color:#82968d;font-size:8px;line-height:1.45}
 @media(max-width:760px){.v13-prob{padding:10px}.v13-prob-cell>div:first-child strong{font-size:14px}.v13-prob-head span{font-size:7px}}
 
-/* 16.1 compact match list and cup upset guard: show only the shortlist until the user expands it. */
+/* 16.2 stricter bookmaker consensus and model confidence gates: show only the shortlist until the user expands it. */
 .v14-fixture{margin:7px 0!important;padding:9px!important;border-radius:13px!important}
 .v14-fixture-league{display:flex;justify-content:space-between;gap:8px;margin:0 2px 5px!important;font-size:9px!important;line-height:1.25!important}
 .v14-fixture-main{min-height:54px!important;padding:8px 10px!important;gap:8px!important;border-radius:10px!important}
@@ -831,22 +831,21 @@ function footballConsensusProbabilities(m){
  const providers=(Array.isArray(m?.oddsProviders)?m.oddsProviders:[]).filter(o=>{
   const v=[Number(o?.decimal?.home),Number(o?.decimal?.draw),Number(o?.decimal?.away)];
   const age=o?.lastUpdate?(now-Date.parse(o.lastUpdate))/60000:Infinity;
-  return v.every(n=>Number.isFinite(n)&&n>1)&&Number.isFinite(age)&&age>=-5&&age<=360;
+  return v.every(n=>Number.isFinite(n)&&n>1)&&Number.isFinite(age)&&age>=-5&&age<=180;
  });
- let market=null;
- if(providers.length){
-  const rows=providers.map(o=>{const inv=[Number(o.decimal.home),Number(o.decimal.draw),Number(o.decimal.away)].map(v=>1/v),sum=inv.reduce((a,b)=>a+b,0);return inv.map(v=>v/sum);});
-  market=[0,1,2].map(i=>rows.reduce((a,row)=>a+row[i],0)/rows.length);
-  const sum=market.reduce((a,b)=>a+b,0);market=market.map(v=>v/sum);
- }
+ const normalizedRows=providers.map(o=>{const inv=[Number(o.decimal.home),Number(o.decimal.draw),Number(o.decimal.away)].map(v=>1/v),sum=inv.reduce((a,b)=>a+b,0);return inv.map(v=>v/sum);});
+ const median=values=>{const a=[...values].sort((x,y)=>x-y),n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;};
+ const market=normalizedRows.length>=3?[0,1,2].map(i=>median(normalizedRows.map(row=>row[i]))):null;
+ if(market){const sum=market.reduce((a,b)=>a+b,0);for(let i=0;i<3;i++)market[i]/=sum;}
  const model=modelValid?mod.map(v=>v/mod.reduce((a,b)=>a+b,0)):null;
  const marketFavoriteIndex=market?market.indexOf(Math.max(...market)):-1;
  const marketFavoriteProbability=market?market[marketFavoriteIndex]:0;
- // Skydd mot orimliga skrällar: vid minst 80% marknadssannolikhet får
- // den enkla formmodellen inte vända på favoriten.
- const marketDominant=!!market&&marketFavoriteProbability>=.80;
- const probs=marketDominant?market:(market&&model?market.map((v,i)=>v*.75+model[i]*.25):(market||model));
- return {probs,market,model,providers:providers.length,marketFavoriteIndex,marketFavoriteProbability,marketDominant,source:marketDominant?"stark marknadsfavorit – modell får inte vända utfallet":market?(model?"marknad 75% + formmodell 25%":"marknad"):model?"enbart formmodell":"saknas"};
+ const modelFavoriteIndex=model?model.indexOf(Math.max(...model)):-1;
+ const disagreement=market&&model?Math.max(...market.map((v,i)=>Math.abs(v-model[i]))):null;
+ // The basic goals-only model is advisory; it cannot overrule a strong market favorite.
+ const marketDominant=!!market&&marketFavoriteProbability>=.75;
+ const probs=marketDominant?market:(market&&model?market.map((v,i)=>v*.85+model[i]*.15):(market||model));
+ return {probs,market,model,providers:providers.length,marketFavoriteIndex,marketFavoriteProbability,modelFavoriteIndex,disagreement,marketDominant,source:marketDominant?"stark marknadsfavorit – formmodellen får inte vända utfallet":market?(model?"marknad 85% + formmodell 15%":"marknad"):model?"enbart formmodell – ej kupongunderlag":"otillräckligt oddsunderlag"};
 }
 function renderLiveScoreboard(){
  renderLiveTips();
@@ -871,16 +870,15 @@ function renderLiveScoreboard(){
   const labels=['1 · '+m.home,'X · Oavgjort','2 · '+m.away];
   const maxIndex=probs?probs.indexOf(Math.max(...probs)):-1;
   let valueText='ODDS SAKNAS – KAN INTE BEDÖMA SPELVÄRDE',valueClass='neutral';
-  if(probs&&odds){
+  if(probs&&odds&&consensus.market&&consensus.providers>=3){
    const os=[Number(odds.decimal.home),Number(odds.decimal.draw),Number(odds.decimal.away)];
    if(os.every(v=>Number.isFinite(v)&&v>1)){
-    const raw=os.map(v=>1/v),sum=raw.reduce((x,y)=>x+y,0),market=raw.map(v=>v/sum);
-    const edges=probs.map((p,i)=>({i,edge:p/100-market[i],ev:(p/100)*os[i]-1,odd:os[i]})).sort((x,y)=>y.edge-x.edge);
+    const edges=probs.map((p,i)=>({i,edge:p/100-consensus.market[i],ev:(p/100)*os[i]-1,odd:os[i]})).sort((x,y)=>y.edge-x.edge);
     const best=edges[0];
-    if(best.edge>=.04&&best.ev>0){valueText='SPELVÄRDE KANDIDAT · '+['1','X','2'][best.i]+' · EV +'+(best.ev*100).toFixed(1)+'%';valueClass='positive';}
-    else {valueText='INGET TYDLIGT SPELVÄRDE – AVSTÅ';valueClass='neutral';}
+    if(best.edge>=.05&&best.ev>0&&!consensus.marketDominant){valueText='MÖJLIGT SPELVÄRDE · '+['1','X','2'][best.i]+' · EV +'+(best.ev*100).toFixed(1)+'%';valueClass='positive';}
+    else {valueText='INGET TILLRÄCKLIGT STÖD – AVSTÅ';valueClass='neutral';}
    }
-  }
+  }else if(!consensus.market){valueText='FÄRRE ÄN 3 FÄRSKA SPELBOLAG – AVSTÅ';}
   const confidence=m.model?.sampleQuality==='low'?'LÅG · tunt matchunderlag':(consensus.market?'MARKNAD + MODELL · marknaden väger tyngst':maxIndex>=0&&probs[maxIndex]>=58?'LÅG · enbart formmodell':'LÅG · öppet utfall');
   const modelDetail=m.model?('Förväntade mål '+(m.model.lambdaHome??'—')+'–'+(m.model.lambdaAway??'—')+'. Modell: '+(m.model.confidence||'ej angiven')+'.'):(m.modelError||'Modellunderlag saknas.');
   const detailReasons=Array.isArray(m.model?.reasons)?m.model.reasons.join(' '):'';
@@ -903,33 +901,35 @@ function saveCoupon(){localStorage.setItem('ba13CouponPicks',JSON.stringify(coup
 function aiCouponCandidates(profile='value'){
  const now=Date.now(),out=[],fixtures=Array.isArray(liveBoard.upcoming)?liveBoard.upcoming:[];
  for(const m of fixtures){
-  if(!m?.id||!m.home||!m.away)continue;
-  const mod=m.model&&typeof m.model==='object'?m.model:null;
-  if(!mod)continue;
-  const games=Math.min(Number(mod.homeGames)||0,Number(mod.awayGames)||0);
-  if(games<5)continue;
-  const raw=[Number(mod.home),Number(mod.draw),Number(mod.away)],total=raw.reduce((x,y)=>x+y,0);
+  if(!m?.id||!m.home||!m.away||!m.model||m.modelStatus==='market_only')continue;
+  const games=Math.min(Number(m.model.homeGames)||0,Number(m.model.awayGames)||0);
+  if(games<6)continue;
+  const raw=[Number(m.model.home),Number(m.model.draw),Number(m.model.away)],total=raw.reduce((x,y)=>x+y,0);
   if(!raw.every(v=>Number.isFinite(v)&&v>=0&&v<=100)||total<99||total>101)continue;
   const fresh=(Array.isArray(m.oddsProviders)?m.oddsProviders:[]).filter(o=>{
    const v=[Number(o?.decimal?.home),Number(o?.decimal?.draw),Number(o?.decimal?.away)];
    const age=o?.lastUpdate?(now-Date.parse(o.lastUpdate))/60000:Infinity;
-   return v.every(n=>Number.isFinite(n)&&n>1)&&Number.isFinite(age)&&age>=-5&&age<=360;
+   return v.every(n=>Number.isFinite(n)&&n>1)&&Number.isFinite(age)&&age>=-5&&age<=180;
   });
-  if(!fresh.length)continue;
-  const odds=[0,1,2].map(i=>Math.max(...fresh.map(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i]))));
-  const providers=[0,1,2].map(i=>fresh.filter(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])===odds[i]).map(o=>o.provider||'Spelbolag'));
-  const marketRows=fresh.map(o=>{const v=[Number(o.decimal.home),Number(o.decimal.draw),Number(o.decimal.away)],inv=v.map(n=>1/n),sum=inv.reduce((x,y)=>x+y,0);return inv.map(n=>n/sum);});
-  const market=[0,1,2].map(i=>marketRows.reduce((sum,row)=>sum+row[i],0)/marketRows.length);
-  const marketSum=market.reduce((a,b)=>a+b,0),normalizedMarket=market.map(v=>v/marketSum);
-  const marketFavoriteIndex=normalizedMarket.indexOf(Math.max(...normalizedMarket));
-  const marketDominant=normalizedMarket[marketFavoriteIndex]>=.80;
-  const model=raw.map(v=>v/total),probs=marketDominant?normalizedMarket:normalizedMarket.map((v,i)=>v*.75+model[i]*.25);
-  const choices=probs.map((prob,i)=>({i,prob,edge:prob-normalizedMarket[i],ev:prob*odds[i]-1,odd:odds[i],bookmakers:providers[i]}));
-  const eligible=choices.filter(x=>(!marketDominant||x.i===marketFavoriteIndex)&&x.edge>=.04&&x.ev>0&&(profile==='safe'?(x.odd>=1.01&&x.odd<=2.20):x.odd>=1.70));
+  // A single bookmaker is not a market consensus. Require at least three.
+  if(fresh.length<3)continue;
+  const normalizedRows=fresh.map(o=>{const inv=[Number(o.decimal.home),Number(o.decimal.draw),Number(o.decimal.away)].map(v=>1/v),sum=inv.reduce((a,b)=>a+b,0);return inv.map(v=>v/sum);});
+  const median=values=>{const a=[...values].sort((x,y)=>x-y),n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2;};
+  const market=[0,1,2].map(i=>median(normalizedRows.map(row=>row[i]))),marketSum=market.reduce((a,b)=>a+b,0);
+  for(let i=0;i<3;i++)market[i]/=marketSum;
+  const dispersion=Math.max(...[0,1,2].map(i=>Math.max(...normalizedRows.map(r=>r[i]))-Math.min(...normalizedRows.map(r=>r[i]))));
+  if(dispersion>.12)continue; // bookmakers disagree too much
+  const marketFavoriteIndex=market.indexOf(Math.max(...market)),marketDominant=market[marketFavoriteIndex]>=.75;
+  const model=raw.map(v=>v/total);
+  const probs=marketDominant?market:market.map((v,i)=>v*.85+model[i]*.15);
+  const bestOdds=[0,1,2].map(i=>Math.max(...fresh.map(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i]))));
+  const providers=[0,1,2].map(i=>fresh.filter(o=>Number([o.decimal.home,o.decimal.draw,o.decimal.away][i])===bestOdds[i]).map(o=>o.provider||'Spelbolag'));
+  const choices=probs.map((prob,i)=>({i,prob,edge:prob-market[i],ev:prob*bestOdds[i]-1,odd:bestOdds[i],bookmakers:providers[i]}));
+  const eligible=choices.filter(x=>(!marketDominant||x.i===marketFavoriteIndex)&&x.edge>=.05&&x.ev>0&&(profile==='safe'?(x.odd>=1.01&&x.odd<=2.20):x.odd>=1.70));
   if(!eligible.length)continue;
   const best=eligible.sort((a,b)=>profile==='safe'?(b.prob-a.prob||b.edge-a.edge):(b.edge-a.edge||b.ev-a.ev))[0];
   const age=Math.min(...fresh.map(o=>(now-Date.parse(o.lastUpdate))/60000));
-  out.push({id:m.id,home:m.home,away:m.away,league:m.league,date:m.date,pick:['1','X','2'][best.i],prob:best.prob*100,probs:probs.map(v=>v*100),index:best.i,odd:best.odd,bookmakers:best.bookmakers,providers:fresh.map(o=>({name:o.provider||'Spelbolag',home:o.decimal.home,draw:o.decimal.draw,away:o.decimal.away,lastUpdate:o.lastUpdate})),edge:best.edge,ev:best.ev,games,age,score:profile==='safe'?best.prob:best.edge+best.ev,provisional:false,source:'model'});
+  out.push({id:m.id,home:m.home,away:m.away,league:m.league,date:m.date,pick:['1','X','2'][best.i],prob:best.prob*100,probs:probs.map(v=>v*100),index:best.i,odd:best.odd,bookmakers:best.bookmakers,providers:fresh.map(o=>({name:o.provider||'Spelbolag',home:o.decimal.home,draw:o.decimal.draw,away:o.decimal.away,lastUpdate:o.lastUpdate})),edge:best.edge,ev:best.ev,games,age,score:profile==='safe'?best.prob:best.edge+best.ev,provisional:false,source:'market+model',marketFavorite:['1','X','2'][marketFavoriteIndex],marketFavoriteProbability:market[marketFavoriteIndex]*100});
  }
  return out.sort((a,b)=>b.score-a.score||b.edge-a.edge);
 }
