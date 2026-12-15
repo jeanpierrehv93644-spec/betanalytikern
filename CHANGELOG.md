@@ -1,5 +1,12 @@
 # BetAnalytikern AI — versionslogg
 
+## 25.9 – Skarpare kvalitetskrav för fotbollskupongen
+- Kupongbyggaren kan använda redan hämtade kommande matcher från livepanelen om matchanalysen ännu inte har körts separat.
+- Marknadssannolikheten räknas om enbart från kompletta odds med tidsstämpel, högst tre timmar gamla.
+- Minst tre spelbolag krävs; odds som saknar tidsstämpel eller är framtidsdaterade sorteras bort.
+- Spelförslag kräver minst fem historiska matcher per lag, tillräcklig tabell-/motståndsjustering, minst fyra procentenheters övertag och positivt förväntat värde.
+- När inget spel kvalificerar visas en sammanfattning av varför matcher sorterades bort.
+
 ## 25.8 – Fotbollsanalys över flera matchdagar
 - Fotbollsanalysen kan nu hämta 1, 3 eller 5 dagar framåt från valt startdatum.
 - Hämtningen inkluderar föregående UTC-kalenderdag för att fånga sena matcher på svensk lokal kväll.
