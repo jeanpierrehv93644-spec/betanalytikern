@@ -1,8 +1,331 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15T02:00:44.607Z",
+  "updatedAt": "2026-12-15T08:21:38.386Z",
   "source": "ESPN via BetAnalytikern Worker",
-  "forecasts": [],
+  "forecasts": [
+    {
+      "id": "uecl:401915731",
+      "eventId": "401915731",
+      "league": "Conference League",
+      "home": "Ajax Amsterdam",
+      "away": "Getafe",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.91,
+        0.079,
+        0.011000000000000001
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915627",
+      "eventId": "401915627",
+      "league": "Conference League",
+      "home": "AS Monaco",
+      "away": "Lincoln Red Imps",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.733,
+        0.182,
+        0.085
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915626",
+      "eventId": "401915626",
+      "league": "Conference League",
+      "home": "Atalanta",
+      "away": "Mjällby AIF",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.579,
+        0.24100000000000002,
+        0.18
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915623",
+      "eventId": "401915623",
+      "league": "Conference League",
+      "home": "Borac Banja Luka",
+      "away": "Riga FC",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.579,
+        0.249,
+        0.172
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915614",
+      "eventId": "401915614",
+      "league": "Conference League",
+      "home": "Braga",
+      "away": "Egnatia",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.7659999999999999,
+        0.165,
+        0.069
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915615",
+      "eventId": "401915615",
+      "league": "Conference League",
+      "home": "CSKA Sofia",
+      "away": "FC Thun",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.903,
+        0.085,
+        0.012
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915625",
+      "eventId": "401915625",
+      "league": "Conference League",
+      "home": "FC Lugano",
+      "away": "Sint-Truidense",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.501,
+        0.192,
+        0.308
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915730",
+      "eventId": "401915730",
+      "league": "Conference League",
+      "home": "FC Midtjylland",
+      "away": "Hajduk Split",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.479,
+        0.261,
+        0.26
+      ],
+      "marketProbabilities": [
+        0.5921794250552631,
+        0.22455134400441173,
+        0.18326923094032507
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915729",
+      "eventId": "401915729",
+      "league": "Conference League",
+      "home": "FC Nordsjælland",
+      "away": "KuPS Kuopio",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.953,
+        0.039,
+        0.008
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915624",
+      "eventId": "401915624",
+      "league": "Conference League",
+      "home": "FC Twente",
+      "away": "Kairat Almaty",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.8690000000000001,
+        0.092,
+        0.04
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915619",
+      "eventId": "401915619",
+      "league": "Conference League",
+      "home": "Inter D'Escaldes",
+      "away": "AGF",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.17800000000000002,
+        0.366,
+        0.456
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "uecl:401915621",
+      "eventId": "401915621",
+      "league": "Conference League",
+      "home": "Jablonec",
+      "away": "Iberia 1999",
+      "kickoff": "2026-12-17T20:00Z",
+      "modelProbabilities": [
+        0.868,
+        0.11599999999999999,
+        0.016
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "seriea:401875016",
+      "eventId": "401875016",
+      "league": "Serie A",
+      "home": "Frosinone",
+      "away": "Lazio",
+      "kickoff": "2026-12-18T17:30Z",
+      "modelProbabilities": [
+        0.605,
+        0.14800000000000002,
+        0.247
+      ],
+      "marketProbabilities": [
+        0.32702658251979805,
+        0.2456868667671567,
+        0.4272865507130452
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "eredivisie:401875503",
+      "eventId": "401875503",
+      "league": "Eredivisie",
+      "home": "Telstar",
+      "away": "Willem II",
+      "kickoff": "2026-12-18T19:00Z",
+      "modelProbabilities": [
+        0.701,
+        0.138,
+        0.162
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "bundesliga:401884700",
+      "eventId": "401884700",
+      "league": "Bundesliga",
+      "home": "Bayern Munich",
+      "away": "Werder Bremen",
+      "kickoff": "2026-12-18T19:30Z",
+      "modelProbabilities": [
+        0.89,
+        0.073,
+        0.037000000000000005
+      ],
+      "marketProbabilities": [
+        0.7010497875962405,
+        0.16402954670334044,
+        0.13492066570041913
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "seriea:401874996",
+      "eventId": "401874996",
+      "league": "Serie A",
+      "home": "Lecce",
+      "away": "Internazionale",
+      "kickoff": "2026-12-18T19:45Z",
+      "modelProbabilities": [
+        0.081,
+        0.106,
+        0.813
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401880078",
+      "eventId": "401880078",
+      "league": "Championship",
+      "home": "West Bromwich Albion",
+      "away": "Sheffield United",
+      "kickoff": "2026-12-18T20:00Z",
+      "modelProbabilities": [
+        0.752,
+        0.17,
+        0.078
+      ],
+      "marketProbabilities": [
+        0.4957601526517192,
+        0.271581570574435,
+        0.23265827677384573
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-15T08:21:38.386Z",
+      "actual": null,
+      "finalScore": null
+    }
+  ],
   "summary": {
     "settledMatches": 0,
     "model": null,
