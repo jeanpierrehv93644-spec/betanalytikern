@@ -1,3 +1,10 @@
+## 26.0 – Enklare och mer professionell användarupplevelse
+- Startsidan har skrivits om med tydligare svenska rubriker, färre tekniska etiketter och en tydlig huvudåtgärd.
+- Huvudförslaget lyfts fram som primärt val; högodds- och favoritstrategier ligger bakom en separat utfällbar sektion.
+- Match- och kupongkort får större text, tydligare informationshierarki och mer lättlästa förklaringar.
+- Dubbla informationspaneler och äldre utvecklingsstatus döljs från standardvyn för att minska brus utan att ta bort datalogik eller funktioner.
+- Mobilanpassning, tryckytor, kontrast och tangentbordsfokus har förbättrats.
+
 ## 25.12 – AI-huvudkupong och datumstyrda odds
 - Ny huvudkupong visas först på startsidan och väljer 3–5 matcher efter högsta bedömda sannolikhet, med marknadsdata när färska odds finns.
 - Huvudkupongen fylls inte ut med slumpval om modellunderlaget inte räcker; modellprognoser utan marknadsodds märks som experimentella.
