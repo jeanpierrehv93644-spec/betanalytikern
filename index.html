@@ -832,8 +832,8 @@ function renderAiCouponCandidates(){
  const high=aiCouponCandidates('value'),safe=aiCouponCandidates('safe'),highPicks=high.slice(0,5),safePicks=safe.slice(0,10);
  count.textContent=high.length+' HÖGRE ODDS · '+safe.length+' FAVORITER';
  const card=(p,i)=>`<div class="v13-ai-candidate"><span class="v13-ai-rank">${i+1}</span><div class="v13-ai-details"><b>${esc(p.home)} – ${esc(p.away)}</b><small>${esc(p.league)} · ${p.date?new Date(p.date).toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Tid saknas'}</small><strong>${esc(p.pick)} · odds ${p.odd==null?'Saknas':p.odd.toFixed(2)} · modell ${p.prob.toFixed(1)}%</strong><small>Edge ${p.edge==null?'ej beräknat':(p.edge>=0?'+':'')+(p.edge*100).toFixed(1)+' pp'} · EV ${p.ev==null?'ej beräknat':(p.ev>=0?'+':'')+(p.ev*100).toFixed(1)+'%'} · ${p.games} matcher/lag · ${p.providers?.length||0} spelbolag</small><small>Bästa odds hos: ${esc((p.bookmakers||[]).join(', ')||'—')}</small><details><summary>Visa alla tillgängliga odds</summary>${(p.providers||[]).map(o=>`<small>${esc(o.name)}: 1 ${Number(o.home).toFixed(2)} · X ${Number(o.draw).toFixed(2)} · 2 ${Number(o.away).toFixed(2)}</small>`).join('')}</details></div></div>`;
- highBtn.disabled=!highPicks.length;highBtn.textContent=highPicks.length?'BYGG HÖGRE ODDS · '+highPicks.length+' MATCHER':'INGA GODKÄNDA HÖGODDSVAL';
- safeBtn.disabled=!safePicks.length;safeBtn.textContent=safePicks.length?'BYGG LÄGRE ODDS · '+safePicks.length+' AV 10':'INGA FAVORITER KLARAR KRAVEN';
+ highBtn.disabled=false;highBtn.textContent=highPicks.length?'BYGG HÖGRE ODDS · '+highPicks.length+' MATCHER':'UPPDATERA HÖGODDSKUPONG';
+ safeBtn.disabled=false;safeBtn.textContent=safePicks.length?'BYGG LÄGRE ODDS · '+safePicks.length+' AV 10':'UPPDATERA FAVORITKUPONG';
  highNode.innerHTML=highPicks.length?highPicks.map(card).join(''):'<div class="empty">Inga matcher med tillgängliga odds från 1,70 eller högre har tillräckligt historiskt modellunderlag just nu.</div>';
  safeNode.innerHTML=safePicks.length?safePicks.map(card).join(''):'<div class="empty">Inga matcher har just nu tillräckligt modellunderlag för favoritlistan. Matcher utan odds kan visas, men får ingen beräknad spelvärdesbedömning.</div>';
 }
@@ -852,8 +852,14 @@ function updateSavedCouponButtons(){
  if(h)h.disabled=!localStorage.getItem('ba13HighCoupon');
  if(s)s.disabled=!localStorage.getItem('ba13SafeCoupon');
 }
-$('v13BuildHighCoupon')?.addEventListener('click',()=>setAiCoupon(aiCouponCandidates('value').slice(0,5),'high'));
-$('v13BuildSafeCoupon')?.addEventListener('click',()=>setAiCoupon(aiCouponCandidates('safe').slice(0,10),'safe'));
+function buildAiCouponFromProfile(profile){
+ const picks=aiCouponCandidates(profile==='high'?'value':'safe').slice(0,profile==='high'?5:10);
+ const list=$(profile==='high'?'v13HighList':'v13SafeList');
+ if(!picks.length){if(list)list.insertAdjacentHTML('afterbegin','<div class="notice">Just nu finns inga matcher som uppfyller kraven. Uppdatera matcherna och försök igen. Inga matcher läggs till på chans.</div>');return false;}
+ setAiCoupon(picks,profile);return true;
+}
+$('v13BuildHighCoupon')?.addEventListener('click',()=>buildAiCouponFromProfile('high'));
+$('v13BuildSafeCoupon')?.addEventListener('click',()=>buildAiCouponFromProfile('safe'));
 $('v13LoadHighCoupon')?.addEventListener('click',()=>loadSavedAiCoupon('high'));
 $('v13LoadSafeCoupon')?.addEventListener('click',()=>loadSavedAiCoupon('safe'));
 function paintCoupon(){
