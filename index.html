@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 25.7 | AI Sports Lab</title>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 25.8 | AI Sports Lab</title>
 <style>
 :root{
  --bg:#080d14;--panel:#101925;--panel2:#142131;--panel3:#1a2a3c;
@@ -955,7 +955,7 @@ button,[role="button"],summary{touch-action:manipulation;-webkit-tap-highlight-c
  </div>
  <div class="notice data-disclaimer">Datakällor: fotbollsodds via The Odds API när ODDS_API_KEY är ansluten som Worker Secret. Travdata via ATG Racinginfo. Tillgänglighet och täckning kan variera. Saknade uppgifter visas inte som uppskattade fakta.</div>
 </section>
-<section id="football" class="hidden"><div class="section card"><div class="sectionhead"><h3>Fotboll · Matchanalys</h3><span class="pill" id="fCount">0 matcher</span></div><div class="fieldgrid"><div><label>Turnering</label><select id="league"><option value="all">Alla fem stora ligor</option><option value="epl">Premier League</option><option value="laliga">La Liga</option><option value="bundesliga">Bundesliga</option><option value="seriea">Serie A</option><option value="ligue1">Ligue 1</option></select></div><div><label>Datum</label><input id="matchDate" type="date"></div></div><div class="actions" style="margin-top:12px"><button class="primary" id="getFootball">Hämta matcher & analysera</button></div><div id="footballList" class="list" style="margin-top:12px"><div class="empty">Ingen matchdata hämtad.</div></div></div></section>
+<section id="football" class="hidden"><div class="section card"><div class="sectionhead"><h3>Fotboll · Matchanalys</h3><span class="pill" id="fCount">0 matcher</span></div><div class="fieldgrid"><div><label>Turnering</label><select id="league"><option value="all">Alla fem stora ligor</option><option value="epl">Premier League</option><option value="laliga">La Liga</option><option value="bundesliga">Bundesliga</option><option value="seriea">Serie A</option><option value="ligue1">Ligue 1</option></select></div><div><label>Startdatum</label><input id="matchDate" type="date"></div><div><label>Dagar framåt</label><select id="footballDays"><option value="1">1 dag</option><option value="3" selected>3 dagar</option><option value="5">5 dagar</option></select></div></div><div class="actions" style="margin-top:12px"><button class="primary" id="getFootball">Hämta matcher & analysera</button></div><div id="footballList" class="list" style="margin-top:12px"><div class="empty">Ingen matchdata hämtad.</div></div></div></section>
 <section id="trotting" class="hidden"><div class="section card"><div class="sectionhead"><h3>Trav · Omgångsanalys</h3><span class="pill warn" id="tCount">0 omgångar</span></div><div class="fieldgrid"><div><label>Spelform</label><select id="gameType"><option>V75</option><option>V85</option><option>V86</option><option>V64</option></select></div><div><label>Dagar framåt</label><select id="days"><option value="1">1 dag</option><option value="3">3 dagar</option><option value="7">7 dagar</option><option value="14" selected>14 dagar</option></select></div></div><div class="actions" style="margin-top:12px"><button class="primary" id="getTrotting">Hämta omgångar & analysera</button></div><div class="actions" style="margin-top:14px"><button id="runBacktest">Testa modellen mot historiska lopp</button></div><div id="backtestReport" class="report" style="margin-top:10px">Backtestet jämför modellens förstaval med vinnare och marknadsfavoriter i avslutade lopp.</div><div id="trottingList" class="list" style="margin-top:12px"><div class="empty">Ingen travdata hämtad ännu. Appen hämtar nu omgångar från ATG Racinginfo utan API-nyckel.</div></div><div class="notice">Travdata analyseras endast i den utsträckning leverantörens API returnerar verifierbara startlistor, prestationer och odds. Automatisk ranking kräver att dessa fält finns.</div></div></section>
 <section id="reports" class="hidden"><div class="section card"><div class="sectionhead"><h3>Spelförslag · värde och risk</h3><span class="pill">Fotboll + trav</span></div><p>AI:n jämför modellens sannolikheter med bästa kompletta bookmakerodds och väljer högst tre separata matcher. Bara kommande matcher med tillräckligt historiskt underlag tas med.</p><div class="actions"><button class="primary" id="buildSlips">AI: hitta bästa 2–3 spelen</button></div><div id="slipResults" class="list" style="margin-top:12px"><div class="empty">Hämta dagens fotbollsmatcher och travomgångar först.</div></div></div><div class="section card" id="betJournal">
 <div class="sectionhead"><h3>Speljournal · resultat och uppföljning</h3><span class="pill">Endast på denna enhet</span></div>
@@ -1569,39 +1569,45 @@ function footballHistorySummary(){
 }
 async function fetchFootball(){
  const button=$('getFootball'),list=$('footballList');
- const dateRaw=$('matchDate').value||new Date().toISOString().slice(0,10),date=/^\d{4}-\d{2}-\d{2}$/.test(String(dateRaw).trim())?String(dateRaw).trim():localMatchDate(),league=$('league').value;
+ const dateRaw=$('matchDate').value||localMatchDate(),date=/^\\d{4}-\\d{2}-\\d{2}$/.test(String(dateRaw).trim())?String(dateRaw).trim():localMatchDate(),league=$('league').value;
+ const days=Math.max(1,Math.min(5,Number($('footballDays')?.value)||3));
  const oldText=button?.textContent;
- if(button){button.disabled=true;button.textContent='Hämtar matcher…';}
- list.innerHTML='<div class="empty">Kontaktar ESPN och hämtar odds. Vänta lite…</div>';
+ if(button){button.disabled=true;button.textContent='Hämtar '+days+' matchdagar…';}
+ list.innerHTML='<div class="empty">Hämtar matcher, statistik och odds för '+days+' dagar. Vänta lite…</div>';
  try{
-  const utcStart=new Date(date+'T00:00:00Z');utcStart.setUTCDate(utcStart.getUTCDate()-1);
-  const dates=[utcStart.toISOString().slice(0,10),date],allRows=[],allErrors=[];
-  let d={ok:true,source:'ESPN',response:[]};
-  for(const day of dates){
+  const startDay=new Date(date+'T00:00:00Z');
+  const selectedDays=new Set(Array.from({length:days},(_,i)=>{const d=new Date(startDay);d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)}));
+  // ESPN dates are UTC. Include the preceding UTC day so evening kick-offs
+  // in Sweden are not lost at the local-calendar boundary.
+  const queryDates=Array.from({length:days+1},(_,i)=>{const d=new Date(startDay);d.setUTCDate(d.getUTCDate()+i-1);return d.toISOString().slice(0,10)});
+  const parts=await Promise.all(queryDates.map(async day=>{
    const part=await api('/football/fixtures?date='+encodeURIComponent(day)+'&days=1&league='+encodeURIComponent(league));
-   if(part?.ok===false)throw Error(part.error||'Backend kunde inte hämta matcherna.');
-   allRows.push(...arrFrom(part,['response','fixtures','data']));allErrors.push(...(part.sourceErrors||[]));d=part;
-  }
-  d.response=allRows;d.sourceErrors=allErrors;
+   if(part?.ok===false)throw Error(part.error||'Backend kunde inte hämta matcherna för '+day+'.');
+   return part;
+  }));
+  const allRows=parts.flatMap(part=>arrFrom(part,['response','fixtures','data']));
+  const allErrors=[...new Set(parts.flatMap(part=>part.sourceErrors||[]))];
   const uniqueRows=new Map();
   for(const match of allRows){
    const key=String(match?.id||match?.fixture?.id||[match?.home||match?.teams?.home?.name,match?.away||match?.teams?.away?.name,match?.date||match?.fixture?.date].join('|'));
    if(!uniqueRows.has(key))uniqueRows.set(key,match);
   }
   const rows=[...uniqueRows.values()];
-  const dayKey=x=>{if(!x)return '';const dt=new Date(x);return Number.isNaN(dt.getTime())?'':dt.toLocaleDateString('sv-SE')};
+  const dayKey=x=>{if(!x)return '';const dt=new Date(x);return Number.isNaN(dt.getTime())?'':new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Stockholm',year:'numeric',month:'2-digit',day:'2-digit'}).format(dt)};
   trackFootballHistory(rows);
-  state.football=rows.filter(m=>dayKey(m.date||m.fixture?.date)===date);
+  state.football=rows.filter(m=>selectedDays.has(dayKey(m.date||m.fixture?.date)));
   state.calc+=state.football.length;
   renderFootball();
+  const totalOdds=state.football.filter(m=>Array.isArray(m.oddsProviders)&&m.oddsProviders.some(o=>o?.decimal?.home&&o?.decimal?.draw&&o?.decimal?.away)).length;
+  const totalModel=state.football.filter(m=>m.model&&[m.model.home,m.model.draw,m.model.away].every(v=>Number.isFinite(Number(v)))).length;
   if(!state.football.length){
-   const diag=d.oddsDiagnostics?'<br>Oddsstatus: '+esc(JSON.stringify(d.oddsDiagnostics)):'';
-   const src=(d.sourceErrors||[]).length?'<br>Datakällor: '+esc(d.sourceErrors.join(' · ')):'';
-   list.innerHTML='<div class="empty">Inga matcher hittades för '+esc(date)+'. Hämtade totalt '+rows.length+' matcher från '+esc(d.source||'datakällan')+'.'+diag+src+'<br>Prova att välja ett annat datum eller Alla fem stora ligor.</div>';
-  } else if(d.sourceErrors?.length){
-   list.insertAdjacentHTML('afterbegin','<div class="notice">Vissa ligor kunde inte hämtas: '+esc(d.sourceErrors.join(' · '))+'</div>');
+   const source=parts.map(p=>p.source).filter(Boolean).join(', ');
+   list.innerHTML='<div class="empty">Inga matcher hittades mellan '+date+' och '+[...selectedDays].at(-1)+'. Kontrollerade '+queryDates.length+' kalenderdatum'+(source?' via '+esc([...new Set(parts.map(p=>p.source).filter(Boolean))].join(', ')):'')+'.'+(allErrors.length?'<br>Datakällor: '+esc(allErrors.join(' · ')):'')+'<br>Prova ett annat datum eller välj en annan turnering.</div>';
+  }else{
+   const status='<div class="notice">Visar '+state.football.length+' matcher · '+totalModel+' med modellanalys · '+totalOdds+' med kompletta odds · '+days+' matchdagar.'+(allErrors.length?'<br>Vissa datakällor svarade inte: '+esc(allErrors.join(' · ')):'')+'</div>';
+   list.insertAdjacentHTML('afterbegin',status);
   }
-  return d;
+  return {ok:true,response:state.football,sourceErrors:allErrors,days};
  }catch(e){
   list.innerHTML='<div class="empty">Kunde inte hämta matcherna: '+esc(e.message||e)+'. Kontrollera anslutningen och försök igen.</div>';
   throw e;
@@ -1799,7 +1805,7 @@ renderFootball=function(){renderFootballBase();renderTopPicks()};
  else mountCouponCommandCenter();
 })();
 
-// BetAnalytikern AI 25.0 — release hardening and live data health.
+// BetAnalytikern AI 25.8 — multi-day football analysis and local date handling.
 (function installV25Health(){
  const header=document.querySelector('.top');
  if(!header||document.getElementById('v25Health'))return;
