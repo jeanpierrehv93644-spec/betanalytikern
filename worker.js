@@ -487,8 +487,10 @@ export default {async fetch(request,env){
   return json({ok:true,checkedAt:new Date().toISOString(),injuries:{home:home?{...home,unavailable:false}:{unavailable:true,players:[]},away:away?{...away,unavailable:false,players:[]}: {unavailable:true,players:[]}},lineups:match.lineups||{status:"unavailable",teams:[],source:"ESPN"}});
  }
  if(u.pathname==="/football/live"){
-  const requested=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
+  const rawRequested=String(u.searchParams.get("date")||new Date().toISOString().slice(0,10)).trim();
+  const requested=rawRequested.slice(0,10);
+  const parsedRequested=new Date(requested+"T00:00:00Z");
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(requested)||!Number.isFinite(parsedRequested.getTime())||parsedRequested.toISOString().slice(0,10)!==requested)return json({ok:false,error:"Ogiltigt datum. Välj ett datum i datumfältet."},400);
   const league=(u.searchParams.get("league")||"all").toLowerCase();
   const keys=league==="all"?[...CORE_ODDS_LEAGUES]:[league];
   if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
