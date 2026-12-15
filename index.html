@@ -662,7 +662,7 @@ button,button *,summary,[role="button"]{pointer-events:auto!important;touch-acti
 .v13-prob-note{display:block;margin-top:8px;color:#82968d;font-size:8px;line-height:1.45}
 @media(max-width:760px){.v13-prob{padding:10px}.v13-prob-cell>div:first-child strong{font-size:14px}.v13-prob-head span{font-size:7px}}
 
-/* 16.2 stricter bookmaker consensus and model confidence gates: show only the shortlist until the user expands it. */
+/* 16.2 stricter bookmaker consensus, model confidence gates and transparent coupon reasons: show only the shortlist until the user expands it. */
 .v14-fixture{margin:7px 0!important;padding:9px!important;border-radius:13px!important}
 .v14-fixture-league{display:flex;justify-content:space-between;gap:8px;margin:0 2px 5px!important;font-size:9px!important;line-height:1.25!important}
 .v14-fixture-main{min-height:54px!important;padding:8px 10px!important;gap:8px!important;border-radius:10px!important}
@@ -938,9 +938,9 @@ function renderAiCouponCandidates(){
  const status=$('v15FixtureStatus'),pending=$('v15UnmodelledMatches');
  if(!count||!highNode||!safeNode||!highBtn||!safeBtn)return;
  const fixtures=liveBoard.upcoming||[],high=aiCouponCandidates('value'),safe=aiCouponCandidates('safe'),highPicks=high.slice(0,3),safePicks=safe.slice(0,3);
- count.textContent=fixtures.length+' MATCHER · '+high.length+' GODKÄNDA HÖGODDSVAL · '+safe.length+' GODKÄNDA FAVORITER';
+ count.textContent=fixtures.length+' MATCHER · '+high.length+' GODKÄNDA HÖGODDSVAL · '+safe.length+' GODKÄNDA FAVORITER · KRÄVER 3 FÄRSKA SPELBOLAG';
  if(status){const sourceErrors=liveBoard.sourceErrors?.length?' · KÄLLFEL: '+liveBoard.sourceErrors.join(' / '):'';const oddsMissing=!fixtures.some(m=>(m.oddsProviders||[]).length);const oddsNote=oddsMissing?(String(liveBoard.source||'').includes('The Odds API')?' Ingen bookmakerodds matchade de hämtade matcherna.':' Odds saknas – kontrollera ODDS_API_KEY i Cloudflare.') :'';status.textContent=liveBoard.error?'KÄLLFEL: '+liveBoard.error:fixtures.length+' kommande matcher hämtade · '+fixtures.filter(m=>m.model).length+' med modell · '+fixtures.filter(m=>(m.oddsProviders||[]).length).length+' med odds.'+(fixtures.length&&!fixtures.some(m=>m.model)?' Kontrollera ESPN:s historiska matchdata.':'')+oddsNote+sourceErrors;}
- const card=(p,i)=>`<div class="v13-ai-candidate"><span class="v13-ai-rank">${i+1}</span><div class="v13-ai-details"><b>${esc(p.home)} – ${esc(p.away)}</b><small>${esc(p.league)} · ${p.date?new Date(p.date).toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Tid saknas'}</small><strong>${esc(p.pick)} · odds ${p.odd==null?'SAKNAS':p.odd.toFixed(2)} · ${p.source==='market'?'marknad':'modell'} ${p.prob.toFixed(1)}%</strong><small>${p.edge==null?'Marknadsjämförelse saknas':'Edge '+(p.edge>=0?'+':'')+(p.edge*100).toFixed(1)+' pp'} · ${p.ev==null?'EV ej beräknat':'EV '+(p.ev>=0?'+':'')+(p.ev*100).toFixed(1)+'%'} · ${p.games} matcher/lag · ${p.providers?.length||0} spelbolag</small><small>${p.provisional?'PRELIMINÄRT URVAL – odds saknas eller når inte strategins oddsgräns.':'Bästa odds hos: '+esc((p.bookmakers||[]).join(', ')||'—')}</small><details><summary>Visa alla tillgängliga odds</summary>${(p.providers||[]).map(o=>`<small>${esc(o.name)}: 1 ${Number(o.home).toFixed(2)} · X ${Number(o.draw).toFixed(2)} · 2 ${Number(o.away).toFixed(2)}</small>`).join('')||'<small>Ingen oddsnotering har hämtats.</small>'}</details></div></div>`;
+ const card=(p,i)=>`<div class="v13-ai-candidate"><span class="v13-ai-rank">${i+1}</span><div class="v13-ai-details"><b>${esc(p.home)} – ${esc(p.away)}</b><small>${esc(p.league)} · ${p.date?new Date(p.date).toLocaleString('sv-SE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Tid saknas'}</small><strong>${esc(p.pick)} · odds ${p.odd==null?'SAKNAS':p.odd.toFixed(2)} · ${p.source==='market+model'?'marknad + modell':p.source==='market'?'marknad':'modell'} ${p.prob.toFixed(1)}%</strong><small>${p.edge==null?'Marknadsjämförelse saknas':'Edge '+(p.edge>=0?'+':'')+(p.edge*100).toFixed(1)+' pp'} · ${p.ev==null?'EV ej beräknat':'EV '+(p.ev>=0?'+':'')+(p.ev*100).toFixed(1)+'%'} · ${p.games} matcher/lag · ${p.providers?.length||0} spelbolag · marknadsfavorit ${p.marketFavorite} (${p.marketFavoriteProbability.toFixed(1)}%)</small><small>${p.provisional?'PRELIMINÄRT URVAL – odds saknas eller når inte strategins oddsgräns.':'Bästa odds hos: '+esc((p.bookmakers||[]).join(', ')||'—')}</small><details><summary>Visa alla tillgängliga odds</summary>${(p.providers||[]).map(o=>`<small>${esc(o.name)}: 1 ${Number(o.home).toFixed(2)} · X ${Number(o.draw).toFixed(2)} · 2 ${Number(o.away).toFixed(2)}</small>`).join('')||'<small>Ingen oddsnotering har hämtats.</small>'}</details></div></div>`;
  highBtn.disabled=false;highBtn.textContent=highPicks.length?'BYGG HÖGRE ODDS · '+highPicks.length+' MATCHER':'INGA GODKÄNDA HÖGODDSVAL';
  safeBtn.disabled=false;safeBtn.textContent=safePicks.length?'BYGG FAVORITKUPONG · '+safePicks.length+' MATCHER':'INGA GODKÄNDA FAVORITVAL';
  highNode.innerHTML=highPicks.length?highPicks.map(card).join(''):'<div class="empty">Inga kvalificerade högoddsval just nu. Matcherna finns kvar i matchlistan nedan.</div>';
@@ -974,7 +974,7 @@ function updateSavedCouponButtons(){
 }
 function aiCouponFailureMessage(profile){
  const fixtures=Array.isArray(liveBoard.upcoming)?liveBoard.upcoming:[];
- const modeled=fixtures.filter(m=>m?.model&&Number(m.model.homeGames)>=5&&Number(m.model.awayGames)>=5);
+ const modeled=fixtures.filter(m=>m?.model&&Number(m.model.homeGames)>=6&&Number(m.model.awayGames)>=6);
  const freshOdds=fixtures.filter(m=>(Array.isArray(m.oddsProviders)?m.oddsProviders:[]).some(o=>{
   const v=[Number(o?.decimal?.home),Number(o?.decimal?.draw),Number(o?.decimal?.away)];
   const age=o?.lastUpdate?(Date.now()-Date.parse(o.lastUpdate))/60000:Infinity;
