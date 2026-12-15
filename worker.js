@@ -62,7 +62,16 @@ async function fetchLeagueStandings(league){
  walk(d);
  const valid=rows.filter(r=>r.id&&Number.isFinite(r.pointsPerGame));
  const average=valid.length?valid.reduce((sum,r)=>sum+r.pointsPerGame,0)/valid.length:1.35;
- const data=valid.length?{rows:valid,byTeam:Object.fromEntries(valid.map(r=>[r.id,r])),averagePointsPerGame:average,source:"ESPN league standings",checkedAt:new Date().toISOString()}:null;
+ const gdRows=valid.filter(r=>Number.isFinite(r.goalDifference)&&r.games>0);
+ const averageGdPerGame=gdRows.length?gdRows.reduce((sum,r)=>sum+r.goalDifference/r.games,0)/gdRows.length:0;
+ // Composite season-strength index: points per game is primary, with goal
+ // difference per game as a smaller signal. Normalize to the league average.
+ const enriched=valid.map(r=>{
+  const gdpg=Number.isFinite(r.goalDifference)&&r.games>0?r.goalDifference/r.games:averageGdPerGame;
+  const score=(r.pointsPerGame-average)+.12*(gdpg-averageGdPerGame);
+  return {...r,goalDifferencePerGame:+gdpg.toFixed(3),strengthScore:+score.toFixed(3),strengthIndex:Math.round(100+score*18)};
+ });
+ const data=enriched.length?{rows:enriched,byTeam:Object.fromEntries(enriched.map(r=>[r.id,r])),averagePointsPerGame:average,averageGdPerGame,source:"ESPN league standings (PPG + goal difference per game)",checkedAt:new Date().toISOString()}:null;
  standingsCache.set(league,{at:Date.now(),data});return data;
 }
 async function teamForm(league,id){
@@ -98,9 +107,12 @@ function adjustForOpponentStrength(team,standings){
  const average=standings?.averagePointsPerGame||1.35;
  const last=team.last.map(g=>{
   const opponent=standings?.byTeam?.[String(g.opponentId)];
-  const ppg=opponent?.pointsPerGame;
-  const factor=Number.isFinite(ppg)?Math.max(.85,Math.min(1.15,1+(ppg-average)*.10)):1;
-  return {...g,adjGf:g.gf*factor,adjGa:g.ga/factor,opponentRank:opponent?.rank??null,opponentPPG:Number.isFinite(ppg)?ppg:null,strengthFactor:factor};
+  const ppg=opponent?.pointsPerGame,gdpg=opponent?.goalDifferencePerGame;
+  const ppgDelta=Number.isFinite(ppg)?ppg-average:0;
+  const gdDelta=Number.isFinite(gdpg)?gdpg-(standings?.averageGdPerGame||0):0;
+  const strengthDelta=ppgDelta+.12*gdDelta;
+  const factor=Math.max(.88,Math.min(1.12,1+strengthDelta*.085));
+  return {...g,adjGf:g.gf*factor,adjGa:g.ga/factor,opponentRank:opponent?.rank??null,opponentPPG:Number.isFinite(ppg)?ppg:null,opponentStrengthIndex:opponent?.strengthIndex??null,strengthFactor:factor};
  });
  return {...team,last,opponentAdjustedGames:last.filter(g=>g.strengthFactor!==1).length,tableRank:standings?.byTeam?.[String(team.teamId)]?.rank??null};
 }
@@ -110,7 +122,12 @@ function modelFromForm(home,away,standings){
  const hAllGF=weightedRate(h.last,"adjGf"),hAllGA=weightedRate(h.last,"adjGa"),aAllGF=weightedRate(a.last,"adjGf"),aAllGA=weightedRate(a.last,"adjGa");
  const hGF=splitRate(h,true,"adjGf",{value:hAllGF}),hGA=splitRate(h,true,"adjGa",{value:hAllGA});
  const aGF=splitRate(a,false,"adjGf",{value:aAllGF}),aGA=splitRate(a,false,"adjGa",{value:aAllGA});
- const lh=Math.max(.15,Math.min(3.8,1.42*(hGF.value/1.30)*(aGA.value/1.30))),la=Math.max(.15,Math.min(3.8,1.12*(aGF.value/1.30)*(hGA.value/1.30)));
+ const homeStanding=standings?.byTeam?.[String(home.teamId)],awayStanding=standings?.byTeam?.[String(away.teamId)];
+ const teamStrengthDelta=homeStanding&&awayStanding?Number(homeStanding.strengthScore||0)-Number(awayStanding.strengthScore||0):0;
+ // Season-long team quality nudges the goal rates without overpowering recent
+ // home/away performance. Clamp prevents table noise from dominating the model.
+ const strengthMultiplier=Math.max(.88,Math.min(1.12,Math.exp(teamStrengthDelta*.055)));
+ const lh=Math.max(.15,Math.min(3.8,1.42*(hGF.value/1.30)*(aGA.value/1.30)*strengthMultiplier)),la=Math.max(.15,Math.min(3.8,1.12*(aGF.value/1.30)*(hGA.value/1.30)/strengthMultiplier));
  const hp=Array.from({length:10},(_,i)=>poisson(lh,i)),ap=Array.from({length:10},(_,i)=>poisson(la,i));let p1=0,px=0,p2=0;
  for(let i=0;i<10;i++)for(let j=0;j<10;j++){const p=hp[i]*ap[j];if(i>j)p1+=p;else if(i===j)px+=p;else p2+=p}
  const total=p1+px+p2,homeP=p1/total,drawP=px/total,awayP=p2/total;
@@ -121,7 +138,7 @@ function modelFromForm(home,away,standings){
  if(hGA.value<aGA.value)reasons.push("Hemmalaget släpper in färre mål i sitt relevanta urval.");else if(aGA.value<hGA.value)reasons.push("Bortalaget släpper in färre mål i sitt relevanta urval.");
  reasons.push("Hemmaplansfaktorn ingår i beräkningen av förväntade mål.");
  const margin=Math.max(homeP,drawP,awayP),sample=Math.min(home.games,away.games),confidence=sample<5?"Lågt underlag – preliminär modell":margin>=.58?"Relativt tydlig modellfavorit":margin>=.45?"Måttlig modellfördel":"Öppet utfall – ingen tydlig modellfavorit";
- return {home:Math.round(homeP*1000)/10,draw:Math.round(drawP*1000)/10,away:Math.round(awayP*1000)/10,lambdaHome:+lh.toFixed(2),lambdaAway:+la.toFixed(2),method:"Viktad Poisson med hemma-/bortasplit och justering för motståndarnas tabellstyrka",confidence,homeGames:home.games,awayGames:away.games,sampleQuality:sample<5?"low":"normal",homeForm:home.form,awayForm:away.form,homeVenueGames:hGF.n,awayVenueGames:aGF.n,homeVenueSplit:hGF.usedVenue,awayVenueSplit:aGF.usedVenue,homeGoalsFor:+hGF.value.toFixed(2),homeGoalsAgainst:+hGA.value.toFixed(2),awayGoalsFor:+aGF.value.toFixed(2),awayGoalsAgainst:+aGA.value.toFixed(2),homeTable:standings?.byTeam?.[String(home.teamId)]||null,awayTable:standings?.byTeam?.[String(away.teamId)]||null,homeOpponentAdjustedGames:h.opponentAdjustedGames||0,awayOpponentAdjustedGames:a.opponentAdjustedGames||0,tableStrengthApplied:(h.opponentAdjustedGames+a.opponentAdjustedGames)>=3,opponentAdjustedGamesTotal:(h.opponentAdjustedGames+a.opponentAdjustedGames),reasons:[...reasons,(h.opponentAdjustedGames+a.opponentAdjustedGames)>=3?"Målresultat har justerats efter motståndarnas poäng per match i aktuell ligatabell.":"För få av de senaste motståndarna kunde matchas mot ligatabellen – tabelljusteringen är otillräcklig."],limitations:["xG-data finns inte verifierad i denna datakälla och ingår inte.","Startelvor, skador, avstängningar och väder ingår inte i grundmodellen.","Tabellposition och poäng per match är en grov styrkeindikator, inte en fullständig lagstyrkemodell.","Sannolikheterna är inte historiskt kalibrerade som garanterade spelchanser."]};
+ return {home:Math.round(homeP*1000)/10,draw:Math.round(drawP*1000)/10,away:Math.round(awayP*1000)/10,lambdaHome:+lh.toFixed(2),lambdaAway:+la.toFixed(2),method:"Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",confidence,homeGames:home.games,awayGames:away.games,sampleQuality:sample<5?"low":"normal",homeForm:home.form,awayForm:away.form,homeVenueGames:hGF.n,awayVenueGames:aGF.n,homeVenueSplit:hGF.usedVenue,awayVenueSplit:aGF.usedVenue,homeGoalsFor:+hGF.value.toFixed(2),homeGoalsAgainst:+hGA.value.toFixed(2),awayGoalsFor:+aGF.value.toFixed(2),awayGoalsAgainst:+aGA.value.toFixed(2),homeTable:homeStanding||null,awayTable:awayStanding||null,teamStrengthDelta:+teamStrengthDelta.toFixed(3),strengthMultiplier:+strengthMultiplier.toFixed(3),homeOpponentAdjustedGames:h.opponentAdjustedGames||0,awayOpponentAdjustedGames:a.opponentAdjustedGames||0,tableStrengthApplied:(h.opponentAdjustedGames+a.opponentAdjustedGames)>=3,opponentAdjustedGamesTotal:(h.opponentAdjustedGames+a.opponentAdjustedGames),reasons:[...reasons,(h.opponentAdjustedGames+a.opponentAdjustedGames)>=3?"Målresultat har justerats efter motståndarnas poäng per match i aktuell ligatabell.":"För få av de senaste motståndarna kunde matchas mot ligatabellen – tabelljusteringen är otillräcklig."],limitations:["xG-data finns inte verifierad i denna datakälla och ingår inte.","Startelvor, skador, avstängningar och väder ingår inte i grundmodellen.","Lagstyrka bygger på poäng per match och målskillnad per match; det är en proxy, inte en fullständig Elo- eller xG-modell.","Sannolikheterna är inte historiskt kalibrerade som garanterade spelchanser."]};
 }
 const injuryCache=new Map();
 async function teamInjuries(league,id){
@@ -451,7 +468,7 @@ export default {async fetch(request,env){
   roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
   principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
  });
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.4",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.5",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/match-details"){
   const league=u.searchParams.get("league"),id=u.searchParams.get("id"),homeTeamId=u.searchParams.get("homeTeamId"),awayTeamId=u.searchParams.get("awayTeamId"),date=u.searchParams.get("date");
