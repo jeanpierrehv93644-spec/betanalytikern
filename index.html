@@ -1763,7 +1763,7 @@ renderFootball=function(){renderFootballBase();renderTopPicks()};
    try{
     const date=new Date().toISOString().slice(0,10),f=await request('/football/live?date='+date+'&days=3'),up=Array.isArray(f.upcoming)?f.upcoming:[];
     add('Fotbollsdata',true,up.length+' kommande matcher · '+(Array.isArray(f.live)?f.live.length:0)+' live · '+(f.sourceErrors||[]).length+' källfel.');
-    const odds=Number(f.oddsCount)||up.filter(m=>m.oddsAvailable).length,d=f.oddsDiagnostics||{},detail=d.errors?.length?d.errors.map(x=>x.error).join('; '):d.eventCount===0?'Oddsleverantören returnerade 0 evenemang.':d.matchedEvents===0?'Odds hämtades men kunde inte matchas mot matchlistan.':d.matchedEvents+' matcher matchade.';
+    const odds=Number(f.oddsCount)||up.filter(m=>m.oddsAvailable).length,d=f.oddsDiagnostics||{},detail=!f.oddsDiagnostics?'Detaljerad oddsdiagnostik saknas i publicerad backend. Publicera Worker-version 25.2 för att se API-fel och matchningsresultat.':d.errors?.length?d.errors.map(x=>x.error).join('; '):Number(d.eventCount)===0?'Oddsleverantören returnerade 0 evenemang.':Number(d.matchedEvents)===0?'Odds hämtades men kunde inte matchas mot matchlistan.':d.matchedEvents+' matcher matchade.';
     add('Bookmakerodds',odds>0,odds+' matcher med odds. '+detail);
    }catch(e){add('Fotbollsdata och odds',false,e.name==='AbortError'?'Timeout efter 15 sekunder.':e.message);}
    try{const t=await request('/trotting/games?days=3');add('Travdata',true,(Number(t.count)||0)+' omgångar hittades · källa '+(t.source||'okänd')+'.');}
