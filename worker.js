@@ -327,13 +327,15 @@ async function attachApiFootballOdds(matches,apiKey){
     const market=(b.bets||[]).find(x=>/match winner|1x2|full.?time result/i.test(String(x.name||"")));
     if(!market)return null;
     const values=market.values||[];
-    return {provider:b.name||"API-Football bookmaker",format:"decimal",lastUpdate:fixture.date||null,decimal:{home:apiFootballOutcome(values,home),draw:apiFootballOutcome(values,"",true),away:apiFootballOutcome(values,away)}};
+    return {provider:b.name||"API-Football bookmaker",format:"decimal",lastUpdate:item.update||null,decimal:{home:apiFootballOutcome(values,home),draw:apiFootballOutcome(values,"",true),away:apiFootballOutcome(values,away)}};
    }).filter(Boolean);
    if(!providers.length)continue;
    m.oddsProviders=providers;m.odds=providers[0];m.oddsAvailable=providers.some(p=>p.decimal.home&&p.decimal.draw&&p.decimal.away);
    providerRows+=providers.length;matchedEvents++;
-   m.oddsUpdatedAt=null;m.oddsAgeMinutes=null;
-   m.oddsStatus=m.oddsAvailable?"Kompletta 1–X–2-odds från API-Football. Leverantörens uppdateringstid saknas.":"Ofullständiga odds – minst ett utfall saknas.";
+   const updated=providers.map(p=>p.lastUpdate).filter(Boolean).map(x=>new Date(x)).filter(x=>Number.isFinite(x.getTime()));
+   m.oddsUpdatedAt=updated.length?new Date(Math.max(...updated.map(x=>x.getTime()))).toISOString():null;
+   m.oddsAgeMinutes=m.oddsUpdatedAt?Math.max(0,Math.round((Date.now()-new Date(m.oddsUpdatedAt).getTime())/60000)):null;
+   m.oddsStatus=!m.oddsAvailable?"Ofullständiga odds – minst ett utfall saknas.":m.oddsAgeMinutes===null?"Odds hämtade men leverantörens uppdateringstid saknas – kontrollera färskheten.":m.oddsAgeMinutes>360?"Odds äldre än sex timmar – används inte för kupongförslag.":"Kompletta odds hämtade och tidsstämplade.";
    m.oddsSource="API-Football";
   }
  }
@@ -572,7 +574,7 @@ export default {async fetch(request,env){
   roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
   principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
  });
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.11.0",footballSource:"ESPN fixtures + The Odds API / API-Football odds fallback",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.11.1",footballSource:"ESPN fixtures + The Odds API / API-Football odds fallback",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/match-details"){
   const league=u.searchParams.get("league"),id=u.searchParams.get("id"),homeTeamId=u.searchParams.get("homeTeamId"),awayTeamId=u.searchParams.get("awayTeamId"),date=u.searchParams.get("date");
