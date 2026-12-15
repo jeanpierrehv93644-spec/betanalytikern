@@ -14,6 +14,7 @@ async function getJson(url,headers={}){const r=await fetch(url,{headers:{Accept:
 const formCache=new Map();
 const standingsCache=new Map();
 const oddsCache=new Map();
+const liveRangeCache=new Map();
 const leagueFormCache=new Map();
 async function fetchTeamIds(league){const d=await getJson(API+league+"/teams"),teams=d.sports?.[0]?.leagues?.[0]?.teams||d.teams||[];return teams.map(x=>x.team||x).filter(t=>t.id&&t.displayName)}
 function formFromEvents(events,id){
@@ -480,17 +481,31 @@ export default {async fetch(request,env){
  }
  if(u.pathname==="/football/live"){
   const requested=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
-  const league=(u.searchParams.get("league")||"all").toLowerCase(),keys=league==="all"?Object.keys(LEAGUES):[league];
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
+  const league=(u.searchParams.get("league")||"all").toLowerCase();
+  const keys=league==="all"?[...CORE_ODDS_LEAGUES]:[league];
   if(keys.some(k=>!LEAGUES[k]))return json({ok:false,error:"Ogiltig liga."},400);
-  const results=await Promise.all(keys.map(async k=>{try{return await espnFixtures(k,requested,requested)}catch(e){return [{_sourceError:LEAGUES[k].name+": "+e.message}]}}));
-  const all=results.flat().filter(x=>!x._sourceError).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const daysRaw=Number(u.searchParams.get("days")||1),days=Number.isInteger(daysRaw)?Math.min(5,Math.max(1,daysRaw)):1;
+  const start=new Date(requested+"T00:00:00Z");
+  if(!Number.isFinite(start.getTime()))return json({ok:false,error:"Ogiltigt datum."},400);
+  const dates=Array.from({length:days},(_,i)=>{const d=new Date(start);d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10)});
+  const cacheKey=keys.slice().sort().join(",")+"|"+dates.join(",");
+  const cached=liveRangeCache.get(cacheKey);
+  if(cached&&Date.now()-cached.at<60000)return json({...cached.data,cache:"hit"});
+  const jobs=await Promise.all(dates.flatMap(date=>keys.map(async key=>{
+   try{return {date,key,matches:await espnFixtures(key,date,date),error:null}}
+   catch(e){return {date,key,matches:[],error:LEAGUES[key].name+": "+e.message}}
+  })));
+  const all=jobs.flatMap(x=>x.matches).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const live=all.filter(x=>x.state==="in"),upcoming=all.filter(x=>x.state==="pre");
   await enrich(upcoming,keys);
   if(env.ODDS_API_KEY)await attachOdds(upcoming,keys,env.ODDS_API_KEY);
-  const sourceErrors=results.flat().filter(x=>x._sourceError).map(x=>x._sourceError);
-  const modelledCount=upcoming.filter(m=>m.model).length,oddsCount=upcoming.filter(m=>m.oddsAvailable).length;
-  return json({ok:true,source:"ESPN"+(env.ODDS_API_KEY?" + The Odds API":""),updatedAt:new Date().toISOString(),dateFrom:requested,dateTo:requested,fixtureCount:all.length,modelledCount,oddsCount,live,upcoming,sourceErrors,leagueCounts:keys.map(k=>({league:LEAGUES[k].name,count:all.filter(m=>m.leagueCode===k).length,error:sourceErrors.find(x=>x.startsWith(LEAGUES[k].name+":"))||null}))});
+  else for(const m of upcoming)m.oddsStatus="Oddsleverantör ej ansluten. Lägg till ODDS_API_KEY i Cloudflare Worker Secrets.";
+  const sourceErrors=jobs.filter(x=>x.error).map(x=>x.error);
+  const data={ok:true,source:"ESPN"+(env.ODDS_API_KEY?" + The Odds API":""),updatedAt:new Date().toISOString(),dateFrom:dates[0],dateTo:dates[dates.length-1],days,fixtureCount:all.length,modelledCount:upcoming.filter(m=>m.model).length,oddsCount:upcoming.filter(m=>m.oddsAvailable).length,live,upcoming,sourceErrors,leagueCounts:keys.map(k=>({league:LEAGUES[k].name,count:all.filter(m=>m.leagueCode===k).length,error:sourceErrors.find(x=>x.startsWith(LEAGUES[k].name+":"))||null})),cache:"miss"};
+  liveRangeCache.set(cacheKey,{at:Date.now(),data});
+  if(liveRangeCache.size>30){const oldest=[...liveRangeCache.entries()].sort((a,b)=>a[1].at-b[1].at).slice(0,10);for(const [key] of oldest)liveRangeCache.delete(key);}
+  return json(data);
  }
 
  if(u.pathname==="/football/fixtures"){
