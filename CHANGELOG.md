@@ -1,3 +1,11 @@
+## 26.2 – Tre kupongstrategier direkt i Fotboll
+- Fotboll-fliken börjar nu med kupongcentret, före matchfilter och matchlista.
+- Alla tre strategier visas direkt: Försiktig, Balanserad och Offensiv.
+- Kupongkorten visar modellens förklaring, 1/X/2-fördelning, förväntade mål och oddsunderlag där det finns.
+- Aktiv kupong visas efter strategikorten; befintliga knappar och sparade kuponger behålls.
+- Backend begränsar den djupa formanalysen till sex kommande matcher och tar bort en dubbel reservhämtning per lag för att minska Cloudflare-subrequests.
+- Fel från externa datakällor visar nu värd och eventuellt felmeddelande i stället för enbart HTTP-status.
+
 ## 26.1 – Kupongen först och tydligare datakontroll
 - Startsidan visar kupongcentret direkt under varumärkesraden; den långa gamla hero-/statusdelen döljs.
 - Tog bort den gamla separata statusremsan som hade en felaktig referens till en odefinierad variabel.
