@@ -1262,9 +1262,9 @@ async function refreshLiveScoreboard(){
  const sequence=++liveRefreshSequence;
  const f=matchFilterValues(),liveMap=new Map(),upcomingMap=new Map(),errors=[],counts=new Map();
  try{
-  const total=Math.max(1,Math.min(5,Number(f.days)||3)),start=new Date(f.date+'T00:00:00Z');
-  const dates=Array.from({length:total},(_,offset)=>{const day=new Date(start);day.setUTCDate(day.getUTCDate()+offset);return day.toISOString().slice(0,10);});
-  const responses=await Promise.all(dates.map(async date=>api('/football/live?date='+encodeURIComponent(date)+'&league='+encodeURIComponent(f.league)+'&days=1')));
+  const total=Math.max(1,Math.min(5,Number(f.days)||3));
+  const response=await api('/football/live?date='+encodeURIComponent(f.date)+'&league='+encodeURIComponent(f.league)+'&days='+encodeURIComponent(total));
+  const responses=[response];
   if(sequence!==liveRefreshSequence)return;
   for(const d of responses){
    if(!d||d.ok===false)throw Error(d?.error||'Livescore saknas');
