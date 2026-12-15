@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 25.9 | AI Sports Lab</title>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 25.10 | AI Sports Lab</title>
 <style>
 :root{
  --bg:#080d14;--panel:#101925;--panel2:#142131;--panel3:#1a2a3c;
@@ -1600,11 +1600,17 @@ async function fetchFootball(){
   renderFootball();
   const totalOdds=state.football.filter(m=>Array.isArray(m.oddsProviders)&&m.oddsProviders.some(o=>o?.decimal?.home&&o?.decimal?.draw&&o?.decimal?.away)).length;
   const totalModel=state.football.filter(m=>m.model&&[m.model.home,m.model.draw,m.model.away].every(v=>Number.isFinite(Number(v)))).length;
+  const oddsChecks=parts.map(p=>p.oddsDiagnostics).filter(Boolean);
+  const oddsConfigured=oddsChecks.some(d=>d.configured===true);
+  const oddsEvents=oddsChecks.reduce((n,d)=>n+(Number(d.eventCount)||0),0);
+  const oddsMatched=oddsChecks.reduce((n,d)=>n+(Number(d.matchedEvents)||0),0);
+  const oddsErrors=[...new Set(oddsChecks.flatMap(d=>(d.errors||[]).map(e=>(e.league?e.league+': ':'')+(e.error||'Okänt oddsfel'))))];
+  const oddsIssue=!oddsChecks.length?'Backend skickade ingen oddsdiagnostik.':!oddsConfigured?(oddsChecks.find(d=>d.configured===false)?.error||'ODDS_API_KEY saknas i Cloudflare Worker Secrets.'):oddsErrors.length?'Oddsleverantören svarade med fel: '+oddsErrors.join(' · '):oddsEvents===0?'Odds API är anslutet men returnerade inga evenemang för de valda ligorna och datumen.':oddsMatched===0?'Odds hämtades ('+oddsEvents+' evenemang) men kunde inte matchas mot matchlistan. Kontrollera lag-/datumkopplingen.':totalOdds===0?'Odds-evenemang matchades ('+oddsMatched+') men saknar kompletta 1–X–2-priser.':'Oddsflödet fungerar: '+totalOdds+' matcher har kompletta odds.';
   if(!state.football.length){
    const source=parts.map(p=>p.source).filter(Boolean).join(', ');
    list.innerHTML='<div class="empty">Inga matcher hittades mellan '+date+' och '+[...selectedDays].at(-1)+'. Kontrollerade '+queryDates.length+' kalenderdatum'+(source?' via '+esc([...new Set(parts.map(p=>p.source).filter(Boolean))].join(', ')):'')+'.'+(allErrors.length?'<br>Datakällor: '+esc(allErrors.join(' · ')):'')+'<br>Prova ett annat datum eller välj en annan turnering.</div>';
   }else{
-   const status='<div class="notice">Visar '+state.football.length+' matcher · '+totalModel+' med modellanalys · '+totalOdds+' med kompletta odds · '+days+' matchdagar.'+(allErrors.length?'<br>Vissa datakällor svarade inte: '+esc(allErrors.join(' · ')):'')+'</div>';
+   const status='<div class="notice">Visar '+state.football.length+' matcher · '+totalModel+' med modellanalys · '+totalOdds+' med kompletta odds · '+days+' matchdagar.<br><b>Oddsdiagnos:</b> '+esc(oddsIssue)+(allErrors.length?'<br>Matchdatakällor: '+esc(allErrors.join(' · ')):'')+'</div>';
    list.insertAdjacentHTML('afterbegin',status);
   }
   return {ok:true,response:state.football,sourceErrors:allErrors,days};
@@ -1822,7 +1828,7 @@ renderFootball=function(){renderFootballBase();renderTopPicks()};
  else mountCouponCommandCenter();
 })();
 
-// BetAnalytikern AI 25.9 — fresh market consensus and stricter value validation.
+// BetAnalytikern AI 25.10 — visible bookmaker odds diagnostics.
 (function installV25Health(){
  const header=document.querySelector('.top');
  if(!header||document.getElementById('v25Health'))return;
