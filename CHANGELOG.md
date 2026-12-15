@@ -1,5 +1,16 @@
 # BetAnalytikern AI — versionslogg
 
+## 25.8 – Fotbollsanalys över flera matchdagar
+- Fotbollsanalysen kan nu hämta 1, 3 eller 5 dagar framåt från valt startdatum.
+- Hämtningen inkluderar föregående UTC-kalenderdag för att fånga sena matcher på svensk lokal kväll.
+- Matcherna dedupliceras och filtreras efter svensk kalenderdag innan analys och kupongförslag.
+- Resultatytan visar antal matcher med modellanalys och kompletta bookmakerodds samt eventuella källfel.
+
+## 25.7 – Svenska datum och tidszoner
+- Frontendens standarddatum och systemkontroll använder svensk lokal kalenderdag.
+- Cloudflare Worker använder Europe/Stockholm för standarddatum, travkalender och historiskt backtest.
+- Detta minskar risken att match- och travsökningar hamnar på fel kalenderdag runt midnatt.
+
 ## 25.0 — samlad release
 - Ny kompakt datakvalitetspanel med antal kommande matcher, live-matcher, färska odds och modellanalyser.
 - Manuell uppdateringsknapp som använder samma livescore-/matchflöde som appen.
