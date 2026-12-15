@@ -347,16 +347,16 @@ async function attachAvailableOdds(matches,keys,env){
   primary=await attachOdds(matches,keys,env.ODDS_API_KEY);
   if(primary.matchedEvents>0)return primary;
   const quota=(primary.errors||[]).some(x=>/quota has been reached/i.test(x.error||""));
-  if(!quota&&!env.API_FOOTBALL_KEY)return primary;
+  if(!quota&&!env.API_FOOTBALL_KEY)return {...primary,fallbackConfigured:false};
  }
  if(env.API_FOOTBALL_KEY){
   const fallback=await attachApiFootballOdds(matches,env.API_FOOTBALL_KEY);
-  fallback.fallbackFrom=primary?.provider||null;
+  fallback.fallbackFrom=primary?.provider||null;fallback.fallbackConfigured=true;
   fallback.primaryErrors=primary?.errors||[];
   if(fallback.matchedEvents>0||!primary)return fallback;
   return {...fallback,errors:[...(fallback.errors||[]),...(primary.errors||[])]};
  }
- return primary||{configured:false,provider:null,eventCount:0,matchedEvents:0,providerRows:0,errors:[]};
+ return primary?{...primary,fallbackConfigured:false}:{configured:false,provider:null,eventCount:0,matchedEvents:0,providerRows:0,errors:[],fallbackConfigured:false};
 }
 const ATG="https://www.atg.se/services/racinginfo/v1/api/";
 const GAME_TYPES=new Set(["V85","V75","V86","V64","V65","V5","V4"]);
