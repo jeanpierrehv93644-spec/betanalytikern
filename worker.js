@@ -109,9 +109,9 @@ async function teamForm(league,id){
  formCache.set(key,{at:Date.now(),data});return data;
 }
 function poisson(l,k){let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p}
-function weightedRate(games,key){let total=0,weight=0;games.forEach((g,i)=>{const w=Math.pow(.86,i);total+=g[key]*w;weight+=w});return weight?total/weight:0}
+function weightedRate(games,key){const rows=Array.isArray(games)?games:[];let total=0,weight=0;rows.forEach((g,i)=>{const value=Number(g?.[key]);if(!Number.isFinite(value))return;const w=Math.pow(.86,i);total+=value*w;weight+=w});return weight?total/weight:0}
 function splitRate(team,venue,key,fallback){
- const sample=team.last.filter(g=>g.home===venue);
+ const sample=(Array.isArray(team?.last)?team.last:[]).filter(g=>g.home===venue);
  return {value:sample.length>=3?weightedRate(sample,key):fallback.value,n:sample.length,usedVenue:sample.length>=3};
 }
 function adjustForOpponentStrength(team,standings){
@@ -487,7 +487,7 @@ export default {async fetch(request,env){
   roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
   principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
  });
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.7",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.8",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/match-details"){
   const league=u.searchParams.get("league"),id=u.searchParams.get("id"),homeTeamId=u.searchParams.get("homeTeamId"),awayTeamId=u.searchParams.get("awayTeamId"),date=u.searchParams.get("date");
