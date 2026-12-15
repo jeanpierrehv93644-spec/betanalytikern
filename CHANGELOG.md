@@ -1,5 +1,11 @@
 # BetAnalytikern AI — versionslogg
 
+## 25.10 – Synlig felsökning av bookmakerodds
+- Fotbollsvyn visar nu oddsleverantörens faktiska diagnostik efter hämtning.
+- Skiljer på saknad API-nyckel, API-fel, inga evenemang, omatchade matcher och ofullständiga 1–X–2-priser.
+- Visar hur många odds-evenemang som hämtats och hur många som matchats mot ESPN-fixturerna.
+- Gör det möjligt att se om problemet ligger i Cloudflare-konfigurationen, oddsleverantören eller matchkopplingen utan att gissa.
+
 ## 25.9 – Skarpare kvalitetskrav för fotbollskupongen
 - Kupongbyggaren kan använda redan hämtade kommande matcher från livepanelen om matchanalysen ännu inte har körts separat.
 - Marknadssannolikheten räknas om enbart från kompletta odds med tidsstämpel, högst tre timmar gamla.
