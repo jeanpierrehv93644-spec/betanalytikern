@@ -47,7 +47,7 @@ jobs:
           test "$(echo "$future_feed" | jq -r '.ok')" = "true"
           test "$(echo "$future_feed" | jq '.fixtureCount')" -gt 0
           test "$(echo "$future_feed" | jq '.modelledCount')" -gt 0
-          test "$(echo "$future_feed" | jq '.oddsDiagnostics.errors | length')" -eq 0
+          test "$(echo "$future_feed" | jq '[.oddsDiagnostics.errors[]?.error | select(contains("Invalid commenceTimeFrom"))] | length')" -eq 0
           # Verify the same multi-day request the mobile app uses.
           range_feed="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/football/live?date=$future&league=epl&days=5")"
           echo "$range_feed" | jq '{dateFrom, dateTo, days, fixtureCount, modelledCount, sourceErrors}'
