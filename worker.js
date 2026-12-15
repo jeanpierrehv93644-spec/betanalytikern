@@ -231,7 +231,7 @@ async function attachLineups(matches){
  }));
 }
 function oddsTeamKey(value){
- let s=norm(value).replace(/^(fc|sc|sv|vfb|1fc|1f|ac|as|ss|afc|cf|rc|real|club)/,"").replace(/(fc|sc|sv)$/,"");
+ const s=norm(value).replace(/^(fc|sc|sv|vfb|1fc|1f|ac|as|ss|afc|cf|rc|real|club)/,"").replace(/(fc|sc|sv)$/,"");
  const aliases={"munchen":"munich","parissaintgermain":"psg","internazionale":"inter","manchesterunited":"manutd","manchestercity":"mancity"};
  return aliases[s]||s;
 }
@@ -239,17 +239,44 @@ function oddsTeamSimilarity(a,b){
  const x=oddsTeamKey(a),y=oddsTeamKey(b);if(!x||!y)return 0;if(x===y)return 1;
  const tokens=s=>s.match(/[a-z0-9]+/g)||[],xt=tokens(x),yt=tokens(y),overlap=xt.filter(t=>yt.includes(t)).length;
  return overlap/Math.max(xt.length,yt.length);
-}catch(e){return {league:key,events:[],error:String(e.message||e),cached:false}}}));
+}
+async function attachOdds(matches,keys,apiKey){
+ const byTeamDate=new Map();
+ for(const m of matches){if(!m.date)continue;byTeamDate.set(norm(m.home)+"|"+norm(m.away)+"|"+new Date(m.date).toISOString().slice(0,10),m);m.oddsStatus="Ingen matchande marknadsnotering hittades ännu.";}
+ const oddsKeys=keys.filter(key=>LEAGUES[key]?.oddsKey&&matches.some(m=>m.leagueCode===key)).sort((a,b)=>matches.filter(m=>m.leagueCode===b).length-matches.filter(m=>m.leagueCode===a).length);
+ const results=await Promise.all(oddsKeys.map(async key=>{try{
+  const l=LEAGUES[key],times=matches.filter(m=>m.leagueCode===key&&m.date).map(m=>new Date(m.date).getTime()).filter(Number.isFinite);
+  const from=times.length?new Date(Math.min(...times)-6*3600000):new Date(),to=times.length?new Date(Math.max(...times)+30*3600000):new Date(Date.now()+5*86400000);
+  const cacheKey=key+"|"+from.toISOString().slice(0,10)+"|"+to.toISOString().slice(0,10),cached=oddsCache.get(cacheKey);
+  if(cached&&Date.now()-cached.at<2*60*1000)return {league:key,events:cached.events,error:null,cached:true};
+  const params=new URLSearchParams({regions:"eu",markets:"h2h",oddsFormat:"decimal",commenceTimeFrom:from.toISOString(),commenceTimeTo:to.toISOString()}),url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?"+params.toString();
+  const raw=await getJson(url,{"x-api-key":apiKey}),events=Array.isArray(raw)?raw:[];
+  oddsCache.set(cacheKey,{at:Date.now(),events});return {league:key,events,error:null,cached:false};
+ }catch(e){return {league:key,events:[],error:String(e.message||e),cached:false}}}));
  let matchedEvents=0,providerRows=0;
  for(const result of results){if(result.error)continue;for(const e of result.events){
   if(!e.commence_time)continue;const dt=new Date(e.commence_time);if(!Number.isFinite(dt.getTime()))continue;
   let m=byTeamDate.get(norm(e.home_team)+"|"+norm(e.away_team)+"|"+dt.toISOString().slice(0,10));
-  if(!m){const candidates=matches.filter(x=>x.leagueCode===result.league&&Math.abs(new Date(x.date).getTime()-dt.getTime())<=36*3600000).map(x=>({match:x,home:oddsTeamSimilarity(x.home,e.home_team),away:oddsTeamSimilarity(x.away,e.away_team)})).filter(x=>x.home>=.8&&x.away>=.8).sort((a,b)=>(b.home+b.away)-(a.home+a.away));if(candidates.length===1)m=candidates[0].match;else if(candidates.length>1&&(candidates[0].home+candidates[0].away)-(candidates[1].home+candidates[1].away)>=.35)m=candidates[0].match;}
+  if(!m){
+   const candidates=matches.filter(x=>x.leagueCode===result.league&&Math.abs(new Date(x.date).getTime()-dt.getTime())<=36*3600000)
+    .map(x=>({match:x,home:oddsTeamSimilarity(x.home,e.home_team),away:oddsTeamSimilarity(x.away,e.away_team)}))
+    .filter(x=>x.home>=.8&&x.away>=.8).sort((a,b)=>(b.home+b.away)-(a.home+a.away));
+   if(candidates.length===1)m=candidates[0].match;
+   else if(candidates.length>1&&(candidates[0].home+candidates[0].away)-(candidates[1].home+candidates[1].away)>=.35)m=candidates[0].match;
+  }
   if(!m)continue;
-  const providers=(e.bookmakers||[]).map(b=>{const market=(b.markets||[]).find(x=>x.key==="h2h");if(!market)return null;const find=n=>market.outcomes?.find(o=>String(o.name).toLowerCase()===String(n).toLowerCase())?.price??null;return {provider:b.title||b.key,format:"decimal",lastUpdate:market.last_update||b.last_update||null,decimal:{home:find(e.home_team),draw:find("Draw"),away:find(e.away_team)}}}).filter(Boolean);
-  if(!providers.length)continue;m.oddsProviders=providers;m.odds=providers[0];m.oddsAvailable=providers.some(p=>p.decimal.home&&p.decimal.draw&&p.decimal.away);providerRows+=providers.length;matchedEvents++;
-  const updates=providers.map(p=>p.lastUpdate).filter(Boolean).map(x=>new Date(x)).filter(x=>Number.isFinite(x.getTime()));m.oddsUpdatedAt=updates.length?new Date(Math.max(...updates.map(x=>x.getTime()))).toISOString():null;m.oddsAgeMinutes=m.oddsUpdatedAt?Math.max(0,Math.round((Date.now()-new Date(m.oddsUpdatedAt).getTime())/60000)):null;
-  m.oddsStatus=!m.oddsAvailable?"Ofullständiga odds – minst ett utfall saknas.":m.oddsAgeMinutes===null?"Odds hämtade men uppdateringstid saknas.":m.oddsAgeMinutes>360?"Odds äldre än sex timmar – används inte för kupongförslag.":"Kompletta odds hämtade och tidsstämplade.";m.oddsSource="The Odds API";
+  const providers=(e.bookmakers||[]).map(b=>{
+   const market=(b.markets||[]).find(x=>x.key==="h2h");if(!market)return null;
+   const find=n=>market.outcomes?.find(o=>String(o.name).toLowerCase()===String(n).toLowerCase())?.price??null;
+   return {provider:b.title||b.key,format:"decimal",lastUpdate:market.last_update||b.last_update||null,decimal:{home:find(e.home_team),draw:find("Draw"),away:find(e.away_team)}};
+  }).filter(Boolean);
+  if(!providers.length)continue;
+  m.oddsProviders=providers;m.odds=providers[0];m.oddsAvailable=providers.some(p=>p.decimal.home&&p.decimal.draw&&p.decimal.away);providerRows+=providers.length;matchedEvents++;
+  const updates=providers.map(p=>p.lastUpdate).filter(Boolean).map(x=>new Date(x)).filter(x=>Number.isFinite(x.getTime()));
+  m.oddsUpdatedAt=updates.length?new Date(Math.max(...updates.map(x=>x.getTime()))).toISOString():null;
+  m.oddsAgeMinutes=m.oddsUpdatedAt?Math.max(0,Math.round((Date.now()-new Date(m.oddsUpdatedAt).getTime())/60000)):null;
+  m.oddsStatus=!m.oddsAvailable?"Ofullständiga odds – minst ett utfall saknas.":m.oddsAgeMinutes===null?"Odds hämtade men uppdateringstid saknas.":m.oddsAgeMinutes>360?"Odds äldre än sex timmar – används inte för kupongförslag.":"Kompletta odds hämtade och tidsstämplade.";
+  m.oddsSource="The Odds API";
  }}
  const errors=results.filter(x=>x.error).map(x=>({league:LEAGUES[x.league]?.name||x.league,error:x.error}));
  const diagnostics={configured:true,provider:"The Odds API",leagues:results.map(x=>({league:LEAGUES[x.league]?.name||x.league,events:x.events.length,error:x.error||null,cached:!!x.cached})),eventCount:results.reduce((n,x)=>n+x.events.length,0),matchedEvents,providerRows,errors};
