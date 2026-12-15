@@ -847,7 +847,7 @@ function renderAiCouponCandidates(){
 function setAiCoupon(picks,profile){
  if(!picks.length)return;
  couponPicks={};
- for(const p of picks)couponPicks[p.id]={id:p.id,home:p.home,away:p.away,league:p.league,pick:p.pick,prob:p.prob,probs:p.probs,index:p.index,odd:p.odd,bookmakers:p.bookmakers,providers:p.providers};
+ for(const p of picks)couponPicks[p.id]={id:p.id,home:p.home,away:p.away,league:p.league,pick:p.pick,prob:p.prob,probs:p.probs,index:p.index,odd:p.odd,bookmakers:p.bookmakers,providers:p.providers,source:p.source||'model'};
  activeCouponProfile=profile;localStorage.setItem('ba13ActiveProfile',profile);
  saveCoupon();paintCoupon();renderLiveScoreboard();updateSavedCouponButtons();
 }
@@ -885,8 +885,8 @@ document.addEventListener('click',e=>{
  const target=e.target instanceof Element?e.target:null;if(!target)return;
  const b=target.closest('#v13BuildHighCoupon,#v13BuildSafeCoupon,#v13LoadHighCoupon,#v13LoadSafeCoupon,#v13ClearCoupon,[data-remove-pick],[data-coupon-add],#v13ApplyFilters');
  if(!b)return;
- if(b.id==='v13BuildHighCoupon'){e.preventDefault();e.stopImmediatePropagation();buildAiCouponFromProfile('high');return;}
- if(b.id==='v13BuildSafeCoupon'){e.preventDefault();e.stopImmediatePropagation();buildAiCouponFromProfile('safe');return;}
+ if(b.id==='v13BuildHighCoupon'){e.preventDefault();e.stopImmediatePropagation();if(!buildAiCouponFromProfile('high')){const n=$('v13HighList');if(n)n.insertAdjacentHTML('beforeend','<div class="v13-ai-foot">Ingen kupong skapad: varken modellunderlag eller färska marknadsodds finns för matcherna just nu.</div>');}return;}
+ if(b.id==='v13BuildSafeCoupon'){e.preventDefault();e.stopImmediatePropagation();if(!buildAiCouponFromProfile('safe')){const n=$('v13SafeList');if(n)n.insertAdjacentHTML('beforeend','<div class="v13-ai-foot">Ingen kupong skapad: varken modellunderlag eller färska marknadsodds finns för matcherna just nu.</div>');}return;}
  if(b.id==='v13LoadHighCoupon'){e.preventDefault();e.stopImmediatePropagation();loadSavedAiCoupon('high');return;}
  if(b.id==='v13LoadSafeCoupon'){e.preventDefault();e.stopImmediatePropagation();loadSavedAiCoupon('safe');return;}
  if(b.id==='v13ClearCoupon'){e.preventDefault();e.stopImmediatePropagation();couponPicks={};saveCoupon();paintCoupon();renderLiveScoreboard();return;}
