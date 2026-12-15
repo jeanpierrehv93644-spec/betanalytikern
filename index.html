@@ -904,14 +904,20 @@ function matchFilterValues(){
  const days=$('v13MatchDays')?.value||'2';
  return {date,league,days};
 }
+let liveRefreshSequence=0;
 async function refreshLiveScoreboard(){
+ const sequence=++liveRefreshSequence;
  try{
   const f=matchFilterValues();
   const query='?date='+encodeURIComponent(f.date)+'&league='+encodeURIComponent(f.league)+'&days='+encodeURIComponent(f.days);
   const d=await api('/football/live'+query);
+  if(sequence!==liveRefreshSequence)return;
   if(!d||d.ok===false)throw Error(d?.error||'Livescore saknas');
   liveBoard={live:Array.isArray(d.live)?d.live:[],upcoming:Array.isArray(d.upcoming)?d.upcoming:[],updatedAt:d.updatedAt||new Date().toISOString(),error:null,sourceErrors:Array.isArray(d.sourceErrors)?d.sourceErrors:[],leagueCounts:Array.isArray(d.leagueCounts)?d.leagueCounts:[],filters:f};
- }catch(e){liveBoard={live:[],upcoming:[],updatedAt:null,error:e.message,sourceErrors:[],leagueCounts:[]};}
+ }catch(e){
+  if(sequence!==liveRefreshSequence)return;
+  liveBoard={...liveBoard,error:e.message||'Kunde inte uppdatera matchdata.'};
+ }
  renderLiveScoreboard();
 }
 const matchDateInput=$('v13MatchDate');
