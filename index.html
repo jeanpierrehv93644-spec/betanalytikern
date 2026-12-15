@@ -862,6 +862,15 @@ function renderAiCouponCandidates(){
  safeNode.innerHTML=safePicks.length?safePicks.map(card).join(''):'<div class="empty">Inga kvalificerade favoritval just nu. Matcherna finns kvar i matchlistan nedan.</div>';
  const unmodelled=fixtures.filter(m=>!m.model),reasons=[...new Set(unmodelled.map(m=>m.modelError||'Historiskt modellunderlag saknas.'))];
  if(pending)pending.innerHTML=unmodelled.length?'<div class="v13-ai-foot"><b>'+unmodelled.length+' matcher saknar modellunderlag</b>'+(reasons.length?'<small>Orsak: '+reasons.map(esc).join(' · ')+'</small>':'')+'</div>'+unmodelled.slice(0,12).map(m=>'<div class="v13-ai-candidate"><div class="v13-ai-details"><b>'+esc(m.home)+' – '+esc(m.away)+'</b><small>'+esc(m.league)+' · '+(m.date?new Date(m.date).toLocaleString('sv-SE'):'Tid saknas')+'</small></div></div>').join(''):'';
+ // Build a small automatic coupon only when the user has not already chosen one.
+ if(!Object.keys(couponPicks||{}).length){
+  const automatic=highPicks.length?highPicks:safePicks,profile=highPicks.length?'high':'safe';
+  if(automatic.length){
+   couponPicks={};
+   for(const p of automatic.slice(0,3))couponPicks[p.id]={id:p.id,home:p.home,away:p.away,league:p.league,pick:p.pick,prob:p.prob,probs:p.probs,index:p.index,odd:p.odd,bookmakers:p.bookmakers,providers:p.providers,source:'model'};
+   activeCouponProfile=profile;saveCoupon();paintCoupon();updateSavedCouponButtons();
+  }
+ }
 }
 function setAiCoupon(picks,profile){
  if(!picks.length)return;
