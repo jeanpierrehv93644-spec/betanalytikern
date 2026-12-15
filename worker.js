@@ -388,8 +388,16 @@ export default {async fetch(request,env){
   roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
   principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
  });
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"15.5",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"15.6",footballSource:"ESPN fixtures + optional The Odds API",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
+ if(u.pathname==="/football/match-details"){
+  const league=u.searchParams.get("league"),id=u.searchParams.get("id"),homeTeamId=u.searchParams.get("homeTeamId"),awayTeamId=u.searchParams.get("awayTeamId");
+  if(!LEAGUES[league]||!id||!homeTeamId||!awayTeamId)return json({ok:false,error:"Matchens liga eller lag-ID saknas."},400);
+  const formLeague=LEAGUES[league].formCode||LEAGUES[league].code;
+  const [home,away]=await Promise.all([teamInjuries(formLeague,String(homeTeamId)).catch(()=>null),teamInjuries(formLeague,String(awayTeamId)).catch(()=>null)]);
+  const match={id,leagueCode:league,homeTeamId,awayTeamId};await attachLineups([match]);
+  return json({ok:true,checkedAt:new Date().toISOString(),injuries:{home:home?{...home,unavailable:false}:{unavailable:true,players:[]},away:away?{...away,unavailable:false,players:[]}: {unavailable:true,players:[]}},lineups:match.lineups||{status:"unavailable",teams:[],source:"ESPN"}});
+ }
  if(u.pathname==="/football/live"){
   const requested=u.searchParams.get("date")||new Date().toISOString().slice(0,10);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(requested))return json({ok:false,error:"Datum måste anges YYYY-MM-DD."},400);
