@@ -359,9 +359,9 @@ function attachUserScreenshotOdds(matches){
   const hit=USER_SCREENSHOT_ODDS.find(x=>oddsTeamSimilarity(m.home,x.home)>=.65&&oddsTeamSimilarity(m.away,x.away)>=.65);
   if(!hit||m.oddsAvailable)continue;
   const decimal={home:hit.homeOdd,draw:hit.drawOdd,away:hit.awayOdd};
-  m.odds={provider:"Unibet (skärmbild)",format:"decimal",lastUpdate:null,decimal};
+  m.odds={provider:"Unibet (skärmbild)",format:"decimal",lastUpdate:"2026-12-15T18:46:00+01:00",decimal};
   m.oddsProviders=[m.odds];m.oddsAvailable=true;m.oddsSource="Unibet-skärmbild";
-  m.oddsUpdatedAt=null;m.oddsAgeMinutes=null;
+  m.oddsUpdatedAt=m.odds.lastUpdate;m.oddsAgeMinutes=Math.max(0,Math.round((Date.now()-Date.parse(m.odds.lastUpdate))/60000));
   m.oddsStatus="Tillfälliga odds manuellt avlästa från din Unibet-skärmbild 15 december. Inte liveverifierade.";
   matchedEvents++;
  }
@@ -600,7 +600,7 @@ export default {async fetch(request,env){
   roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
   principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
  });
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.11.6",footballSource:"ESPN fixtures + The Odds API / API-Football odds fallback",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",apiFootballOddsFallbackConfigured:Boolean(env.API_FOOTBALL_KEY),trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.11.7",footballSource:"ESPN fixtures + The Odds API / API-Football odds fallback",leagues:Object.keys(LEAGUES),odds:env.ODDS_API_KEY?"Aktiverat":"ODDS_API_KEY saknas i Worker Secrets",apiFootballOddsFallbackConfigured:Boolean(env.API_FOOTBALL_KEY),trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/match-details"){
   const league=u.searchParams.get("league"),id=u.searchParams.get("id"),homeTeamId=u.searchParams.get("homeTeamId"),awayTeamId=u.searchParams.get("awayTeamId"),date=u.searchParams.get("date");
@@ -636,7 +636,7 @@ export default {async fetch(request,env){
   if(screenshotOdds.matchedEvents){oddsDiagnostics.screenshotFallback=screenshotOdds;oddsDiagnostics.matchedEvents=(oddsDiagnostics.matchedEvents||0)+screenshotOdds.matchedEvents;}
   if(!env.ODDS_API_KEY&&!env.API_FOOTBALL_KEY)for(const m of upcoming)m.oddsStatus="Ingen oddsleverantör ansluten. Lägg till ODDS_API_KEY eller API_FOOTBALL_KEY i Cloudflare Worker Secrets.";
   const sourceErrors=jobs.filter(x=>x.error).map(x=>x.error);
-  const data={ok:true,source:"ESPN"+(oddsDiagnostics?.provider?" + "+oddsDiagnostics.provider:""),updatedAt:new Date().toISOString(),dateFrom:dates[0],dateTo:dates[dates.length-1],days,fixtureCount:all.length,modelledCount:upcoming.filter(m=>m.model).length,oddsCount:upcoming.filter(m=>m.oddsAvailable).length,oddsDiagnostics,live,upcoming,sourceErrors,leagueCounts:keys.map(k=>({league:LEAGUES[k].name,count:all.filter(m=>m.leagueCode===k).length,error:sourceErrors.find(x=>x.startsWith(LEAGUES[k].name+":"))||null})),cache:"miss"};
+  const data={ok:true,source:"ESPN"+(screenshotOdds.matchedEvents?" + Unibet-skärmbild (manuellt avlästa)":"")+(oddsDiagnostics?.provider?" + "+oddsDiagnostics.provider:""),updatedAt:new Date().toISOString(),dateFrom:dates[0],dateTo:dates[dates.length-1],days,fixtureCount:all.length,modelledCount:upcoming.filter(m=>m.model).length,oddsCount:upcoming.filter(m=>m.oddsAvailable).length,oddsDiagnostics,live,upcoming,sourceErrors,leagueCounts:keys.map(k=>({league:LEAGUES[k].name,count:all.filter(m=>m.leagueCode===k).length,error:sourceErrors.find(x=>x.startsWith(LEAGUES[k].name+":"))||null})),cache:"miss"};
   liveRangeCache.set(cacheKey,{at:Date.now(),data});
   if(liveRangeCache.size>30){const oldest=[...liveRangeCache.entries()].sort((a,b)=>a[1].at-b[1].at).slice(0,10);for(const [key] of oldest)liveRangeCache.delete(key);}
   return json(data);
