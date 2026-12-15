@@ -1,3 +1,10 @@
+## 26.3 – Tre färdiga fotbollskuponger
+- Överst på Fotboll visas tre färdiga kupongförslag: huvudförslag med 3–5 matcher, högoddsare med upp till 5 matcher och favoritkupong med upp till 10 matcher.
+- Kupongerna visas i önskad ordning och innehåller matchval, sannolikheter och förklaringar från tillgängligt modellunderlag.
+- Varje kupong visar en ungefärlig kombinerad sannolikhet. Totalodds visas bara när samtliga matcher har verifierade odds; kombinerad sannolikhet anges som en approximation.
+- Backend har API-Football som reservkälla för pre-match 1X2-odds när The Odds API:s kvot är förbrukad. Kräver Cloudflare Worker Secret `API_FOOTBALL_KEY`.
+- Reservkällan hämtar odds per datum med cache och använder leverantörens uppdateringstid för färskhetskontroll. Tillgängligheten varierar per liga och match.
+
 ## 26.2 – Tre kupongstrategier direkt i Fotboll
 - Fotboll-fliken börjar nu med kupongcentret, före matchfilter och matchlista.
 - Alla tre strategier visas direkt: Försiktig, Balanserad och Offensiv.
