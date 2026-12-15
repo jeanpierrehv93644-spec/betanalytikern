@@ -1,7 +1,7 @@
 // BetAnalytikern AI API — verified public fixtures + optional paid odds and Nordic trotting data.
 // Secrets (Cloudflare Worker): ODDS_API_KEY (optional), ATG Racinginfo (public, unofficial; no key).
 const CORS={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type"};
-const LEAGUES={epl:{code:"eng.1",name:"Premier League",oddsKey:"soccer_epl"},laliga:{code:"esp.1",name:"La Liga",oddsKey:"soccer_spain_la_liga"},bundesliga:{code:"ger.1",name:"Bundesliga",oddsKey:"soccer_germany_bundesliga"},seriea:{code:"ita.1",name:"Serie A",oddsKey:"soccer_italy_serie_a"},ligue1:{code:"fra.1",name:"Ligue 1",oddsKey:"soccer_france_ligue_one"},championship:{code:"eng.2",formCode:"eng.1",name:"Championship",oddsKey:"soccer_efl_champ"},eredivisie:{code:"ned.1",formCode:"ned.1",name:"Eredivisie",oddsKey:"soccer_netherlands_eredivisie"},primeira:{code:"por.1",formCode:"por.1",name:"Primeira Liga",oddsKey:"soccer_portugal_primeira_liga"},ucl:{code:"uefa.champions",name:"Champions League",oddsKey:"soccer_uefa_champs_league"},uel:{code:"uefa.europa",name:"Europa League",oddsKey:"soccer_uefa_europa_league"},uecl:{code:"uefa.europa.conf",name:"Conference League",oddsKey:"soccer_uefa_europa_conference_league"},facup:{code:"eng.fa",formCode:"eng.1",name:"FA Cup",oddsKey:"soccer_fa_cup"},eflcup:{code:"eng.league_cup",formCode:"eng.1",name:"Carabao Cup",oddsKey:"soccer_england_efl_cup"},copadelrey:{code:"esp.copa_del_rey",formCode:"esp.1",name:"Copa del Rey",oddsKey:"soccer_spain_copa_del_rey"},dfbpokal:{code:"ger.dfb_pokal",formCode:"ger.1",name:"DFB-Pokal",oddsKey:"soccer_germany_dfb_pokal"},coppaitalia:{code:"ita.coppa_italia",formCode:"ita.1",name:"Coppa Italia",oddsKey:"soccer_italy_coppa_italia"},coupefrance:{code:"fra.coupe_de_france",formCode:"fra.1",name:"Coupe de France",oddsKey:"soccer_france_coupe_de_france"},supercopa:{code:"esp.super_cup",formCode:"esp.1",name:"Supercopa de España",oddsKey:null}};
+const LEAGUES={epl:{code:"eng.1",name:"Premier League",oddsKey:"soccer_epl"},laliga:{code:"esp.1",name:"La Liga",oddsKey:"soccer_spain_la_liga"},bundesliga:{code:"ger.1",name:"Bundesliga",oddsKey:"soccer_germany_bundesliga"},seriea:{code:"ita.1",name:"Serie A",oddsKey:"soccer_italy_serie_a"},ligue1:{code:"fra.1",name:"Ligue 1",oddsKey:"soccer_france_ligue_one"},championship:{code:"eng.2",formCode:"eng.2",name:"Championship",oddsKey:"soccer_efl_champ"},eredivisie:{code:"ned.1",formCode:"ned.1",name:"Eredivisie",oddsKey:"soccer_netherlands_eredivisie"},primeira:{code:"por.1",formCode:"por.1",name:"Primeira Liga",oddsKey:"soccer_portugal_primeira_liga"},ucl:{code:"uefa.champions",name:"Champions League",oddsKey:"soccer_uefa_champs_league"},uel:{code:"uefa.europa",name:"Europa League",oddsKey:"soccer_uefa_europa_league"},uecl:{code:"uefa.europa.conf",name:"Conference League",oddsKey:"soccer_uefa_europa_conference_league"},facup:{code:"eng.fa",formCode:"eng.1",name:"FA Cup",oddsKey:"soccer_fa_cup"},eflcup:{code:"eng.league_cup",formCode:"eng.1",name:"Carabao Cup",oddsKey:"soccer_england_efl_cup"},copadelrey:{code:"esp.copa_del_rey",formCode:"esp.1",name:"Copa del Rey",oddsKey:"soccer_spain_copa_del_rey"},dfbpokal:{code:"ger.dfb_pokal",formCode:"ger.1",name:"DFB-Pokal",oddsKey:"soccer_germany_dfb_pokal"},coppaitalia:{code:"ita.coppa_italia",formCode:"ita.1",name:"Coppa Italia",oddsKey:"soccer_italy_coppa_italia"},coupefrance:{code:"fra.coupe_de_france",formCode:"fra.1",name:"Coupe de France",oddsKey:"soccer_france_coupe_de_france"},supercopa:{code:"esp.super_cup",formCode:"esp.1",name:"Supercopa de España",oddsKey:null}};
 const CORE_ODDS_LEAGUES=new Set(["epl","laliga","bundesliga","seriea","ligue1"]);
 const API="https://site.api.espn.com/apis/site/v2/sports/soccer/";
 const TROTTING="https://api.travmaskinen.se/api/v1/data/";
@@ -11,6 +11,7 @@ function norm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/
 function americanToDecimal(v){if(v==null||v==="")return null;const n=Number(String(v).replace("+",""));if(!Number.isFinite(n)||n===0)return null;return n>0?1+n/100:1+100/Math.abs(n)}
 async function getJson(url,headers={}){const r=await fetch(url,{headers:{Accept:"application/json",...headers}});if(!r.ok)throw Error("HTTP "+r.status+" från datakällan");return r.json()}
 const formCache=new Map();
+const oddsCache=new Map();
 const leagueFormCache=new Map();
 async function fetchTeamIds(league){const d=await getJson(API+league+"/teams"),teams=d.sports?.[0]?.leagues?.[0]?.teams||d.teams||[];return teams.map(x=>x.team||x).filter(t=>t.id&&t.displayName)}
 function formFromEvents(events,id){
@@ -138,12 +139,15 @@ async function attachOdds(matches,keys,apiKey){
   byTeamDate.set(key,m);
   m.oddsStatus="Ingen matchande marknadsnotering hittades ännu.";
  }
- const oddsKeys=keys.filter(key=>CORE_ODDS_LEAGUES.has(key)&&LEAGUES[key]?.oddsKey);
+ const oddsKeys=keys.filter(key=>LEAGUES[key]?.oddsKey&&matches.some(m=>m.leagueCode===key)).sort((a,b)=>matches.filter(m=>m.leagueCode===b).length-matches.filter(m=>m.leagueCode===a).length).slice(0,5);
  const results=await Promise.all(oddsKeys.map(async key=>{
   try{
+   const cached=oddsCache.get(key);
+   if(cached&&Date.now()-cached.at<5*60*1000)return {league:key,events:cached.events,error:null};
    const l=LEAGUES[key];if(!l.oddsKey)return {league:key,events:[],error:null};const url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?regions=eu&markets=h2h&oddsFormat=decimal";
-   const events=await getJson(url,{"x-api-key":apiKey});
-   return {league:key,events:Array.isArray(events)?events:[],error:null};
+   const raw=await getJson(url,{"x-api-key":apiKey}),events=Array.isArray(raw)?raw:[];
+   oddsCache.set(key,{at:Date.now(),events});
+   return {league:key,events,error:null};
   }catch(e){return {league:key,events:[],error:String(e.message||e)}}
  }));
  for(const result of results){
