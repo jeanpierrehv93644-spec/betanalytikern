@@ -499,7 +499,7 @@ export default {async fetch(request,env){
   const live=all.filter(x=>x.state==="in"),upcoming=all.filter(x=>x.state==="pre");
   await enrich(upcoming,keys);
   const oddsDiagnostics=env.ODDS_API_KEY?await attachOdds(upcoming,keys,env.ODDS_API_KEY):{configured:false,error:"ODDS_API_KEY saknas i Cloudflare Worker Secrets.",eventCount:0,matchedEvents:0,providerRows:0,errors:[]};
-  else for(const m of upcoming)m.oddsStatus="Oddsleverantör ej ansluten. Lägg till ODDS_API_KEY i Cloudflare Worker Secrets.";
+  if(!env.ODDS_API_KEY)for(const m of upcoming)m.oddsStatus="Oddsleverantör ej ansluten. Lägg till ODDS_API_KEY i Cloudflare Worker Secrets.";
   const sourceErrors=jobs.filter(x=>x.error).map(x=>x.error);
   const data={ok:true,source:"ESPN"+(env.ODDS_API_KEY?" + The Odds API":""),updatedAt:new Date().toISOString(),dateFrom:dates[0],dateTo:dates[dates.length-1],days,fixtureCount:all.length,modelledCount:upcoming.filter(m=>m.model).length,oddsCount:upcoming.filter(m=>m.oddsAvailable).length,oddsDiagnostics,live,upcoming,sourceErrors,leagueCounts:keys.map(k=>({league:LEAGUES[k].name,count:all.filter(m=>m.leagueCode===k).length,error:sourceErrors.find(x=>x.startsWith(LEAGUES[k].name+":"))||null})),cache:"miss"};
   liveRangeCache.set(cacheKey,{at:Date.now(),data});
