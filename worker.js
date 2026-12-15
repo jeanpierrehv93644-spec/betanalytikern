@@ -231,22 +231,20 @@ async function attachLineups(matches){
  }));
 }
 function oddsTeamKey(value){
- return norm(value).replace(/^(fc|sc|sv|vfb|1fc|1f|ac|as|ss|afc|cf|rc|real|club)/,"").replace(/(fc|sc|sv)$/,"");
+ let s=norm(value).replace(/^(fc|sc|sv|vfb|1fc|1f|ac|as|ss|afc|cf|rc|real|club)/,"").replace(/(fc|sc|sv)$/,"");
+ const aliases={"munchen":"munich","parissaintgermain":"psg","internazionale":"inter","manchesterunited":"manutd","manchestercity":"mancity"};
+ return aliases[s]||s;
 }
-async function attachOdds(matches,keys,apiKey){
- const byTeamDate=new Map();
- for(const m of matches){if(!m.date)continue;byTeamDate.set(norm(m.home)+"|"+norm(m.away)+"|"+new Date(m.date).toISOString().slice(0,10),m);m.oddsStatus="Ingen matchande marknadsnotering hittades ännu.";}
- const oddsKeys=keys.filter(key=>LEAGUES[key]?.oddsKey&&matches.some(m=>m.leagueCode===key)).sort((a,b)=>matches.filter(m=>m.leagueCode===b).length-matches.filter(m=>m.leagueCode===a).length);
- const results=await Promise.all(oddsKeys.map(async key=>{try{
-  const cached=oddsCache.get(key);if(cached&&Date.now()-cached.at<5*60*1000)return {league:key,events:cached.events,error:null,cached:true};
-  const l=LEAGUES[key],times=matches.filter(m=>m.leagueCode===key&&m.date).map(m=>new Date(m.date).getTime()).filter(Number.isFinite),from=times.length?new Date(Math.min(...times)-6*3600000):new Date(),to=times.length?new Date(Math.max(...times)+30*3600000):new Date(Date.now()+5*86400000),params=new URLSearchParams({regions:"eu",markets:"h2h",oddsFormat:"decimal",commenceTimeFrom:from.toISOString(),commenceTimeTo:to.toISOString()}),url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?"+params.toString();
-  const raw=await getJson(url,{"x-api-key":apiKey}),events=Array.isArray(raw)?raw:[];oddsCache.set(key,{at:Date.now(),events});return {league:key,events,error:null,cached:false};
- }catch(e){return {league:key,events:[],error:String(e.message||e),cached:false}}}));
+function oddsTeamSimilarity(a,b){
+ const x=oddsTeamKey(a),y=oddsTeamKey(b);if(!x||!y)return 0;if(x===y)return 1;
+ const tokens=s=>s.match(/[a-z0-9]+/g)||[],xt=tokens(x),yt=tokens(y),overlap=xt.filter(t=>yt.includes(t)).length;
+ return overlap/Math.max(xt.length,yt.length);
+}catch(e){return {league:key,events:[],error:String(e.message||e),cached:false}}}));
  let matchedEvents=0,providerRows=0;
  for(const result of results){if(result.error)continue;for(const e of result.events){
   if(!e.commence_time)continue;const dt=new Date(e.commence_time);if(!Number.isFinite(dt.getTime()))continue;
   let m=byTeamDate.get(norm(e.home_team)+"|"+norm(e.away_team)+"|"+dt.toISOString().slice(0,10));
-  if(!m){const hk=oddsTeamKey(e.home_team),ak=oddsTeamKey(e.away_team),candidates=matches.filter(x=>x.leagueCode===result.league&&oddsTeamKey(x.home)===hk&&oddsTeamKey(x.away)===ak);if(candidates.length===1)m=candidates[0];else if(candidates.length>1){const close=candidates.filter(x=>Math.abs(new Date(x.date).getTime()-dt.getTime())<=36*3600000);if(close.length===1)m=close[0];}}
+  if(!m){const candidates=matches.filter(x=>x.leagueCode===result.league&&Math.abs(new Date(x.date).getTime()-dt.getTime())<=36*3600000).map(x=>({match:x,home:oddsTeamSimilarity(x.home,e.home_team),away:oddsTeamSimilarity(x.away,e.away_team)})).filter(x=>x.home>=.8&&x.away>=.8).sort((a,b)=>(b.home+b.away)-(a.home+a.away));if(candidates.length===1)m=candidates[0].match;else if(candidates.length>1&&(candidates[0].home+candidates[0].away)-(candidates[1].home+candidates[1].away)>=.35)m=candidates[0].match;}
   if(!m)continue;
   const providers=(e.bookmakers||[]).map(b=>{const market=(b.markets||[]).find(x=>x.key==="h2h");if(!market)return null;const find=n=>market.outcomes?.find(o=>String(o.name).toLowerCase()===String(n).toLowerCase())?.price??null;return {provider:b.title||b.key,format:"decimal",lastUpdate:market.last_update||b.last_update||null,decimal:{home:find(e.home_team),draw:find("Draw"),away:find(e.away_team)}}}).filter(Boolean);
   if(!providers.length)continue;m.oddsProviders=providers;m.odds=providers[0];m.oddsAvailable=providers.some(p=>p.decimal.home&&p.decimal.draw&&p.decimal.away);providerRows+=providers.length;matchedEvents++;
