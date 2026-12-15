@@ -858,10 +858,7 @@ function buildAiCouponFromProfile(profile){
  if(!picks.length)return false;
  setAiCoupon(picks,profile);return true;
 }
-$('v13BuildHighCoupon')?.addEventListener('click',()=>buildAiCouponFromProfile('high'));
-$('v13BuildSafeCoupon')?.addEventListener('click',()=>buildAiCouponFromProfile('safe'));
-$('v13LoadHighCoupon')?.addEventListener('click',()=>loadSavedAiCoupon('high'));
-$('v13LoadSafeCoupon')?.addEventListener('click',()=>loadSavedAiCoupon('safe'));
+// AI coupon controls are handled by one delegated capture listener below.
 function paintCoupon(){
  const node=$('v13CouponList'),count=$('v13CouponCount');if(!node||!count)return;
  const rows=Object.values(couponPicks);count.textContent=rows.length+' VALDA';
@@ -877,10 +874,20 @@ function toggleCoupon(id){
  const b=$('openingHeroMatches')?.querySelector('[data-coupon-add="'+id+'"]');if(b){b.textContent=couponPicks[id]?'✓ TILLAGD':'＋ LÄGG I KUPONG';b.classList.toggle('selected',!!couponPicks[id]);}
 }
 $('v13ShowAllMatches')?.addEventListener('change',renderLiveScoreboard);
-$('v13ClearCoupon')?.addEventListener('click',()=>{couponPicks={};saveCoupon();paintCoupon();renderLiveScoreboard();});
-$('v13CouponList')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove-pick]');if(b){delete couponPicks[b.dataset.removePick];saveCoupon();paintCoupon();renderLiveScoreboard();}});
 $('v13CouponList')?.addEventListener('change',e=>{const s=e.target.closest('[data-edit-pick]');if(!s)return;const p=couponPicks[s.dataset.editPick];if(!p)return;p.index=Number(s.value);p.prob=Number(p.probs[p.index])||0;p.pick=['1 · '+p.home,'X · Oavgjort','2 · '+p.away][p.index];saveCoupon();paintCoupon();});
-$('openingHeroMatches')?.addEventListener('click',e=>{const b=e.target.closest('[data-coupon-add]');if(b)toggleCoupon(b.dataset.couponAdd);});
+document.addEventListener('click',e=>{
+ const target=e.target instanceof Element?e.target:null;if(!target)return;
+ const b=target.closest('#v13BuildHighCoupon,#v13BuildSafeCoupon,#v13LoadHighCoupon,#v13LoadSafeCoupon,#v13ClearCoupon,[data-remove-pick],[data-coupon-add],#v13ApplyFilters');
+ if(!b)return;
+ if(b.id==='v13BuildHighCoupon'){e.preventDefault();e.stopImmediatePropagation();buildAiCouponFromProfile('high');return;}
+ if(b.id==='v13BuildSafeCoupon'){e.preventDefault();e.stopImmediatePropagation();buildAiCouponFromProfile('safe');return;}
+ if(b.id==='v13LoadHighCoupon'){e.preventDefault();e.stopImmediatePropagation();loadSavedAiCoupon('high');return;}
+ if(b.id==='v13LoadSafeCoupon'){e.preventDefault();e.stopImmediatePropagation();loadSavedAiCoupon('safe');return;}
+ if(b.id==='v13ClearCoupon'){e.preventDefault();e.stopImmediatePropagation();couponPicks={};saveCoupon();paintCoupon();renderLiveScoreboard();return;}
+ if(b.hasAttribute('data-remove-pick')){e.preventDefault();e.stopImmediatePropagation();delete couponPicks[b.dataset.removePick];saveCoupon();paintCoupon();renderLiveScoreboard();return;}
+ if(b.hasAttribute('data-coupon-add')){e.preventDefault();e.stopImmediatePropagation();toggleCoupon(b.dataset.couponAdd);return;}
+ if(b.id==='v13ApplyFilters'){e.preventDefault();e.stopImmediatePropagation();refreshLiveScoreboard();}
+},true);
 function localMatchDate(){
  const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
