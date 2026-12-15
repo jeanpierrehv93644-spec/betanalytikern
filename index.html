@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 25.3 | AI Sports Lab</title>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 25.4 | AI Sports Lab</title>
 <style>
 :root{
  --bg:#080d14;--panel:#101925;--panel2:#142131;--panel3:#1a2a3c;
@@ -958,7 +958,13 @@ button,[role="button"],summary{touch-action:manipulation;-webkit-tap-highlight-c
 <section id="football" class="hidden"><div class="section card"><div class="sectionhead"><h3>Fotboll · Matchanalys</h3><span class="pill" id="fCount">0 matcher</span></div><div class="fieldgrid"><div><label>Turnering</label><select id="league"><option value="all">Alla fem stora ligor</option><option value="epl">Premier League</option><option value="laliga">La Liga</option><option value="bundesliga">Bundesliga</option><option value="seriea">Serie A</option><option value="ligue1">Ligue 1</option></select></div><div><label>Datum</label><input id="matchDate" type="date"></div></div><div class="actions" style="margin-top:12px"><button class="primary" id="getFootball">Hämta matcher & analysera</button></div><div id="footballList" class="list" style="margin-top:12px"><div class="empty">Ingen matchdata hämtad.</div></div></div></section>
 <section id="trotting" class="hidden"><div class="section card"><div class="sectionhead"><h3>Trav · Omgångsanalys</h3><span class="pill warn" id="tCount">0 omgångar</span></div><div class="fieldgrid"><div><label>Spelform</label><select id="gameType"><option>V75</option><option>V85</option><option>V86</option><option>V64</option></select></div><div><label>Dagar framåt</label><select id="days"><option value="1">1 dag</option><option value="3">3 dagar</option><option value="7">7 dagar</option><option value="14" selected>14 dagar</option></select></div></div><div class="actions" style="margin-top:12px"><button class="primary" id="getTrotting">Hämta omgångar & analysera</button></div><div class="actions" style="margin-top:14px"><button id="runBacktest">Testa modellen mot historiska lopp</button></div><div id="backtestReport" class="report" style="margin-top:10px">Backtestet jämför modellens förstaval med vinnare och marknadsfavoriter i avslutade lopp.</div><div id="trottingList" class="list" style="margin-top:12px"><div class="empty">Ingen travdata hämtad ännu. Appen hämtar nu omgångar från ATG Racinginfo utan API-nyckel.</div></div><div class="notice">Travdata analyseras endast i den utsträckning leverantörens API returnerar verifierbara startlistor, prestationer och odds. Automatisk ranking kräver att dessa fält finns.</div></div></section>
 <section id="reports" class="hidden"><div class="section card"><div class="sectionhead"><h3>Spelförslag · värde och risk</h3><span class="pill">Fotboll + trav</span></div><p>AI:n jämför modellens sannolikheter med bästa kompletta bookmakerodds och väljer högst tre separata matcher. Bara kommande matcher med tillräckligt historiskt underlag tas med.</p><div class="actions"><button class="primary" id="buildSlips">AI: hitta bästa 2–3 spelen</button></div><div id="slipResults" class="list" style="margin-top:12px"><div class="empty">Hämta dagens fotbollsmatcher och travomgångar först.</div></div></div><div class="section card"><div class="sectionhead"><h3>Rapportarkiv</h3><button id="clearReports" class="ghost">Rensa arkiv</button></div><div id="reportArchive" class="list"><div class="empty">Inga rapporter sparade.</div></div></div></section>
-<section id="settings" class="hidden"><div class="section card"><h3>Systeminställningar</h3><p>Frontend hämtar data via din Cloudflare Worker. API-nycklar ska ligga som Worker Secrets, aldrig här eller i GitHub. Marknadsodds kräver att ODDS_API_KEY är ansluten som Worker Secret. Saknade odds visas inte som uppskattade värden.</p><label>Cloudflare Worker-adress</label><input id="apiBase" placeholder="https://ditt-projekt.workers.dev"><div class="actions" style="margin-top:12px"><button class="primary" id="saveBase">Spara adress</button><button id="testBase">Testa anslutning</button></div><div id="settingsMsg" class="tiny" style="margin-top:10px"></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Automatisk körning</h3><p>Automatisk uppdatering kan köras medan appen är öppen. För schemalagda rapporter även när telefonen är stängd krävs en separat schemalagd backendfunktion.</p><label>Uppdateringsintervall när appen är öppen</label><select id="interval"><option value="0">Av</option><option value="15">Var 15:e minut</option><option value="30">Var 30:e minut</option><option value="60">Varje timme</option><option value="180">Var tredje timme</option></select><button class="primary" id="saveInterval" style="margin-top:12px">Spara intervall</button><div class="tiny" id="autoMsg" style="margin-top:8px"></div></div></section>
+<section id="settings" class="hidden"><div class="section card"><h3>Systeminställningar</h3><p>Frontend hämtar data via din Cloudflare Worker. API-nycklar ska ligga som Worker Secrets, aldrig här eller i GitHub. Marknadsodds kräver att ODDS_API_KEY är ansluten som Worker Secret. Saknade odds visas inte som uppskattade värden.</p><label>Cloudflare Worker-adress</label><input id="apiBase" placeholder="https://ditt-projekt.workers.dev"><div class="actions" style="margin-top:12px"><button class="primary" id="saveBase">Spara adress</button><button id="testBase">Testa anslutning</button></div><div id="settingsMsg" class="tiny" style="margin-top:10px"></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Automatisk körning</h3><p>Automatisk uppdatering kan köras medan appen är öppen. För schemalagda rapporter även när telefonen är stängd krävs en separat schemalagd backendfunktion.</p><label>Uppdateringsintervall när appen är öppen</label><select id="interval"><option value="0">Av</option><option value="15">Var 15:e minut</option><option value="30">Var 30:e minut</option><option value="60">Varje timme</option><option value="180">Var tredje timme</option></select><button class="primary" id="saveInterval" style="margin-top:12px">Spara intervall</button><div class="tiny" id="autoMsg" style="margin-top:8px"></div></div><div class="section card" id="v254Audit">
+<h3>Systemkontroll · BetAnalytikern</h3>
+<p>Kör ett automatiskt test av appens flikar, knappar och datakällor. Testet placerar inga spel och ändrar inga kuponger.</p>
+<div class="actions"><button type="button" class="primary" id="v254RunAudit">Kör fullständig kontroll</button></div>
+<div id="v254AuditSummary" class="notice" role="status" style="margin-top:12px">Kontrollen har inte körts ännu.</div>
+<div id="v254AuditResults" class="list" aria-live="polite"><div class="empty">Resultaten visas här när kontrollen har körts.</div></div>
+</div></section>
 <div id="startupError" hidden role="status" style="position:relative;z-index:10001;margin:12px 0;padding:12px;border:1px solid #b65b5b;border-radius:12px;background:#30191d;color:#ffd9dc;font-size:12px;overflow-wrap:anywhere"></div><footer class="foot">BetAnalytikern AI · Analysverktyg, inte garanti för spelutfall. Spela ansvarsfullt.</footer></div>
 <script>
 /* Independent navigation fallback: works even if the main app has a startup error. */
@@ -1732,5 +1738,42 @@ renderFootball=function(){renderFootballBase();renderTopPicks()};
  const hub=document.getElementById('couponCommandCenter');
  if(hub)hub.insertAdjacentElement('afterend',note);
  else strip.insertAdjacentElement('afterend',note);
+})();
+</script><script>
+(function(){
+ const button=document.getElementById('v254RunAudit');if(!button)return;
+ const summary=document.getElementById('v254AuditSummary'),results=document.getElementById('v254AuditResults');
+ async function request(path){
+  const base=(document.getElementById('apiBase')?.value||'https://betanalytikern-api-v2.jeanpierrehv93644.workers.dev').trim().replace(/\/$/,'');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{const response=await fetch(base+path,{cache:'no-store',signal:controller.signal});const data=await response.json();if(!response.ok||data.ok===false)throw Error(data.error||('HTTP '+response.status));return data;}
+  finally{clearTimeout(timer);}
+ }
+ button.addEventListener('click',async()=>{
+  button.disabled=true;button.textContent='Kontrollerar…';summary.textContent='Testar appens funktioner och anslutningar.';results.innerHTML='';
+  const rows=[];
+  const add=(name,ok,detail)=>rows.push({name,ok,detail});
+  try{
+   const tabs=['dash','football','trotting','reports','settings'],missing=tabs.filter(id=>!document.getElementById(id));
+   add('Appens huvudflikar',!missing.length,missing.length?'Saknas: '+missing.join(', '):tabs.length+' flikar hittades.');
+   const buttons=[...document.querySelectorAll('button')],unbound=buttons.filter(b=>b.id&&!b.disabled&&!(window.BA_actions&&typeof window.BA_actions[b.id]==='function')&&!b.onclick&&!b.dataset.tab&&!b.dataset.matchOpen&&!b.dataset.couponAdd&&!b.dataset.removePick&&!b.dataset.report&&!['v254RunAudit','v25Refresh'].includes(b.id));
+   add('Knappkopplingar',!unbound.length,unbound.length?'Kontrollera: '+unbound.map(b=>b.id).join(', '):buttons.length+' knappar hittades; inga uppenbart okopplade ID-knappar.');
+   try{const h=await request('/health');add('Backend',true,'API svarar · version '+(h.version||'okänd')+' · oddsnyckel: '+(h.odds||'status saknas'));}
+   catch(e){add('Backend',false,e.name==='AbortError'?'Timeout efter 15 sekunder.':e.message);}
+   try{
+    const date=new Date().toISOString().slice(0,10),f=await request('/football/live?date='+date+'&days=3'),up=Array.isArray(f.upcoming)?f.upcoming:[];
+    add('Fotbollsdata',true,up.length+' kommande matcher · '+(Array.isArray(f.live)?f.live.length:0)+' live · '+(f.sourceErrors||[]).length+' källfel.');
+    const odds=Number(f.oddsCount)||up.filter(m=>m.oddsAvailable).length,d=f.oddsDiagnostics||{},detail=d.errors?.length?d.errors.map(x=>x.error).join('; '):d.eventCount===0?'Oddsleverantören returnerade 0 evenemang.':d.matchedEvents===0?'Odds hämtades men kunde inte matchas mot matchlistan.':d.matchedEvents+' matcher matchade.';
+    add('Bookmakerodds',odds>0,odds+' matcher med odds. '+detail);
+   }catch(e){add('Fotbollsdata och odds',false,e.name==='AbortError'?'Timeout efter 15 sekunder.':e.message);}
+   try{const t=await request('/trotting/games?days=3');add('Travdata',true,(Number(t.count)||0)+' omgångar hittades · källa '+(t.source||'okänd')+'.');}
+   catch(e){add('Travdata',false,e.name==='AbortError'?'Timeout efter 15 sekunder.':e.message);}
+   const passed=rows.filter(x=>x.ok).length,failed=rows.length-passed;
+   summary.textContent=failed===0?'Alla '+rows.length+' kontroller passerade.':passed+' av '+rows.length+' kontroller passerade · '+failed+' behöver åtgärdas.';
+   summary.className=failed===0?'pill':'notice';
+   results.innerHTML=rows.map(x=>'<div class="entry"><div class="entrytop"><b>'+x.name+'</b><span class="pill '+(x.ok?'':'warn')+'">'+(x.ok?'OK':'FEL / SAKNAS')+'</span></div><small>'+x.detail+'</small></div>').join('');
+  }catch(e){summary.textContent='Kontrollen avbröts: '+e.message;summary.className='notice';}
+  finally{button.disabled=false;button.textContent='Kör fullständig kontroll';}
+ });
 })();
 </script></body></html>
