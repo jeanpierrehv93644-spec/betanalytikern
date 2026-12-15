@@ -1167,8 +1167,8 @@ function renderAiCouponCandidates(){
  safeBtn.disabled=false;safeBtn.textContent=safePicks.length?'BYGG 10 LÄGRE ODDS · '+safePicks.length+'/10 MATCHER':'BYGG 10 LÄGRE ODDS · INVÄNTAR UNDERLAG';
  highNode.innerHTML=highPicks.length?highPicks.map(card).join(''):'<div class="empty">Inga kvalificerade högoddsval just nu. Matcherna finns kvar i matchlistan nedan.</div>';
  safeNode.innerHTML=safePicks.length?safePicks.map(card).join(''):'<div class="empty">Inga kvalificerade favoritval just nu. Matcherna finns kvar i matchlistan nedan.</div>';
- const unmodelled=fixtures.filter(m=>!m.model),reasons=[...new Set(unmodelled.map(m=>m.modelError||'Historiskt modellunderlag saknas.'))];
- if(pending)pending.innerHTML=unmodelled.length?'<div class="v13-ai-foot"><b>'+unmodelled.length+' matcher saknar modellunderlag</b>'+(reasons.length?'<small>Orsak: '+reasons.map(esc).join(' · ')+'</small>':'')+'</div>'+unmodelled.slice(0,12).map(m=>'<div class="v13-ai-candidate"><div class="v13-ai-details"><b>'+esc(m.home)+' – '+esc(m.away)+'</b><small>'+esc(m.league)+' · '+(m.date?new Date(m.date).toLocaleString('sv-SE'):'Tid saknas')+'</small></div></div>').join(''):'';
+ const unmodelled=fixtures.filter(m=>!m.model),reasonCounts=new Map();for(const m of unmodelled){const reason=m.modelError||'Historiskt modellunderlag saknas.';reasonCounts.set(reason,(reasonCounts.get(reason)||0)+1);}
+ if(pending)pending.innerHTML=unmodelled.length?'<div class="v13-ai-foot"><b>'+unmodelled.length+' matcher saknar modellunderlag</b>'+[...reasonCounts.entries()].slice(0,4).map(([reason,n])=>'<small>'+n+' matcher: '+esc(reason)+'</small>').join('')+'</div>'+unmodelled.slice(0,8).map(m=>'<div class="v13-ai-candidate"><div class="v13-ai-details"><b>'+esc(m.home)+' – '+esc(m.away)+'</b><small>'+esc(m.league)+' · '+(m.date?new Date(m.date).toLocaleString('sv-SE'):'Tid saknas')+'</small></div></div>').join(''):'';
  // Build a small automatic coupon only when the user has not already chosen one.
  if(!Object.keys(couponPicks||{}).length){
   const automatic=highPicks.length?highPicks:safePicks,profile=highPicks.length?'high':'safe';
