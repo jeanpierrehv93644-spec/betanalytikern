@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern 16.6 | AI-kuponger</title>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 18.0 | Sports Intelligence</title>
 <style>
 :root{
  --bg:#080d14;--panel:#101925;--panel2:#142131;--panel3:#1a2a3c;
@@ -673,6 +673,120 @@ button,button *,summary,[role="button"]{pointer-events:auto!important;touch-acti
 .v14-match-analysis .v13-prob{margin:7px 0!important}
 .v14-fixture .v13-add-coupon{width:100%;margin-top:8px;min-height:38px;padding:8px 10px;font-size:10px}
 .v13-match-view label{font-size:10px}
+
+/* BETANALYTIKERN 18.0 — cohesive premium UX layer */
+:root{
+ --bg:#080d13;--panel:#111b27;--panel2:#172536;--panel3:#203247;
+ --line:#2a3e50;--text:#f4f7fa;--muted:#a5b4c1;--muted2:#8293a2;
+ --accent:#c5f477;--accent-ink:#111b0b;--blue:#8dc8eb;
+ --good:#7de0aa;--warn:#f0cb7b;--bad:#f18f98;
+}
+html{scroll-padding-top:90px}
+body{
+ background:
+ radial-gradient(ellipse at 12% -8%,rgba(83,139,166,.18),transparent 38rem),
+ radial-gradient(ellipse at 92% 10%,rgba(197,244,119,.07),transparent 32rem),
+ #080d13;
+ color:var(--text);letter-spacing:0;
+}
+.wrap{width:min(1320px,100%);padding:22px 30px 48px}
+.top{position:relative;padding:10px 0 17px;margin-bottom:18px;border-bottom:1px solid #2a3d4d}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#d7ff91,#a7dc56);box-shadow:0 8px 26px #b9ef6324}
+.brand h1{font-size:18px;letter-spacing:.055em}
+.brand p{font-size:9px;letter-spacing:.16em;color:#8fa1af}
+.system-label{font-size:9px;letter-spacing:.12em;color:#a8b8c5}
+.status{padding:8px 12px;border-color:#344b5e;background:#111d29;font-size:10px}
+.opening-stage.v11-stage{
+ margin:0 0 17px;padding:22px 26px;border:1px solid #344a5c;border-radius:20px;
+ background:linear-gradient(115deg,#142638 0%,#101e2b 62%,#182b29 100%);
+ box-shadow:0 18px 48px #0005,inset 0 1px #ffffff12;
+}
+.v11-topline{padding-bottom:12px;border-bottom:1px solid #ffffff16}
+.v11-edition{padding:6px 9px;border:1px solid #c5f47740;border-radius:99px;background:#c5f47710;color:#d4f6a0;font-size:9px}
+.v11-main{gap:24px;padding-top:10px}
+.v11-intro h2{font-size:clamp(38px,5vw,62px);letter-spacing:-.065em}
+.v11-intro>p{max-width:560px;font-size:13px;color:#c0ccd5}
+.v11-actions button{min-height:47px;border-radius:12px;font-size:11px}
+.v11-actions .primary{box-shadow:0 8px 25px #c5f47720}
+.v11-intel{border:1px solid #ffffff1b;border-radius:16px;background:#08131dcc;backdrop-filter:blur(12px)}
+.v11-kpis{gap:14px}
+.v11-kpis>div{padding:10px 13px;border:1px solid #ffffff16;border-radius:11px;background:#07121b66}
+.v11-kpis b{font-size:21px}
+.nav{
+ position:sticky;top:8px;z-index:90;display:flex;gap:7px;margin:15px 0 22px;padding:7px;
+ border:1px solid #304658;border-radius:15px;background:rgba(12,21,31,.94);
+ box-shadow:0 10px 30px #0005;backdrop-filter:blur(18px);
+}
+.nav button{
+ flex:1;min-height:43px;padding:10px 13px;border:1px solid transparent;border-radius:10px;
+ color:#aab9c5;font-size:11px;font-weight:750;letter-spacing:.015em;
+}
+.nav button span{font-size:14px;margin-right:5px}
+.nav button:hover{background:#1b2c3d;color:#fff}
+.nav button.active{background:linear-gradient(135deg,#d4ff91,#b9e96a);color:#15200e;box-shadow:0 5px 16px #b9ef6322}
+.dash-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:5px 0 16px}
+.dash-heading h2{margin:5px 0;font-size:clamp(24px,3vw,34px);letter-spacing:-.045em}
+.dash-heading p{margin:0;color:var(--muted);font-size:12px}
+.dashboard-metrics{gap:12px}
+.metric{min-height:116px;padding:17px;border:1px solid #2d4356;border-radius:16px;background:linear-gradient(145deg,#142231,#101a25);box-shadow:0 8px 25px #0002}
+.metric strong{font-size:31px;letter-spacing:-.055em}
+.card{padding:19px;border:1px solid #2b4154;border-radius:17px;background:linear-gradient(145deg,#131f2c,#0f1924);box-shadow:0 10px 28px #0002}
+.section{margin:15px 0}
+.sectionhead{margin-bottom:13px}
+.sectionhead h3,.card h3{font-size:16px}
+.card p{font-size:12px;line-height:1.65}
+.entry{padding:14px;border:1px solid #2b4052;border-radius:13px;background:#0d1823}
+.entry b{font-size:13px}
+button{min-height:42px;border-radius:11px;font-size:12px}
+button.primary{background:linear-gradient(135deg,#d5ff96,#b7e96b);border-color:#c5f477;color:#17220e}
+input,select{min-height:46px;border-radius:11px}
+label{font-size:10px;letter-spacing:.07em}
+.pill{padding:6px 10px;font-size:9px}
+.empty{padding:22px}
+.foot{padding:28px 0 38px}
+.hidden{display:none!important}
+@media(max-width:760px){
+ .wrap{padding:10px 12px calc(105px + env(safe-area-inset-bottom))}
+ .top{padding:5px 0 13px;margin-bottom:12px}
+ .brand{gap:9px}.logo{width:41px;height:41px;border-radius:12px}.logo svg{width:30px}
+ .brand h1{font-size:15px}.brand p{font-size:7px;letter-spacing:.1em}
+ .top-right{gap:5px}.system-label{display:none}.status{max-width:125px;padding:7px 9px;font-size:9px}
+ .opening-stage.v11-stage{padding:16px 15px;border-radius:16px;margin-bottom:12px}
+ .v11-topline{gap:7px}.v11-brandline small{font-size:7px}.v11-session{font-size:7px}.v11-edition{font-size:8px;padding:5px 7px}
+ .v11-main{display:block;padding-top:7px}
+ .v11-intro{padding:9px 0 2px}.v11-intro h2{font-size:clamp(39px,12vw,52px);margin:10px 0}
+ .v11-intro>p{font-size:11px;line-height:1.55;max-width:92%}
+ .v11-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .v11-actions button{min-width:0;padding:10px 8px;font-size:9px;min-height:44px}
+ .v11-intel{display:none}
+ .v11-kpis{gap:6px;margin-top:12px}.v11-kpis>div{flex:1;padding:8px 7px}.v11-kpis b{font-size:17px}.v11-kpis span{font-size:7px}
+ .nav{
+  position:fixed;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));top:auto;z-index:1000;
+  justify-content:space-between;gap:3px;margin:0;padding:6px;
+  border:1px solid #52647780;border-radius:18px;background:rgba(14,24,35,.96);
+  box-shadow:0 12px 40px #000b;backdrop-filter:blur(22px);
+ }
+ .nav button{flex:1;min-width:0;min-height:54px;padding:7px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:9px;line-height:1.1}
+ .nav button span{margin:0;font-size:17px;line-height:1}
+ .nav button.active{background:linear-gradient(145deg,#d5ff96,#b7e96b);color:#14200d}
+ .dash-heading{align-items:flex-start;flex-direction:column;gap:5px;margin:8px 2px 12px}
+ .dash-heading h2{font-size:25px}.dash-heading p{font-size:11px}
+ .dashboard-metrics{gap:8px;margin:10px 0}
+ .metric{min-height:96px;padding:12px;border-radius:13px}
+ .metric strong{font-size:25px}.metric .k{font-size:8px}
+ .card{padding:14px;border-radius:14px}
+ .section{margin:10px 0}
+ .sectionhead h3,.card h3{font-size:14px}
+ .entry{padding:12px}
+ .fieldgrid{grid-template-columns:1fr 1fr;gap:8px}
+ .foot{padding:20px 0 25px;font-size:9px}
+}
+@media(max-width:360px){
+ .brand p{letter-spacing:.06em}.status{max-width:104px}
+ .nav button{font-size:8px}.v11-actions button{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.pulse-dot,.orb-ring,.orb-sweep{animation:none!important}}
+
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"></head><body><div class="wrap">
 <header class="top">
  <div class="brand"><div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 57 18v28L32 60 7 46V18L32 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m32 13 16 9v20l-16 9-16-9V22l16-9Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m32 22 7 5-3 9h-8l-3-9 7-5Zm-7 5-8-2m23 2 8-2m-23 9-5 8m20-8 5 8m-13-3v10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div><div><h1>BET<span style="color:var(--accent)">ANALYTIKERN</span> <em>AI</em></h1><p>SPORTS INTELLIGENCE · FOOTBALL & TROTTING</p></div></div>
@@ -680,9 +794,9 @@ button,button *,summary,[role="button"]{pointer-events:auto!important;touch-acti
 </header>
 <section class="opening-stage v11-stage" id="openingStage">
  <div class="v11-atmosphere"><div class="v11-light"></div><div class="v11-grid"></div><div class="v11-scan"></div></div>
- <div class="v11-topline"><div class="v11-brandline"><span class="v11-mark">BA<span>11</span></span><span><b>BETANALYTIKERN</b><small>SPORTS INTELLIGENCE PLATFORM</small></span></div><div class="v11-session"><i class="pulse-dot"></i> ANALYSSYSTEM <span>/</span> <span id="heroDate"></span></div><span class="v11-edition">RELEASE 15.8</span></div>
+ <div class="v11-topline"><div class="v11-brandline"><span class="v11-mark">BA<span>11</span></span><span><b>BETANALYTIKERN</b><small>SPORTS INTELLIGENCE PLATFORM</small></span></div><div class="v11-session"><i class="pulse-dot"></i> ANALYSSYSTEM <span>/</span> <span id="heroDate"></span></div><span class="v11-edition">RELEASE 18.0</span></div>
  <div class="v11-main"><div class="v11-intro"><div class="v11-overline"><span></span> DATA-DRIVEN SPORTS ANALYSIS</div><h2>FIND THE<br><em>EDGE.</em></h2><p>Två sporter. En analysmotor. Se vad marknaden missar – och när underlaget säger att du ska avstå.</p><div class="v11-actions"><button class="primary" id="runAll">KÖR DAGENS ANALYS <span>↗</span></button><button class="v11-report" id="makeReport">ÖPPNA RAPPORT <span>↗</span></button></div><div class="v11-kpis"><div><b id="stageMatchCount">—</b><span>FOTBOLLSMATCHER</span></div><div><b id="stageRaceCount">—</b><span>TRAVOMGÅNGAR</span></div><div><b id="stageSignalCount">—</b><span>AVVIKELSER ATT GRANSKA</span></div></div><div class="v12-tips-panel"><div class="v12-tips-head"><span>AI EDGE RADAR</span><b id="v12TipCount">ANALYSERAR</b></div><div id="v12Tips"><div class="v12-tip-empty">Jämför modell, odds och datakvalitet…</div></div></div></div>
- <div class="v11-intel"><div class="v11-intel-head"><span><i class="pulse-dot"></i> LIVE INTELLIGENCE</span><span id="openingFeedStatus">WAITING FOR DATA</span></div><div class="v12-scoreboard"><div class="v12-score-head"><div><i class="pulse-dot"></i><b>LIVE SCORE</b></div><span id="v12LiveCount">SÖKER MATCHER</span></div><div class="v12-live-list" id="v12LiveList"><div class="v11-empty">Hämtar aktuella matchställningar…</div></div><div class="v12-upcoming-head"><span>KOMMANDE MATCHER</span><span id="v12UpcomingCount">—</span></div><div class="v13-ai-coupon"><div class="v13-ai-head"><div><b>VÄLJ DIN AI-KUPONG</b><small>VERSION 15.8 · ALLA STORA LIGOR</small></div><span id="v13AiCandidateCount">ANALYSERAR</span></div><p>Matcher hämtas först. Därefter visas modellanalys, oddsstatus och möjliga kupongval var för sig.</p><div id="v15FixtureStatus" class="v13-ai-foot">Hämtar spelschema…</div><section class="v13-profile"><b>⚡ HÖGRE ODDS · 5 MATCHER</b><small>Mer offensiv. Letar efter högre odds där modellen ser spelvärde.</small><div id="v13HighList" class="v13-ai-list">Analyserar kandidater…</div><button id="v13BuildHighCoupon" type="button" class="primary" disabled>BYGG KUPONG MED HÖGRE ODDS</button><button id="v13LoadHighCoupon" type="button" disabled>VISA SPARAD HÖGODDSKUPONG</button></section><section class="v13-profile"><b>🛡️ FLER FAVORITER · UPP TILL 10 MATCHER</b><small>Försiktigare urval. Prioriterar hög sannolikhet och låga odds.</small><div id="v13SafeList" class="v13-ai-list">Analyserar favoriter…</div><button id="v13BuildSafeCoupon" type="button" class="primary" disabled>BYGG KUPONG MED LÄGRE ODDS</button><button id="v13LoadSafeCoupon" type="button" disabled>VISA SPARAD FAVORITKUPONG</button></section><div id="v15UnmodelledMatches" class="v13-ai-list"></div><small class="v13-ai-foot">Matcher utan tillräckligt historiskt underlag visas separat och får inget påhittat tips. Ingen kupong är säker.</small></div><div class="v13-coupon-panel"><div class="v13-coupon-head"><b>DIN AKTIVA KUPONG</b><span id="v13CouponCount">0 VALDA</span></div><div id="v13CouponList" class="v13-coupon-list">Bygg en av AI-kupongerna ovan. Du kan ändra valen här efteråt.</div><button id="v13ClearCoupon" type="button">RENSA KUPONG</button></div><details class="v13-manual-tools" open><summary>MATCHER &amp; ANALYS <span>ALLA KOMMANDE MATCHER</span></summary><div class="v13-match-view"><b>UTVALDA MATCHER</b><label><input id="v13ShowAllMatches" type="checkbox"> Visa alla matcher</label><span id="v13RecommendationCount"></span></div><div class="v13-match-filters"><div class="v13-filter-field"><label for="v13MatchDate">STARTDATUM</label><input id="v13MatchDate" type="date"></div><div class="v13-filter-field"><label for="v13MatchLeague">LIGA</label><select id="v13MatchLeague"><option value="all">Alla stora ligor och cuper</option><option value="epl">Premier League</option><option value="laliga">La Liga</option><option value="bundesliga">Bundesliga</option><option value="seriea">Serie A</option><option value="ligue1">Ligue 1</option><option value="championship">Championship</option><option value="eredivisie">Eredivisie</option><option value="primeira">Primeira Liga</option><option value="ucl">Champions League</option><option value="uel">Europa League</option><option value="uecl">Conference League</option><option value="facup">FA Cup</option><option value="eflcup">Carabao Cup</option><option value="copadelrey">Copa del Rey</option><option value="dfbpokal">DFB-Pokal</option><option value="coppaitalia">Coppa Italia</option><option value="coupefrance">Coupe de France</option><option value="supercopa">Supercopa de España</option></select></div><div class="v13-filter-field"><label for="v13MatchDays">PERIOD</label><select id="v13MatchDays"><option value="1">Idag</option><option value="2">Idag + imorgon</option><option value="3">3 dagar</option><option value="7" selected>7 dagar</option><option value="14">14 dagar</option></select></div><button type="button" id="v13ApplyFilters">VISA MATCHER</button></div><div class="v12-upcoming-list" id="openingHeroMatches"><div class="v11-empty">Hämtar spelschemat…</div></div></details><div class="v12-updated" id="v12Updated">Senaste kontroll: —</div></div><div class="v11-intel-footer"><div><span>ENGINE STATUS</span><b id="openingSystemStatus">STANDBY</b></div><div><span>ANALYSES RUN</span><b id="openingCalcCount">0</b></div><div class="v11-engine-glyph"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div>
+ <div class="v11-intel"><div class="v11-intel-head"><span><i class="pulse-dot"></i> LIVE INTELLIGENCE</span><span id="openingFeedStatus">WAITING FOR DATA</span></div><div class="v12-scoreboard"><div class="v12-score-head"><div><i class="pulse-dot"></i><b>LIVE SCORE</b></div><span id="v12LiveCount">SÖKER MATCHER</span></div><div class="v12-live-list" id="v12LiveList"><div class="v11-empty">Hämtar aktuella matchställningar…</div></div><div class="v12-upcoming-head"><span>KOMMANDE MATCHER</span><span id="v12UpcomingCount">—</span></div><div class="v13-ai-coupon"><div class="v13-ai-head"><div><b>VÄLJ DIN AI-KUPONG</b><small>VERSION 18.0 · ALLA STORA LIGOR</small></div><span id="v13AiCandidateCount">ANALYSERAR</span></div><p>Matcher hämtas först. Därefter visas modellanalys, oddsstatus och möjliga kupongval var för sig.</p><div id="v15FixtureStatus" class="v13-ai-foot">Hämtar spelschema…</div><section class="v13-profile"><b>⚡ HÖGRE ODDS · 5 MATCHER</b><small>Mer offensiv. Letar efter högre odds där modellen ser spelvärde.</small><div id="v13HighList" class="v13-ai-list">Analyserar kandidater…</div><button id="v13BuildHighCoupon" type="button" class="primary" disabled>BYGG KUPONG MED HÖGRE ODDS</button><button id="v13LoadHighCoupon" type="button" disabled>VISA SPARAD HÖGODDSKUPONG</button></section><section class="v13-profile"><b>🛡️ FLER FAVORITER · UPP TILL 10 MATCHER</b><small>Försiktigare urval. Prioriterar hög sannolikhet och låga odds.</small><div id="v13SafeList" class="v13-ai-list">Analyserar favoriter…</div><button id="v13BuildSafeCoupon" type="button" class="primary" disabled>BYGG KUPONG MED LÄGRE ODDS</button><button id="v13LoadSafeCoupon" type="button" disabled>VISA SPARAD FAVORITKUPONG</button></section><div id="v15UnmodelledMatches" class="v13-ai-list"></div><small class="v13-ai-foot">Matcher utan tillräckligt historiskt underlag visas separat och får inget påhittat tips. Ingen kupong är säker.</small></div><div class="v13-coupon-panel"><div class="v13-coupon-head"><b>DIN AKTIVA KUPONG</b><span id="v13CouponCount">0 VALDA</span></div><div id="v13CouponList" class="v13-coupon-list">Bygg en av AI-kupongerna ovan. Du kan ändra valen här efteråt.</div><button id="v13ClearCoupon" type="button">RENSA KUPONG</button></div><details class="v13-manual-tools" open><summary>MATCHER &amp; ANALYS <span>ALLA KOMMANDE MATCHER</span></summary><div class="v13-match-view"><b>UTVALDA MATCHER</b><label><input id="v13ShowAllMatches" type="checkbox"> Visa alla matcher</label><span id="v13RecommendationCount"></span></div><div class="v13-match-filters"><div class="v13-filter-field"><label for="v13MatchDate">STARTDATUM</label><input id="v13MatchDate" type="date"></div><div class="v13-filter-field"><label for="v13MatchLeague">LIGA</label><select id="v13MatchLeague"><option value="all">Alla stora ligor och cuper</option><option value="epl">Premier League</option><option value="laliga">La Liga</option><option value="bundesliga">Bundesliga</option><option value="seriea">Serie A</option><option value="ligue1">Ligue 1</option><option value="championship">Championship</option><option value="eredivisie">Eredivisie</option><option value="primeira">Primeira Liga</option><option value="ucl">Champions League</option><option value="uel">Europa League</option><option value="uecl">Conference League</option><option value="facup">FA Cup</option><option value="eflcup">Carabao Cup</option><option value="copadelrey">Copa del Rey</option><option value="dfbpokal">DFB-Pokal</option><option value="coppaitalia">Coppa Italia</option><option value="coupefrance">Coupe de France</option><option value="supercopa">Supercopa de España</option></select></div><div class="v13-filter-field"><label for="v13MatchDays">PERIOD</label><select id="v13MatchDays"><option value="1">Idag</option><option value="2">Idag + imorgon</option><option value="3">3 dagar</option><option value="7" selected>7 dagar</option><option value="14">14 dagar</option></select></div><button type="button" id="v13ApplyFilters">VISA MATCHER</button></div><div class="v12-upcoming-list" id="openingHeroMatches"><div class="v11-empty">Hämtar spelschemat…</div></div></details><div class="v12-updated" id="v12Updated">Senaste kontroll: —</div></div><div class="v11-intel-footer"><div><span>ENGINE STATUS</span><b id="openingSystemStatus">STANDBY</b></div><div><span>ANALYSES RUN</span><b id="openingCalcCount">0</b></div><div class="v11-engine-glyph"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div>
  <div class="v11-bottomline"><div class="v11-stream-tag"><i class="pulse-dot"></i> DATA STREAM</div><div class="v11-stream"><div class="feed-content" id="openingTicker">FOOTBALL / TROTTING / ODDS / FORM / MARKET INTELLIGENCE</div></div><div class="stage-sync" id="lastRun">Ingen analys körd ännu</div></div>
  <div class="v11-tools"><button id="quickTest">TESTA BACKEND</button><span id="quickTestMsg">Kontrollera anslutningen</span><span class="v11-tool-note">DATA FÖRST. BESLUT SEDAN.</span></div>
 </section>
