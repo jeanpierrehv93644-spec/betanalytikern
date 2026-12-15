@@ -55,3 +55,9 @@
 - Testar backendens hälsokontroll, fotbollsdata, oddsdiagnostik och travdata.
 - Visar tydligt antal godkända kontroller och konkreta felorsaker utan att ändra kuponger eller placera spel.
 - Alla externa testanrop har 15 sekunders timeout.
+
+## 25.5 – Speljournal och resultatuppföljning
+- Ny lokal journal för faktiskt placerade spel med match/spel, odds, insats och utfall.
+- Resultat, netto, ROI, träffprocent och väntande spel beräknas automatiskt.
+- Väntande spel kan markeras som vinst, förlust eller ogiltigt; poster kan tas bort.
+- Journalen sparas lokalt på enheten och skickar eller placerar inga spel.
