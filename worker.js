@@ -368,21 +368,34 @@ function attachUserScreenshotOdds(matches){
  return {provider:"Unibet-skärmbild (tillfällig)",matchedEvents,sourceDate:USER_SCREENSHOT_ODDS_DATE,liveVerified:false};
 }
 async function attachAvailableOdds(matches,keys,env){
- let primary=null;
+ let primary=null,fallback=null;
  if(env.ODDS_API_KEY){
   primary=await attachOdds(matches,keys,env.ODDS_API_KEY);
-  if(primary.matchedEvents>0)return primary;
-  const quota=(primary.errors||[]).some(x=>/quota has been reached/i.test(x.error||""));
-  if(!quota&&!env.API_FOOTBALL_KEY)return {...primary,fallbackConfigured:false};
  }
- if(env.API_FOOTBALL_KEY){
-  const fallback=await attachApiFootballOdds(matches,env.API_FOOTBALL_KEY);
-  fallback.fallbackFrom=primary?.provider||null;fallback.fallbackConfigured=true;
-  fallback.primaryErrors=primary?.errors||[];
-  if(fallback.matchedEvents>0||!primary)return fallback;
-  return {...fallback,errors:[...(fallback.errors||[]),...(primary.errors||[])]};
+ // Treat providers as complementary feeds, not all-or-nothing fallbacks.
+ // Query API-Football only for fixtures that still lack complete 1X2 odds,
+ // so a partial result from The Odds API cannot hide missing markets.
+ const missing=matches.filter(m=>!m.oddsAvailable);
+ if(env.API_FOOTBALL_KEY&&missing.length){
+  fallback=await attachApiFootballOdds(missing,env.API_FOOTBALL_KEY);
+  fallback.fallbackConfigured=true;
  }
- return primary?{...primary,fallbackConfigured:false}:{configured:false,provider:null,eventCount:0,matchedEvents:0,providerRows:0,errors:[],fallbackConfigured:false};
+ const primaryMatches=primary?.matchedEvents||0,fallbackMatches=fallback?.matchedEvents||0;
+ const errors=[...(primary?.errors||[]),...(fallback?.errors||[])];
+ if(primary||fallback){
+  return {
+   configured:true,
+   provider:[primary?.provider,fallbackMatches?fallback.provider:null].filter(Boolean).join(" + ")||primary?.provider||fallback?.provider||null,
+   eventCount:(primary?.eventCount||0)+(fallback?.eventCount||0),
+   matchedEvents:primaryMatches+fallbackMatches,
+   providerRows:(primary?.providerRows||0)+(fallback?.providerRows||0),
+   primary:{provider:primary?.provider||null,matchedEvents:primaryMatches,errors:primary?.errors||[]},
+   apiFootball:{configured:Boolean(env.API_FOOTBALL_KEY),queried:Boolean(fallback),matchedEvents:fallbackMatches,errors:fallback?.errors||[]},
+   fallbackConfigured:Boolean(env.API_FOOTBALL_KEY),
+   errors
+  };
+ }
+ return {configured:false,provider:null,eventCount:0,matchedEvents:0,providerRows:0,errors:[],apiFootball:{configured:Boolean(env.API_FOOTBALL_KEY),queried:false,matchedEvents:0,errors:[]},fallbackConfigured:Boolean(env.API_FOOTBALL_KEY)};
 }
 const ATG="https://www.atg.se/services/racinginfo/v1/api/";
 const GAME_TYPES=new Set(["V85","V75","V86","V64","V65","V5","V4"]);
