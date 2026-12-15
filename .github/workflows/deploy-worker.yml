@@ -22,3 +22,17 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+
+      - name: Smoke test API and ESPN feed
+        env:
+          API_URL: https://betanalytikern-api-v2.jeanpierrehv93644.workers.dev
+        run: |
+          set -euo pipefail
+          health="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/health")"
+          echo "$health" | jq '{version, footballSource, odds, trotting}'
+          test "$(echo "$health" | jq -r '.version')" = "15.5"
+          today="$(date -u +%F)"
+          feed="$(curl --retry 3 --retry-delay 2 --retry-all-errors -fsS "$API_URL/football/live?date=$today&league=all&days=1")"
+          echo "$feed" | jq '{fixtureCount, modelledCount, oddsCount, sourceErrors, leagueCounts}'
+          test "$(echo "$feed" | jq -r '.ok')" = "true"
+          test "$(echo "$feed" | jq '.sourceErrors | length')" -lt 18
