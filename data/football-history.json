@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T19:01:54.021Z",
+  "updatedAt": "2026-12-17T01:22:43.097Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -430,6 +430,114 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-16T01:30:06.546Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "eredivisie:401875506",
+      "eventId": "401875506",
+      "league": "Eredivisie",
+      "home": "NEC Nijmegen",
+      "away": "ADO Den Haag",
+      "kickoff": "2026-12-20T11:15Z",
+      "modelProbabilities": [
+        0.593,
+        0.276,
+        0.131
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-17T01:22:43.097Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "seriea:401874836",
+      "eventId": "401874836",
+      "league": "Serie A",
+      "home": "Fiorentina",
+      "away": "Bologna",
+      "kickoff": "2026-12-20T11:30Z",
+      "modelProbabilities": [
+        0.41100000000000003,
+        0.213,
+        0.376
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-17T01:22:43.097Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "laliga:401882759",
+      "eventId": "401882759",
+      "league": "La Liga",
+      "home": "Rayo Vallecano",
+      "away": "Málaga",
+      "kickoff": "2026-12-20T13:00Z",
+      "modelProbabilities": [
+        0.634,
+        0.196,
+        0.17
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-17T01:22:43.097Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "eredivisie:401875509",
+      "eventId": "401875509",
+      "league": "Eredivisie",
+      "home": "Feyenoord Rotterdam",
+      "away": "FC Twente",
+      "kickoff": "2026-12-20T13:30Z",
+      "modelProbabilities": [
+        0.083,
+        0.115,
+        0.8009999999999999
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-17T01:22:43.097Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "eredivisie:401875504",
+      "eventId": "401875504",
+      "league": "Eredivisie",
+      "home": "SC Cambuur",
+      "away": "FC Groningen",
+      "kickoff": "2026-12-20T13:30Z",
+      "modelProbabilities": [
+        0.5579999999999999,
+        0.15,
+        0.292
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-17T01:22:43.097Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401878739",
+      "eventId": "401878739",
+      "league": "Premier League",
+      "home": "Brighton & Hove Albion",
+      "away": "Ipswich Town",
+      "kickoff": "2026-12-20T14:00Z",
+      "modelProbabilities": [
+        0.84,
+        0.125,
+        0.034
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-17T01:22:43.097Z",
       "actual": null,
       "finalScore": null
     }
