@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18T19:06:23.746Z",
+  "updatedAt": "2026-12-19T01:20:11.257Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -267,8 +267,11 @@
       ],
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-15T08:21:38.386Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 2,
+      "finalScore": "2-6",
+      "settledAt": "2026-12-19T01:20:11.256Z",
+      "modelBrier": 0.954938,
+      "marketBrier": 0.4953091171706022
     },
     {
       "id": "eredivisie:401875503",
@@ -285,8 +288,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-15T08:21:38.386Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "2-0",
+      "settledAt": "2026-12-19T01:20:11.256Z",
+      "modelBrier": 0.13468900000000003
     },
     {
       "id": "bundesliga:401884700",
@@ -307,8 +312,11 @@
       ],
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-15T08:21:38.386Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "2-0",
+      "settledAt": "2026-12-19T01:20:11.256Z",
+      "modelBrier": 0.018797999999999995,
+      "marketBrier": 0.13448050772100054
     },
     {
       "id": "seriea:401874996",
@@ -325,8 +333,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-15T08:21:38.386Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 2,
+      "finalScore": "1-5",
+      "settledAt": "2026-12-19T01:20:11.256Z",
+      "modelBrier": 0.05276600000000002
     },
     {
       "id": "championship:401880078",
@@ -347,8 +357,11 @@
       ],
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-15T08:21:38.386Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "2-0",
+      "settledAt": "2026-12-19T01:20:11.256Z",
+      "modelBrier": 0.096488,
+      "marketBrier": 0.38214424688086973
     },
     {
       "id": "epl:401879203",
@@ -637,19 +650,55 @@
       "savedAt": "2026-12-18T01:20:19.397Z",
       "actual": null,
       "finalScore": null
+    },
+    {
+      "id": "primeira:401885363",
+      "eventId": "401885363",
+      "league": "Primeira Liga",
+      "home": "Braga",
+      "away": "Académico de Viseu",
+      "kickoff": "2026-12-22T18:45Z",
+      "modelProbabilities": [
+        0.665,
+        0.171,
+        0.16399999999999998
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-19T01:20:11.257Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "primeira:401885358",
+      "eventId": "401885358",
+      "league": "Primeira Liga",
+      "home": "Sporting CP",
+      "away": "Estoril",
+      "kickoff": "2026-12-22T20:45Z",
+      "modelProbabilities": [
+        0.927,
+        0.054000000000000006,
+        0.019
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-19T01:20:11.257Z",
+      "actual": null,
+      "finalScore": null
     }
   ],
   "summary": {
-    "settledMatches": 12,
+    "settledMatches": 17,
     "model": {
-      "matches": 12,
-      "topPickAccuracyPct": 66.7,
-      "brier": 0.4421
+      "matches": 17,
+      "topPickAccuracyPct": 70.6,
+      "brier": 0.3861
     },
     "market": {
-      "matches": 1,
-      "topPickAccuracyPct": 0,
-      "brier": 0.9856
+      "matches": 4,
+      "topPickAccuracyPct": 75,
+      "brier": 0.4994
     }
   }
 }
