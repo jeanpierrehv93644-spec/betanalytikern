@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T13:05:08.175Z",
+  "updatedAt": "2026-12-19T18:57:23.708Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -378,8 +378,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-16T01:30:06.546Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 2,
+      "finalScore": "1-4",
+      "settledAt": "2026-12-19T18:57:23.707Z",
+      "modelBrier": 0.6791820000000001
     },
     {
       "id": "championship:401880088",
@@ -396,8 +398,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-16T01:30:06.546Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 2,
+      "finalScore": "0-2",
+      "settledAt": "2026-12-19T18:57:23.707Z",
+      "modelBrier": 1.231782
     },
     {
       "id": "championship:401880087",
@@ -414,8 +418,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-16T01:30:06.546Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 2,
+      "finalScore": "1-4",
+      "settledAt": "2026-12-19T18:57:23.707Z",
+      "modelBrier": 0.7433839999999999
     },
     {
       "id": "championship:401880083",
@@ -432,8 +438,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-16T01:30:06.546Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 1,
+      "finalScore": "1-1",
+      "settledAt": "2026-12-19T18:57:23.707Z",
+      "modelBrier": 0.7589579999999998
     },
     {
       "id": "championship:401880080",
@@ -450,8 +458,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-16T01:30:06.546Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 1,
+      "finalScore": "1-1",
+      "settledAt": "2026-12-19T18:57:23.707Z",
+      "modelBrier": 0.866534
     },
     {
       "id": "championship:401880079",
@@ -468,8 +478,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-16T01:30:06.546Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "3-2",
+      "settledAt": "2026-12-19T18:57:23.707Z",
+      "modelBrier": 1.0638859999999997
     },
     {
       "id": "eredivisie:401875506",
@@ -686,14 +698,122 @@
       "savedAt": "2026-12-19T01:20:11.257Z",
       "actual": null,
       "finalScore": null
+    },
+    {
+      "id": "seriea:401875044",
+      "eventId": "401875044",
+      "league": "Serie A",
+      "home": "AC Milan",
+      "away": "Como",
+      "kickoff": "2026-12-19T17:00Z",
+      "modelProbabilities": [
+        0.904,
+        0.066,
+        0.03
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-19T18:57:23.708Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879200",
+      "eventId": "401879200",
+      "league": "Premier League",
+      "home": "Liverpool",
+      "away": "Tottenham Hotspur",
+      "kickoff": "2026-12-19T17:30Z",
+      "modelProbabilities": [
+        0.57,
+        0.35,
+        0.081
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-19T18:57:23.708Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "laliga:401882760",
+      "eventId": "401882760",
+      "league": "La Liga",
+      "home": "Osasuna",
+      "away": "Villarreal",
+      "kickoff": "2026-12-19T17:30Z",
+      "modelProbabilities": [
+        0.758,
+        0.18899999999999997,
+        0.053
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-19T18:57:23.708Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "bundesliga:401884699",
+      "eventId": "401884699",
+      "league": "Bundesliga",
+      "home": "RB Leipzig",
+      "away": "Borussia Dortmund",
+      "kickoff": "2026-12-19T17:30Z",
+      "modelProbabilities": [
+        0.32,
+        0.276,
+        0.40399999999999997
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-19T18:57:23.708Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "eredivisie:401875508",
+      "eventId": "401875508",
+      "league": "Eredivisie",
+      "home": "Fortuna Sittard",
+      "away": "Sparta Rotterdam",
+      "kickoff": "2026-12-19T17:45Z",
+      "modelProbabilities": [
+        0.539,
+        0.214,
+        0.247
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-19T18:57:23.708Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "primeira:401885366",
+      "eventId": "401885366",
+      "league": "Primeira Liga",
+      "home": "Alverca",
+      "away": "Gil Vicente",
+      "kickoff": "2026-12-19T18:00Z",
+      "modelProbabilities": [
+        0.38799999999999996,
+        0.306,
+        0.306
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-19T18:57:23.708Z",
+      "actual": null,
+      "finalScore": null
     }
   ],
   "summary": {
-    "settledMatches": 17,
+    "settledMatches": 23,
     "model": {
-      "matches": 17,
-      "topPickAccuracyPct": 70.6,
-      "brier": 0.3861
+      "matches": 23,
+      "topPickAccuracyPct": 52.2,
+      "brier": 0.5177
     },
     "market": {
       "matches": 4,
