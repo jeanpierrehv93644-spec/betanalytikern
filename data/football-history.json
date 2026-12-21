@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-20T19:03:22.874Z",
+  "updatedAt": "2026-12-21T01:47:14.537Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -846,8 +846,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-20T19:03:22.874Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "2-0",
+      "settledAt": "2026-12-21T01:47:14.537Z",
+      "modelBrier": 0.30640200000000006
     },
     {
       "id": "laliga:401882761",
@@ -864,8 +866,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-20T19:03:22.874Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "1-0",
+      "settledAt": "2026-12-21T01:47:14.537Z",
+      "modelBrier": 0.601074
     },
     {
       "id": "primeira:401885365",
@@ -882,8 +886,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-20T19:03:22.874Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 1,
+      "finalScore": "1-1",
+      "settledAt": "2026-12-21T01:47:14.537Z",
+      "modelBrier": 1.1306420000000001
     },
     {
       "id": "bundesliga:401884693",
@@ -900,8 +906,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-20T19:03:22.874Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "2-1",
+      "settledAt": "2026-12-21T01:47:14.537Z",
+      "modelBrier": 1.412558
     },
     {
       "id": "eredivisie:401875505",
@@ -918,8 +926,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-20T19:03:22.874Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "1-0",
+      "settledAt": "2026-12-21T01:47:14.537Z",
+      "modelBrier": 0.034725
     },
     {
       "id": "seriea:401874777",
@@ -936,16 +946,18 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-20T19:03:22.874Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 1,
+      "finalScore": "2-2",
+      "settledAt": "2026-12-21T01:47:14.537Z",
+      "modelBrier": 0.9715459999999998
     }
   ],
   "summary": {
-    "settledMatches": 35,
+    "settledMatches": 41,
     "model": {
-      "matches": 35,
-      "topPickAccuracyPct": 48.6,
-      "brier": 0.5643
+      "matches": 41,
+      "topPickAccuracyPct": 48.8,
+      "brier": 0.5904
     },
     "market": {
       "matches": 4,
