@@ -700,3 +700,5 @@ export default {async fetch(request,env){
  return json({ok:false,error:"Endpoint hittades inte.",available:["/health","/football/leagues","/football/fixtures?league=all&days=7","/trotting/games?days=7"]},404);
  }catch(e){return json({ok:false,error:String(e.message||e)},502)}
  }};
+
+// v27.1 release guard sync
