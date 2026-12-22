@@ -2263,31 +2263,6 @@ renderFootball=function(){renderFootballBase();renderTopPicks()};
  });
 })();
 </script>
-/* 27.1: dashboard shortcuts and reliable tab navigation */
-(function(){
- function install(){
-  const heading=document.querySelector('#dash .dash-heading');
-  if(heading&&!document.getElementById('dashQuickActions')){
-   const actions=document.createElement('div');actions.id='dashQuickActions';actions.className='dash-quick-actions';
-   actions.innerHTML='<button type="button" class="primary" id="quickRunDashboard">Uppdatera dagens analys</button><button type="button" id="quickFootballDashboard">Visa matcher</button>';
-   heading.appendChild(actions);
-   const run=document.getElementById('quickRunDashboard');
-   run.addEventListener('click',async()=>{
-    if(run.disabled)return;run.disabled=true;run.textContent='Uppdaterar…';
-    try{await runAll();}catch(e){const box=document.getElementById('startupError');if(box){box.hidden=false;box.textContent='Kunde inte uppdatera: '+String(e.message||e);}}
-    finally{run.disabled=false;run.textContent='Uppdatera dagens analys';}
-   });
-   document.getElementById('quickFootballDashboard').addEventListener('click',()=>window.BA_tab?.('football'));
-  }
-  // The navigation uses one route for both pointer and touch input.
-  document.querySelectorAll('.nav [data-tab]').forEach(btn=>{
-   btn.setAttribute('type','button');
-   btn.addEventListener('click',()=>window.BA_tab?.(btn.getAttribute('data-tab')));
-  });
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
-})();
-
 <script>
 /* v28.0: one navigation path, native action handlers, accessible touch targets */
 (function(){
