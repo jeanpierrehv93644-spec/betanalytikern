@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 27.1 | Sports Intelligence</title>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 28.0 | Sports Intelligence</title>
 <style>
 :root{
  --bg:#080d14;--panel:#101925;--panel2:#142131;--panel3:#1a2a3c;
@@ -1193,6 +1193,87 @@ button{min-height:42px}
  .nav button{min-width:0;min-height:52px;padding:5px 2px;font-size:9px}
 }
 
+
+/* VERSION 28.0 — rebuilt, simplified touch-first interface */
+:root{--bg:#0b1118;--panel:#121c27;--panel2:#172432;--line:#293b4b;--text:#f4f7fa;--muted:#aab8c5;--muted2:#8193a3;--accent:#b9ef63;--radius:16px}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+.wrap{width:min(1080px,100%);padding:16px 22px 40px}
+.top{position:relative;z-index:5;gap:12px;padding:8px 0 15px;margin-bottom:12px}
+.brand h1{font-size:18px}.brand p{font-size:9px;letter-spacing:.13em}
+.status{max-width:180px}
+.nav{position:sticky;top:0;z-index:10000;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0 18px;padding:5px;border:1px solid var(--line);border-radius:14px;background:#111b26;backdrop-filter:blur(16px);overflow:visible}
+.nav button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:48px;padding:9px 7px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:12px;font-weight:750;white-space:nowrap;touch-action:manipulation}
+.nav button span{font-size:15px;line-height:1}
+.nav button.active{background:var(--accent);color:#15200f}
+.nav button:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dash-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0 10px}
+.dash-heading h2{margin:4px 0;font-size:clamp(25px,4vw,32px);letter-spacing:-.04em}
+.dash-heading p{margin:4px 0;color:var(--muted);font-size:13px}
+.dash-quick-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dash-quick-actions button{min-height:48px;padding:11px 16px}
+.dashboard-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.metric{min-height:94px;padding:14px;border-radius:14px;background:var(--panel)}
+.metric strong{font-size:25px}
+.dashboard-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.8fr);gap:14px}
+.dashboard-primary,.dashboard-rail{min-width:0}
+.dashboard-rail{display:grid;align-content:start;gap:12px}
+.dashboard-rail .section{margin:0}
+.card,.section.card{border-radius:16px;background:var(--panel);border-color:var(--line);box-shadow:none}
+.section{margin:12px 0}
+.card{padding:17px}
+.card h3,.sectionhead h3{font-size:16px}
+.card p{font-size:13px;line-height:1.6}
+.tiny{font-size:11px;line-height:1.55}
+.pill{font-size:10px;padding:5px 8px}
+.fieldgrid{gap:12px}
+label{font-size:11px;letter-spacing:.04em}
+input,select{min-height:48px;padding:11px 13px;border-radius:11px;font-size:14px}
+button{min-height:46px;padding:11px 15px;border-radius:11px;font-size:13px;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+button:active{transform:none}
+button:disabled{opacity:.55}
+.actions{gap:8px}
+.list{gap:10px}
+.entry{padding:14px;border-radius:12px;background:#0e1822}
+.empty{padding:20px 14px;font-size:12px}
+.notice{font-size:11px}
+#football,#trotting,#reports,#settings{max-width:100%;scroll-margin-top:12px}
+#football>.section.card,#trotting>.section.card,#reports>.section.card,#settings>.section.card{padding:18px}
+#reports .section.card{margin:0 0 13px}
+#reports #betJournal{margin-top:14px}
+#startupError{position:sticky!important;top:8px;z-index:20000!important}
+button,[role=button],summary{pointer-events:auto!important;touch-action:manipulation}
+button::before,button::after{pointer-events:none!important}
+.nav,.nav *{pointer-events:auto!important}
+.v11-atmosphere,.v11-light,.v11-grid,.v11-scan,.stage-backdrop,.stadium-glow,.stadium-lines,.stage-grain,.hero-art,.hero-side{pointer-events:none!important}
+#openingStage,.opening-livegrid,#v10Roadmap{display:none!important}
+@media(max-width:760px){
+ .wrap{padding:10px 12px calc(98px + env(safe-area-inset-bottom))}
+ .top{padding:5px 0 12px;margin-bottom:8px}
+ .brand h1{font-size:16px}.brand p{font-size:8px}
+ .status{max-width:128px;padding:7px 9px;font-size:9px}
+ .nav{position:fixed!important;left:9px!important;right:9px!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;top:auto!important;width:auto!important;height:64px!important;min-height:64px!important;max-height:64px!important;z-index:2147483000!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;margin:0!important;padding:5px!important;border:1px solid #405363!important;border-radius:16px!important;background:#111c28f7!important;box-shadow:0 8px 32px #000b!important;overflow:visible!important}
+ .nav button{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;width:100%!important;min-width:0!important;min-height:52px!important;height:52px!important;max-height:52px!important;padding:4px 1px!important;font-size:10px!important;line-height:1.1!important;white-space:normal!important}
+ .nav button span{font-size:16px!important}
+ .dash-heading{align-items:flex-start;flex-direction:column;gap:10px;padding:12px 1px 8px}
+ .dash-heading h2{font-size:26px}
+ .dash-quick-actions{width:100%;display:grid;grid-template-columns:1.3fr 1fr}
+ .dash-quick-actions button{width:100%;min-height:48px;padding:10px 8px;font-size:12px}
+ .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+ .metric{min-height:86px;padding:12px}
+ .metric strong{font-size:23px}
+ .dashboard-main{grid-template-columns:1fr;gap:10px}
+ .dashboard-rail{grid-template-columns:1fr;gap:10px}
+ .card{padding:14px}
+ .fieldgrid{grid-template-columns:1fr 1fr;gap:8px}
+ .section{margin:10px 0}
+ .sectionhead{align-items:flex-start}
+ .sectionhead h3{font-size:15px}
+ #football>.section.card,#trotting>.section.card,#reports>.section.card,#settings>.section.card{padding:14px}
+ .actions button{flex:1}
+}
+@media(max-width:370px){.brand p{letter-spacing:.08em}.status{max-width:105px}.fieldgrid{grid-template-columns:1fr}.nav button{font-size:9px!important}}
+
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"><style id="v25-release-style">
 .v25-health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px;align-items:stretch;margin:0 0 15px;padding:10px;border:1px solid #2a4053;border-radius:15px;background:linear-gradient(120deg,#101c28,#0c1620);box-shadow:0 8px 24px #0002}
 .v25-health-item{min-width:0;padding:7px 9px;border-right:1px solid #ffffff12}
@@ -1211,15 +1292,15 @@ button{min-height:42px}
 </header>
 <section class="opening-stage v11-stage" id="openingStage">
  <div class="v11-atmosphere"><div class="v11-light"></div><div class="v11-grid"></div><div class="v11-scan"></div></div>
- <div class="v11-topline"><div class="v11-brandline"><span class="v11-mark">BA<span>11</span></span><span><b>BETANALYTIKERN</b><small>SPORTS INTELLIGENCE PLATFORM</small></span></div><div class="v11-session"><i class="pulse-dot"></i> ANALYSSYSTEM <span>/</span> <span id="heroDate"></span></div><span class="v11-edition">VERSION 27.0</span></div>
+ <div class="v11-topline"><div class="v11-brandline"><span class="v11-mark">BA<span>11</span></span><span><b>BETANALYTIKERN</b><small>SPORTS INTELLIGENCE PLATFORM</small></span></div><div class="v11-session"><i class="pulse-dot"></i> ANALYSSYSTEM <span>/</span> <span id="heroDate"></span></div><span class="v11-edition">VERSION 28.0</span></div>
  <div class="v11-main"><div class="v11-intro"><div class="v11-overline"><span></span> DAGENS ANALYS · FOTBOLL & TRAV</div><h2>Fatta bättre<br><em>beslut.</em></h2><p>Fotboll och trav analyseras på ett ställe. Se de starkaste valen, förstå varför AI:n väljer dem och när det är bättre att avstå.</p><div class="v11-actions"><button class="primary" id="runAll">Uppdatera dagens analys <span>↗</span></button><button class="v11-report" id="makeReport">Visa analysrapport <span>↗</span></button></div><div class="v11-kpis"><div><b id="stageMatchCount">—</b><span>FOTBOLLSMATCHER</span></div><div><b id="stageRaceCount">—</b><span>TRAVOMGÅNGAR</span></div><div><b id="stageSignalCount">—</b><span>AVVIKELSER ATT GRANSKA</span></div></div><div class="v12-tips-panel"><div class="v12-tips-head"><span>AI EDGE RADAR</span><b id="v12TipCount">ANALYSERAR</b></div><div id="v12Tips"><div class="v12-tip-empty">Jämför modell, odds och datakvalitet…</div></div></div></div>
  <div class="v11-intel"><div class="v11-intel-head"><span><i class="pulse-dot"></i> MATCHLÄGE</span><span id="openingFeedStatus">WAITING FOR DATA</span></div><div class="v12-scoreboard"><div class="v12-score-head"><div><i class="pulse-dot"></i><b>LIVE SCORE</b></div><span id="v12LiveCount">SÖKER MATCHER</span></div><div class="v12-live-list" id="v12LiveList"><div class="v11-empty">Hämtar aktuella matchställningar…</div></div><div class="v12-upcoming-head"><span>KOMMANDE MATCHER</span><span id="v12UpcomingCount">—</span></div><div class="v13-ai-coupon"><div class="v13-ai-head"><div><b>DAGENS BÄSTA SPELIDÉER</b><small>FOTBOLL · TRE STRATEGIER · TRANSPARENT ANALYS</small></div><span id="v13AiCandidateCount">ANALYSERAR</span></div><p>Vi visar först huvudförslaget. Öppna en match för att se varför den valts och hur säkert underlaget är.</p><div id="v15FixtureStatus" class="v13-ai-foot">Hämtar spelschema…</div><section class="v13-profile v13-primary-profile"><b>🏆 VÅRT HUVUDFÖRSLAG · 3–5 MATCHER</b><small>En blandning av hög sannolikhet och verifierat marknadsstöd. Om odds saknas märks valet som preliminärt.</small><div id="v13PrimaryList" class="v13-ai-list">Analyserar de starkaste favoriterna…</div><button id="v13BuildPrimaryCoupon" type="button" class="primary">Använd balanserad kupong</button></section><details class="v26-more-strategies"><summary>Fler kupongtyper <small>Högre odds och fler favoriter</small></summary><section class="v13-profile"><b>🚀 OFFENSIV · HÖGRE ODDS</b><small>Färre val med högre odds. Kräver färska marknadsodds och positivt beräknat värde.</small><div id="v13HighList" class="v13-ai-list">Analyserar kandidater…</div><button id="v13BuildHighCoupon" type="button" class="primary">Använd offensiv kupong</button><button id="v13LoadHighCoupon" type="button">VISA SPARAD HÖGODDSKUPONG</button></section><section class="v13-profile"><b>🛡️ FAVORITKUPONG · 10 MATCHER</b><small>Tio starkaste favoritvalen som klarar datakrav och marknadskontroll. Om underlaget inte räcker visas färre.</small><div id="v13SafeList" class="v13-ai-list">Analyserar favoriter…</div><button id="v13BuildSafeCoupon" type="button" class="primary">Använd försiktig kupong</button><button id="v13LoadSafeCoupon" type="button">VISA SPARAD FAVORITKUPONG</button></section></details><div id="v15UnmodelledMatches" class="v13-ai-list"></div><small class="v13-ai-foot">Matcher utan tillräckligt historiskt underlag visas separat och får inget påhittat tips. Ingen kupong är säker.</small></div><div class="v13-coupon-panel"><div class="v13-coupon-head"><b>DIN KUPONG</b><span id="v13CouponCount">0 VALDA</span></div><div id="v13CouponList" class="v13-coupon-list">Bygg en av AI-kupongerna ovan. Du kan ändra valen här efteråt.</div><button id="v13ClearCoupon" type="button">Töm kupongen</button></div><details class="v13-manual-tools" open><summary>Alla matcher <span>Visa fler och filtrera</span></summary><div class="v13-match-view"><b>UTVALDA MATCHER</b><label><input id="v13ShowAllMatches" type="checkbox"> Visa alla matcher</label><span id="v13RecommendationCount"></span></div><div class="v13-match-filters"><div class="v13-filter-field"><label for="v13MatchDate">STARTDATUM</label><input id="v13MatchDate" type="date"></div><div class="v13-filter-field"><label for="v13MatchLeague">LIGA</label><select id="v13MatchLeague"><option value="all">Alla stora ligor och cuper</option><option value="epl">Premier League</option><option value="laliga">La Liga</option><option value="bundesliga">Bundesliga</option><option value="seriea">Serie A</option><option value="ligue1">Ligue 1</option><option value="championship">Championship</option><option value="eredivisie">Eredivisie</option><option value="primeira">Primeira Liga</option><option value="ucl">Champions League</option><option value="uel">Europa League</option><option value="uecl">Conference League</option><option value="facup">FA Cup</option><option value="eflcup">Carabao Cup</option><option value="copadelrey">Copa del Rey</option><option value="dfbpokal">DFB-Pokal</option><option value="coppaitalia">Coppa Italia</option><option value="coupefrance">Coupe de France</option><option value="supercopa">Supercopa de España</option></select></div><div class="v13-filter-field"><label for="v13MatchDays">PERIOD</label><select id="v13MatchDays"><option value="1">Idag</option><option value="2">Idag + imorgon</option><option value="3">3 dagar</option><option value="5" selected>5 dagar</option></select></div><button type="button" id="v13ApplyFilters">VISA MATCHER</button></div><div class="v12-upcoming-list" id="openingHeroMatches"><div class="v11-empty">Hämtar spelschemat…</div></div></details><div class="v12-updated" id="v12Updated">Senaste kontroll: —</div></div><div class="v11-intel-footer"><div><span>ENGINE STATUS</span><b id="openingSystemStatus">STANDBY</b></div><div><span>ANALYSES RUN</span><b id="openingCalcCount">0</b></div><div class="v11-engine-glyph"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div>
  <div class="v11-bottomline"><div class="v11-stream-tag"><i class="pulse-dot"></i> DATA STREAM</div><div class="v11-stream"><div class="feed-content" id="openingTicker">FOOTBALL / TROTTING / ODDS / FORM / MARKET INTELLIGENCE</div></div><div class="stage-sync" id="lastRun">Ingen analys körd ännu</div></div>
  <div class="v11-tools"><button id="quickTest">TESTA BACKEND</button><span id="quickTestMsg">Kontrollera anslutningen</span><span class="v11-tool-note">DATA FÖRST. BESLUT SEDAN.</span></div>
 </section>
-<div class="opening-livegrid v11-livegrid"><div class="live-panel live-feature"><div class="live-panel-head"><span class="live-label"><i class="pulse-dot"></i> FOTBOLL / MATCHCENTER</span><span id="openingFootballMeta">INVÄNTAR DATA</span></div><div id="openingMatches" class="opening-events"><div class="opening-placeholder">Starta analysen för att hämta dagens matcher.</div></div><button class="opening-link" data-tab="football">ÖPPNA MATCHCENTER <b>↗</b></button></div><div class="live-panel"><div class="live-panel-head"><span class="live-label">TRAV / RACE INTELLIGENCE</span><span id="openingTrottingMeta">INVÄNTAR DATA</span></div><div id="openingRaces" class="opening-events"><div class="opening-placeholder">Kommande omgångar visas här när de hämtats.</div></div><button class="opening-link" data-tab="trotting">ÖPPNA TRAVCENTER <b>↗</b></button></div><div class="live-panel signal-panel"><div class="live-panel-head"><span class="live-label">MODEL MONITOR</span><span class="system-pulse"><i class="pulse-dot"></i> ONLINE</span></div><div class="pulse-stat"><b>02</b><span>ANALYSMOTORER</span></div><div class="pulse-foot">Fotboll och trav utvärderas separat. Osäkerhet och saknade data ska alltid synas.</div><button class="opening-link" data-tab="settings">SYSTEMSTATUS <b>↗</b></button></div></div><nav class="nav" aria-label="Huvudmeny"><button class="active" data-tab="dash"><span>◫</span> Översikt</button><button data-tab="football"><span>⚽</span> Fotboll</button><button data-tab="trotting"><span>♞</span> Trav</button><button data-tab="reports"><span>▤</span> Spelförslag</button><button data-tab="settings"><span>⚙</span> Inställningar</button></nav>
+<div class="opening-livegrid v11-livegrid"><div class="live-panel live-feature"><div class="live-panel-head"><span class="live-label"><i class="pulse-dot"></i> FOTBOLL / MATCHCENTER</span><span id="openingFootballMeta">INVÄNTAR DATA</span></div><div id="openingMatches" class="opening-events"><div class="opening-placeholder">Starta analysen för att hämta dagens matcher.</div></div><button class="opening-link" data-tab="football">ÖPPNA MATCHCENTER <b>↗</b></button></div><div class="live-panel"><div class="live-panel-head"><span class="live-label">TRAV / RACE INTELLIGENCE</span><span id="openingTrottingMeta">INVÄNTAR DATA</span></div><div id="openingRaces" class="opening-events"><div class="opening-placeholder">Kommande omgångar visas här när de hämtats.</div></div><button class="opening-link" data-tab="trotting">ÖPPNA TRAVCENTER <b>↗</b></button></div><div class="live-panel signal-panel"><div class="live-panel-head"><span class="live-label">MODEL MONITOR</span><span class="system-pulse"><i class="pulse-dot"></i> ONLINE</span></div><div class="pulse-stat"><b>02</b><span>ANALYSMOTORER</span></div><div class="pulse-foot">Fotboll och trav utvärderas separat. Osäkerhet och saknade data ska alltid synas.</div><button class="opening-link" data-tab="settings">SYSTEMSTATUS <b>↗</b></button></div></div><nav class="nav" aria-label="Huvudmeny"><button class="active" type="button" data-tab="dash"><span>⌂</span> Hem</button><button type="button" data-tab="football"><span>⚽</span> Fotboll</button><button type="button" data-tab="trotting"><span>♞</span> Trav</button><button type="button" data-tab="reports"><span>▤</span> Kupong</button><button type="button" data-tab="settings"><span>☰</span> Mer</button></nav>
 <section id="dash" class="dashboard">
- <div class="dash-heading"><div><div class="eyebrow">ÖVERSIKT / LIVE DATA</div><h2>Dagens lägesbild</h2><p>En samlad vy över analys, datakvalitet och modellens uppföljning.</p></div><div class="dash-date" id="dashDate"></div></div>
+ <div class="dash-heading"><div><div class="eyebrow">BETANALYTIKERN / ÖVERSIKT</div><h2>Dagens läge</h2><p>Hämta matcher, granska analyser och bygg en kupong.</p><div class="dash-date" id="dashDate"></div></div><div class="dash-quick-actions"><button type="button" class="primary" id="dashboardRunAll">▶ Uppdatera allt</button><button type="button" id="dashboardOpenFootball">Visa matcher</button></div></div>
  <div class="grid dashboard-metrics">
   <div class="metric"><div class="metric-top"><span class="k">FOTBOLLSMATCHER</span><span class="metric-icon">⚽</span></div><strong id="matchN">—</strong><small>Senaste hämtning</small></div>
   <div class="metric"><div class="metric-top"><span class="k">TRAVOMGÅNGAR</span><span class="metric-icon">♞</span></div><strong id="raceN">—</strong><small>Kommande omgångar</small></div>
@@ -1742,7 +1823,7 @@ function renderOpeningIntelligence(){
  renderV11Hero();
 }
 function persist(){localStorage.setItem(KEY,JSON.stringify(state));$('matchN').textContent=state.football.length||'0';$('raceN').textContent=state.trotting.length||'0';$('calcN').textContent=state.calc||0;$('lastRun').textContent=state.last?'Senast körd: '+new Date(state.last).toLocaleString('sv-SE'):'Ingen analys körd ännu';renderArchive();renderBetJournal();if(document.getElementById('openingStage'))renderOpeningIntelligence()}
-function tab(name){['dash','football','trotting','reports','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==name));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===name))}
+function tab(name){['dash','football','trotting','reports','settings'].forEach(x=>$(x).classList.toggle('hidden',x!==name));document.querySelectorAll('.nav [data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));window.scrollTo({top:0,behavior:'auto'});}
 window.BA_tab=tab;
 // Navigation sizing and fixed mobile dock are controlled by responsive CSS.
 const tabNav=document.querySelector('.nav');
@@ -2206,4 +2287,37 @@ renderFootball=function(){renderFootballBase();renderTopPicks()};
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
+
+<script>
+/* v28.0: one navigation path, native action handlers, accessible touch targets */
+(function(){
+ const ids=['dash','football','trotting','reports','settings'];
+ function openTab(name){
+  if(!ids.includes(name))return;
+  ids.forEach(id=>{const panel=document.getElementById(id);if(panel)panel.classList.toggle('hidden',id!==name)});
+  document.querySelectorAll('.nav [data-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===name));
+  window.scrollTo({top:0,behavior:'auto'});
+ }
+ window.BA_tab=openTab;
+ document.addEventListener('click',function(event){
+  const target=event.target instanceof Element?event.target:null;if(!target)return;
+  const trigger=target.closest('.nav [data-tab],.panel-link[data-tab],.opening-link[data-tab],#dashboardOpenFootball');
+  if(!trigger)return;
+  event.preventDefault();
+  const name=trigger.id==='dashboardOpenFootball'?'football':trigger.getAttribute('data-tab');
+  openTab(name);
+ },true);
+ const run=document.getElementById('dashboardRunAll');
+ if(run)run.addEventListener('click',async function(){
+  if(run.disabled)return;run.disabled=true;const original=run.textContent;run.textContent='Hämtar data…';
+  try{await runAll();}
+  catch(error){const box=document.getElementById('startupError');if(box){box.hidden=false;box.textContent='Kunde inte uppdatera: '+String(error&&error.message||error)}}
+  finally{run.disabled=false;run.textContent=original}
+ });
+ document.querySelectorAll('button').forEach(button=>{
+  if(!button.hasAttribute('type'))button.type='button';
+  button.style.webkitTapHighlightColor='transparent';
+ });
+})();
+</script>
 </body></html>
