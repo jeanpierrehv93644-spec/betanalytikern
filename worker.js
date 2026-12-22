@@ -292,14 +292,20 @@ async function attachOdds(matches,keys,apiKey){
  return diagnostics;
 }
 
-function apiFootballOutcome(values,team,draw=false){
+function apiFootballOutcome(values,team,side="home"){
  const rows=Array.isArray(values)?values:[];
- const hit=rows.find(x=>draw?/^draw$/i.test(String(x.value||"")):oddsTeamSimilarity(team,String(x.value||""))>=.8);
+ const hit=rows.find(x=>{
+  const label=String(x.value||"").trim();
+  if(side==="draw")return /^draw$/i.test(label)||/^tie$/i.test(label);
+  if(side==="home")return /^home$/i.test(label)||oddsTeamSimilarity(team,label)>=.8;
+  if(side==="away")return /^away$/i.test(label)||oddsTeamSimilarity(team,label)>=.8;
+  return false;
+ });
  const n=Number(hit?.odd);return Number.isFinite(n)&&n>1?n:null;
 }
 async function attachApiFootballOdds(matches,apiKey){
- const dates=[...new Set(matches.filter(m=>m.date).map(m=>new Date(m.date).toISOString().slice(0,10)))].sort();
- const byDate=new Map(dates.map(d=>[d,matches.filter(m=>m.date&&new Date(m.date).toISOString().slice(0,10)===d)]));
+ const localDate=value=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Stockholm",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value));
+ const dates=[...new Set(matches.filter(m=>m.date).map(m=>localDate(m.date)))].sort();
  let eventCount=0,matchedEvents=0,providerRows=0;const errors=[];
  for(const date of dates){
   let rows=[];
@@ -319,7 +325,8 @@ async function attachApiFootballOdds(matches,apiKey){
   for(const item of rows){
    const fixture=item.fixture||{},teams=item.teams||{},home=teams.home?.name,away=teams.away?.name,dt=new Date(fixture.date||date);
    if(!home||!away||!Number.isFinite(dt.getTime()))continue;
-   const candidates=(byDate.get(date)||[]).map(m=>({match:m,home:oddsTeamSimilarity(m.home,home),away:oddsTeamSimilarity(m.away,away)}))
+   const candidates=matches.filter(m=>m.date&&Math.abs(new Date(m.date).getTime()-dt.getTime())<=36*3600000)
+    .map(m=>({match:m,home:oddsTeamSimilarity(m.home,home),away:oddsTeamSimilarity(m.away,away)}))
     .filter(x=>x.home>=.8&&x.away>=.8).sort((a,b)=>(b.home+b.away)-(a.home+a.away));
    const best=candidates[0];if(!best||(candidates[1]&&(best.home+best.away)-(candidates[1].home+candidates[1].away)<.25))continue;
    const m=best.match;
@@ -327,7 +334,7 @@ async function attachApiFootballOdds(matches,apiKey){
     const market=(b.bets||[]).find(x=>/match winner|1x2|full.?time result/i.test(String(x.name||"")));
     if(!market)return null;
     const values=market.values||[];
-    return {provider:b.name||"API-Football bookmaker",format:"decimal",lastUpdate:item.update||null,decimal:{home:apiFootballOutcome(values,home),draw:apiFootballOutcome(values,"",true),away:apiFootballOutcome(values,away)}};
+    return {provider:b.name||"API-Football bookmaker",format:"decimal",lastUpdate:item.update||null,decimal:{home:apiFootballOutcome(values,home,"home"),draw:apiFootballOutcome(values,"","draw"),away:apiFootballOutcome(values,away,"away")}};
    }).filter(Boolean);
    if(!providers.length)continue;
    m.oddsProviders=providers;m.odds=providers[0];m.oddsAvailable=providers.some(p=>p.decimal.home&&p.decimal.draw&&p.decimal.away);
