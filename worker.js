@@ -244,7 +244,15 @@ function oddsTeamKey(value){
 }
 function oddsTeamSimilarity(a,b){
  const x=oddsTeamKey(a),y=oddsTeamKey(b);if(!x||!y)return 0;if(x===y)return 1;
- const tokens=s=>s.match(/[a-z0-9]+/g)||[],xt=tokens(x),yt=tokens(y),overlap=xt.filter(t=>yt.includes(t)).length;
+ // Keep word boundaries: norm() intentionally removes spaces and must not
+ // be used for fuzzy token matching ("Man City" vs "Manchester City").
+ const aliases={man:"manchester",utd:"united",munchen:"munich",muenchen:"munich",ath:"athletic",dep:"deportivo"};
+ const stop=new Set(["fc","sc","afc","cf","club","the","football"]);
+ const tokens=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+  .replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim().split(/\s+/)
+  .filter(t=>t&&!stop.has(t)).map(t=>aliases[t]||t);
+ const xt=tokens(a),yt=tokens(b);if(!xt.length||!yt.length)return 0;
+ const overlap=xt.filter(t=>yt.includes(t)).length;
  return overlap/Math.max(xt.length,yt.length);
 }
 async function attachOdds(matches,keys,apiKey){
@@ -623,7 +631,7 @@ export default {async fetch(request,env){
   roadmap:[{id:"data-quality",label:"Source freshness and completeness",status:"in_progress"},{id:"football-model",label:"Football model calibration and validation",status:"planned"},{id:"trotting-model",label:"Trotting historical validation",status:"planned"},{id:"value-engine",label:"Odds value and risk engine",status:"planned"},{id:"portfolio",label:"Bet history and bankroll tracking",status:"planned"},{id:"live",label:"Live match intelligence",status:"planned"}],
   principles:["Never fabricate missing data","Separate market probabilities from model probabilities","Show uncertainty and sample size","No automatic bet placement"]
  });
- if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"16.11.9",footballSource:"ESPN fixtures + The Odds API / API-Football odds fallback",leagues:Object.keys(LEAGUES),odds:getOddsApiKey(env)?"Aktiverat":"ODDS_API_KEY / THE_ODDS_API_KEY saknas i Worker Secrets",apiFootballOddsFallbackConfigured:Boolean(getApiFootballKey(env)),trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
+ if(u.pathname==="/health")return json({ok:true,service:"BetAnalytikern API",version:"27.0",footballSource:"ESPN fixtures + The Odds API / API-Football odds fallback",leagues:Object.keys(LEAGUES),odds:getOddsApiKey(env)?"Aktiverat":"ODDS_API_KEY / THE_ODDS_API_KEY saknas i Worker Secrets",apiFootballOddsFallbackConfigured:Boolean(getApiFootballKey(env)),trotting:"ATG Racinginfo – publikt, inofficiellt API",analysis:"Poisson + marknadsjämförelse; oddsens färskhet och datakällestatus kontrolleras"});
  if(u.pathname==="/football/leagues")return json({ok:true,leagues:Object.entries(LEAGUES).map(([id,v])=>({id,...v}))});
  if(u.pathname==="/football/match-details"){
   const league=u.searchParams.get("league"),id=u.searchParams.get("id"),homeTeamId=u.searchParams.get("homeTeamId"),awayTeamId=u.searchParams.get("awayTeamId"),date=u.searchParams.get("date");
@@ -675,7 +683,7 @@ export default {async fetch(request,env){
   const errors=results.flat().filter(x=>x._sourceError).map(x=>x._sourceError),matches=results.flat().filter(x=>!x._sourceError).sort((a,b)=>new Date(a.date)-new Date(b.date));
   await enrich(matches,keys);
   const oddsDiagnostics=await attachAvailableOdds(matches,keys,env);
-  if(!env.ODDS_API_KEY&&!getApiFootballKey(env))for(const m of matches)m.oddsStatus="Ingen oddsleverantör ansluten. Lägg till ODDS_API_KEY eller API_FOOTBALL_KEY i Cloudflare Worker Secrets.";
+  if(!getOddsApiKey(env)&&!getApiFootballKey(env))for(const m of matches)m.oddsStatus="Ingen oddsleverantör ansluten. Lägg till ODDS_API_KEY eller API_FOOTBALL_KEY i Cloudflare Worker Secrets.";
   return json({ok:true,source:"ESPN"+(oddsDiagnostics?.provider?" + "+oddsDiagnostics.provider:""),dateFrom:start,days:1,leagues:keys.map(k=>LEAGUES[k].name),count:matches.length,oddsCount:matches.filter(m=>m.oddsAvailable).length,oddsDiagnostics,response:matches,sourceErrors:errors,notes:["ESPN hämtas datum för datum eftersom datumintervall ger HTTP 400.","Lagform hämtas från respektive lags spelschema.","Skador och bekräftade startelvor visas endast när separat datakälla ger verifierade uppgifter."]});
  }
  if(u.pathname==="/trotting/backtest"){
