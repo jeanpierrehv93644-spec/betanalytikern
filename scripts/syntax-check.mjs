@@ -21,7 +21,7 @@ const ids = [...markup.matchAll(/\bid=["']([^"']+)["']/g)].map(x => x[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert.deepEqual([...new Set(duplicates)], [], "Duplicate static HTML IDs found");
 assert.ok(html.includes("BetAnalytikern AI 27.0"), "Expected the v27.0 release title");
-assert.match(html, /api\\\(\x27\\/football\\/live\\?/);
+assert.ok(html.includes("api('/football/live?"), "Expected consolidated football live-feed request");
 assert.match(html, /id="footballDays"/);
 assert.match(worker, /function stockholmDateKey/);
 console.log("Syntax and release checks passed:", scripts.length, "inline scripts;", ids.length, "static IDs.");
