@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 27.0 | Sports Intelligence</title>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#05070c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BetAnalytikern"><link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4"><link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2305070c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2265%22 text-anchor=%22middle%22 fill=%22%23e9bd57%22%3E♛%3C/text%3E%3C/svg%3E"><title>BetAnalytikern AI 27.1 | Sports Intelligence</title>
 <style>
 :root{
  --bg:#080d14;--panel:#101925;--panel2:#142131;--panel3:#1a2a3c;
@@ -1063,7 +1063,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outli
  .coupon-command-title span{font-size:8px;padding:6px 7px}
 }
 
-/* VERSION 27.0 — unified product design */
+/* VERSION 27.1 — unified product design */
 :root{
  --bg:#070b12;--panel:#101a27;--panel2:#142235;--panel3:#1b2b40;
  --line:#26394d;--text:#f4f7fb;--muted:#a5b4c3;--muted2:#7d91a5;
@@ -1154,6 +1154,43 @@ label{margin-top:14px;font-size:10px;letter-spacing:.1em}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+
+/* 27.1: simple, touch-first dashboard */
+#openingStage,.opening-livegrid,#v10Roadmap{display:none!important}
+.wrap{width:min(1120px,100%);padding:18px 22px 100px}
+.top{margin-bottom:16px}
+.dash-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0 16px}
+.dash-heading h2{margin:4px 0;font-size:clamp(25px,4vw,34px);letter-spacing:-.04em}
+.dash-heading p{margin:4px 0;color:var(--muted);font-size:12px}
+.dash-quick-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dash-quick-actions button{min-height:44px;padding:10px 15px}
+.dashboard-metrics{margin-top:8px}
+.dashboard-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:14px}
+.dashboard-primary,.dashboard-rail{min-width:0}
+.dashboard-rail{display:grid;align-content:start;gap:12px}
+.intelligence-panels{margin-top:0}
+.sport-panel{min-width:0}
+.nav{z-index:10001;pointer-events:auto}
+.nav button{min-height:44px;touch-action:manipulation}
+button,[role="button"],select,input{touch-action:manipulation}
+button{min-height:42px}
+#football,#trotting,#reports,#settings{scroll-margin-top:16px}
+.v25-odds-strip{gap:10px}
+.v25-odds-strip small{line-height:1.5}
+@media(max-width:760px){
+ .wrap{padding:10px 11px calc(92px + env(safe-area-inset-bottom))}
+ .top{padding:6px 0 12px}
+ .dash-heading{align-items:flex-start;flex-direction:column;gap:10px;margin:12px 2px}
+ .dash-heading h2{font-size:27px}
+ .dash-quick-actions{width:100%}
+ .dash-quick-actions button{flex:1;min-width:0;font-size:11px}
+ .dashboard-main{grid-template-columns:1fr;gap:10px}
+ .dashboard-rail{grid-template-columns:1fr}
+ .dashboard-metrics{margin:8px 0}
+ .nav{position:fixed;left:8px;right:8px;bottom:calc(7px + env(safe-area-inset-bottom));top:auto;z-index:10001;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px;overflow:visible}
+ .nav button{min-width:0;min-height:52px;padding:5px 2px;font-size:9px}
 }
 
 </style><link rel="icon" type="image/svg+xml" href="/betanalytikern/icon.svg?v=2"><link rel="apple-touch-icon" href="/betanalytikern/icon.svg?v=2"><link rel="manifest" href="/betanalytikern/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="BetAnalytikern AI"><style id="v25-release-style">
@@ -2144,4 +2181,29 @@ renderFootball=function(){renderFootballBase();renderTopPicks()};
   finally{button.disabled=false;button.textContent='Kör fullständig kontroll';}
  });
 })();
-</script></body></html>
+</script>
+/* 27.1: dashboard shortcuts and reliable tab navigation */
+(function(){
+ function install(){
+  const heading=document.querySelector('#dash .dash-heading');
+  if(heading&&!document.getElementById('dashQuickActions')){
+   const actions=document.createElement('div');actions.id='dashQuickActions';actions.className='dash-quick-actions';
+   actions.innerHTML='<button type="button" class="primary" id="quickRunDashboard">Uppdatera dagens analys</button><button type="button" id="quickFootballDashboard">Visa matcher</button>';
+   heading.appendChild(actions);
+   const run=document.getElementById('quickRunDashboard');
+   run.addEventListener('click',async()=>{
+    if(run.disabled)return;run.disabled=true;run.textContent='Uppdaterar…';
+    try{await runAll();}catch(e){const box=document.getElementById('startupError');if(box){box.hidden=false;box.textContent='Kunde inte uppdatera: '+String(e.message||e);}}
+    finally{run.disabled=false;run.textContent='Uppdatera dagens analys';}
+   });
+   document.getElementById('quickFootballDashboard').addEventListener('click',()=>window.BA_tab?.('football'));
+  }
+  // The navigation uses one route for both pointer and touch input.
+  document.querySelectorAll('.nav [data-tab]').forEach(btn=>{
+   btn.setAttribute('type','button');
+   btn.addEventListener('click',()=>window.BA_tab?.(btn.getAttribute('data-tab')));
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();
+</body></html>
