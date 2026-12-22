@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T19:10:47.115Z",
+  "updatedAt": "2026-12-22T01:27:00.845Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -618,8 +618,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-18T01:20:19.397Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 2,
+      "finalScore": "2-5",
+      "settledAt": "2026-12-22T01:27:00.845Z",
+      "modelBrier": 0.03733800000000001
     },
     {
       "id": "epl:401879202",
@@ -636,8 +638,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-18T01:20:19.397Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 2,
+      "finalScore": "0-2",
+      "settledAt": "2026-12-22T01:27:00.845Z",
+      "modelBrier": 0.397224
     },
     {
       "id": "laliga:401882765",
@@ -654,8 +658,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-18T01:20:19.397Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "2-1",
+      "settledAt": "2026-12-22T01:27:00.845Z",
+      "modelBrier": 0.31146199999999996
     },
     {
       "id": "primeira:401885362",
@@ -672,8 +678,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-18T01:20:19.397Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 2,
+      "finalScore": "3-4",
+      "settledAt": "2026-12-22T01:27:00.845Z",
+      "modelBrier": 0.387954
     },
     {
       "id": "primeira:401885363",
@@ -953,11 +961,11 @@
     }
   ],
   "summary": {
-    "settledMatches": 41,
+    "settledMatches": 45,
     "model": {
-      "matches": 41,
-      "topPickAccuracyPct": 48.8,
-      "brier": 0.5904
+      "matches": 45,
+      "topPickAccuracyPct": 53.3,
+      "brier": 0.5631
     },
     "market": {
       "matches": 4,
