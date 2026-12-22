@@ -1911,7 +1911,7 @@ async function fetchFootball(){
   const diag=data.oddsDiagnostics||{};
   const oddsConfigured=diag.configured===true;
   const oddsEvents=Number(diag.eventCount)||0,oddsMatched=Number(diag.matchedEvents)||0;
-  const oddsErrors=[...new Set((diag.errors||[]).map(e=>(e.league?e.league+': ':'')+(e.error||'Okänt oddsfel')))];
+  const oddsErrors=[...new Set((diag.errors||[]).map(e=>{const raw=(e.error||'Okänt oddsfel');const message=/Usage quota has been reached/i.test(raw)?'The Odds API:s kvot är förbrukad. Vänta tills kvoten återställs, uppgradera abonnemanget eller anslut API_FOOTBALL_KEY som reservkälla.':raw;return (e.league?e.league+': ':'')+message;}))];
   const oddsIssue=!oddsConfigured?'Ingen oddsleverantör är konfigurerad i Worker Secrets.':oddsErrors.length?'Oddsleverantörens fel: '+oddsErrors.join(' · '):oddsEvents===0?'Leverantören returnerade inga odds-evenemang för valda ligor och datum.':oddsMatched===0?'Odds hämtades ('+oddsEvents+' evenemang) men kunde inte matchas mot matchlistan.':totalOdds===0?'Matcher matchades ('+oddsMatched+') men kompletta 1–X–2-priser saknas.':'Oddsflödet fungerar: '+totalOdds+' matcher har kompletta odds.';
   const sourceErrors=Array.isArray(data.sourceErrors)?data.sourceErrors:[];
   if(!state.football.length){
