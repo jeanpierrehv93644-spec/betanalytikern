@@ -268,7 +268,7 @@ async function attachOdds(matches,keys,apiKey){
   const params=new URLSearchParams({regions:"eu",markets:"h2h",oddsFormat:"decimal",commenceTimeFrom:from.toISOString().slice(0,19)+"Z",commenceTimeTo:to.toISOString().slice(0,19)+"Z"}),url="https://api.the-odds-api.com/v4/sports/"+l.oddsKey+"/odds?"+params.toString();
   const raw=await getJson(url,{"x-api-key":apiKey}),events=Array.isArray(raw)?raw:[];
   oddsCache.set(cacheKey,{at:Date.now(),events});return {league:key,events,error:null,cached:false,window:{from:from.toISOString().slice(0,19)+"Z",to:to.toISOString().slice(0,19)+"Z"}};
- }catch(e){const error=String(e.message||e);if(/Usage quota has been reached/i.test(error))oddsQuotaBlockedUntil=Date.now()+12*60*60*1000;return {league:key,events:[],error,cached:false}}}));
+ }catch(e){let error=String(e.message||e);if(/Usage quota has been reached/i.test(error)){oddsQuotaBlockedUntil=Date.now()+12*60*60*1000;error="The Odds API-kvoten är förbrukad. Vänta tills kvoten återställs, uppgradera abonnemanget eller lägg till API_FOOTBALL_KEY som reservkälla.";}return {league:key,events:[],error,cached:false}}}));
  let matchedEvents=0,providerRows=0;
  for(const result of results){if(result.error)continue;for(const e of result.events){
   if(!e.commence_time)continue;const dt=new Date(e.commence_time);if(!Number.isFinite(dt.getTime()))continue;
