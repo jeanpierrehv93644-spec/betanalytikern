@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22T19:13:25.219Z",
+  "updatedAt": "2026-12-23T01:27:36.768Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -698,8 +698,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-19T01:20:11.257Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "3-2",
+      "settledAt": "2026-12-23T01:27:36.768Z",
+      "modelBrier": 0.16836199999999998
     },
     {
       "id": "primeira:401885358",
@@ -716,8 +718,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-19T01:20:11.257Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "3-1",
+      "settledAt": "2026-12-23T01:27:36.768Z",
+      "modelBrier": 0.008605999999999994
     },
     {
       "id": "seriea:401875044",
@@ -958,14 +962,122 @@
       "finalScore": "2-2",
       "settledAt": "2026-12-21T01:47:14.537Z",
       "modelBrier": 0.9715459999999998
+    },
+    {
+      "id": "epl:401878737",
+      "eventId": "401878737",
+      "league": "Premier League",
+      "home": "Aston Villa",
+      "away": "Leeds United",
+      "kickoff": "2026-12-26T12:30Z",
+      "modelProbabilities": [
+        0.504,
+        0.264,
+        0.231
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-23T01:27:36.768Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401880075",
+      "eventId": "401880075",
+      "league": "Championship",
+      "home": "Bolton Wanderers",
+      "away": "Burnley",
+      "kickoff": "2026-12-26T12:30Z",
+      "modelProbabilities": [
+        0.78,
+        0.132,
+        0.08800000000000001
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-23T01:27:36.768Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401879681",
+      "eventId": "401879681",
+      "league": "Championship",
+      "home": "Sheffield United",
+      "away": "Middlesbrough",
+      "kickoff": "2026-12-26T12:30Z",
+      "modelProbabilities": [
+        0.5870000000000001,
+        0.284,
+        0.129
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-23T01:27:36.768Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879197",
+      "eventId": "401879197",
+      "league": "Premier League",
+      "home": "Everton",
+      "away": "Sunderland",
+      "kickoff": "2026-12-26T15:00Z",
+      "modelProbabilities": [
+        0.635,
+        0.222,
+        0.14400000000000002
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-23T01:27:36.768Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401878734",
+      "eventId": "401878734",
+      "league": "Premier League",
+      "home": "Fulham",
+      "away": "Brighton & Hove Albion",
+      "kickoff": "2026-12-26T15:00Z",
+      "modelProbabilities": [
+        0.158,
+        0.6609999999999999,
+        0.182
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-23T01:27:36.768Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879196",
+      "eventId": "401879196",
+      "league": "Premier League",
+      "home": "Ipswich Town",
+      "away": "Brentford",
+      "kickoff": "2026-12-26T15:00Z",
+      "modelProbabilities": [
+        0.024,
+        0.07400000000000001,
+        0.902
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-23T01:27:36.768Z",
+      "actual": null,
+      "finalScore": null
     }
   ],
   "summary": {
-    "settledMatches": 45,
+    "settledMatches": 47,
     "model": {
-      "matches": 45,
-      "topPickAccuracyPct": 53.3,
-      "brier": 0.5631
+      "matches": 47,
+      "topPickAccuracyPct": 55.3,
+      "brier": 0.543
     },
     "market": {
       "matches": 4,
