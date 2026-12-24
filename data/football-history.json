@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T19:12:47.855Z",
+  "updatedAt": "2026-12-24T01:25:18.918Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -1068,6 +1068,78 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-23T01:27:36.768Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401878736",
+      "eventId": "401878736",
+      "league": "Premier League",
+      "home": "Coventry City",
+      "away": "Chelsea",
+      "kickoff": "2026-12-27T14:00Z",
+      "modelProbabilities": [
+        0.44,
+        0.16,
+        0.4
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-24T01:25:18.918Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "primeira:401885351",
+      "eventId": "401885351",
+      "league": "Primeira Liga",
+      "home": "Santa Clara",
+      "away": "Estrela",
+      "kickoff": "2026-12-27T15:30Z",
+      "modelProbabilities": [
+        0.584,
+        0.20800000000000002,
+        0.20800000000000002
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-24T01:25:18.918Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879195",
+      "eventId": "401879195",
+      "league": "Premier League",
+      "home": "Manchester United",
+      "away": "Nottingham Forest",
+      "kickoff": "2026-12-27T16:30Z",
+      "modelProbabilities": [
+        0.688,
+        0.147,
+        0.165
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-24T01:25:18.918Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401878735",
+      "eventId": "401878735",
+      "league": "Premier League",
+      "home": "Crystal Palace",
+      "away": "Arsenal",
+      "kickoff": "2026-12-27T19:00Z",
+      "modelProbabilities": [
+        0.247,
+        0.215,
+        0.5379999999999999
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-24T01:25:18.918Z",
       "actual": null,
       "finalScore": null
     }
