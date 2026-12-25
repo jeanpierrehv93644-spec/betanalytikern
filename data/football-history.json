@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24T19:06:45.992Z",
+  "updatedAt": "2026-12-25T01:26:37.127Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -1140,6 +1140,60 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-24T01:25:18.918Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "primeira:401885354",
+      "eventId": "401885354",
+      "league": "Primeira Liga",
+      "home": "Maritimo",
+      "away": "Braga",
+      "kickoff": "2026-12-28T18:00Z",
+      "modelProbabilities": [
+        0.183,
+        0.247,
+        0.57
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-25T01:26:37.127Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "primeira:401885355",
+      "eventId": "401885355",
+      "league": "Primeira Liga",
+      "home": "Gil Vicente",
+      "away": "Arouca",
+      "kickoff": "2026-12-28T18:45Z",
+      "modelProbabilities": [
+        0.344,
+        0.292,
+        0.364
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-25T01:26:37.127Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "primeira:401885352",
+      "eventId": "401885352",
+      "league": "Primeira Liga",
+      "home": "FC Porto",
+      "away": "C.D. Nacional",
+      "kickoff": "2026-12-28T20:45Z",
+      "modelProbabilities": [
+        0.866,
+        0.095,
+        0.039
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-25T01:26:37.127Z",
       "actual": null,
       "finalScore": null
     }
