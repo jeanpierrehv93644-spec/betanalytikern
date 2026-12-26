@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-25T19:02:55.053Z",
+  "updatedAt": "2026-12-26T01:23:18.777Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -1194,6 +1194,114 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-25T01:26:37.127Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401879666",
+      "eventId": "401879666",
+      "league": "Championship",
+      "home": "Wrexham",
+      "away": "Blackburn Rovers",
+      "kickoff": "2026-12-29T18:00Z",
+      "modelProbabilities": [
+        0.855,
+        0.105,
+        0.04
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-26T01:23:18.777Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "primeira:401885357",
+      "eventId": "401885357",
+      "league": "Primeira Liga",
+      "home": "Casa Pia",
+      "away": "FC Famalicao",
+      "kickoff": "2026-12-29T18:45Z",
+      "modelProbabilities": [
+        0.17,
+        0.332,
+        0.498
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-26T01:23:18.777Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879190",
+      "eventId": "401879190",
+      "league": "Premier League",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "kickoff": "2026-12-29T19:30Z",
+      "modelProbabilities": [
+        0.6679999999999999,
+        0.23800000000000002,
+        0.095
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-26T01:23:18.777Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879186",
+      "eventId": "401879186",
+      "league": "Premier League",
+      "home": "Tottenham Hotspur",
+      "away": "Brighton & Hove Albion",
+      "kickoff": "2026-12-29T19:30Z",
+      "modelProbabilities": [
+        0.35200000000000004,
+        0.561,
+        0.087
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-26T01:23:18.777Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401879676",
+      "eventId": "401879676",
+      "league": "Championship",
+      "home": "Bristol City",
+      "away": "Stoke City",
+      "kickoff": "2026-12-29T19:45Z",
+      "modelProbabilities": [
+        0.18,
+        0.154,
+        0.667
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-26T01:23:18.777Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401879675",
+      "eventId": "401879675",
+      "league": "Championship",
+      "home": "Burnley",
+      "away": "Lincoln City",
+      "kickoff": "2026-12-29T19:45Z",
+      "modelProbabilities": [
+        0.745,
+        0.132,
+        0.122
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-26T01:23:18.777Z",
       "actual": null,
       "finalScore": null
     }
