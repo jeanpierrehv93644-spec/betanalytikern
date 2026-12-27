@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T19:00:15.424Z",
+  "updatedAt": "2026-12-27T01:23:11.835Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -1332,8 +1332,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-26T19:00:15.424Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 1,
+      "finalScore": "1-1",
+      "settledAt": "2026-12-27T01:23:11.835Z",
+      "modelBrier": 1.420782
     },
     {
       "id": "epl:401878732",
@@ -1350,16 +1352,126 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-26T19:00:15.424Z",
+      "actual": 2,
+      "finalScore": "1-2",
+      "settledAt": "2026-12-27T01:23:11.835Z",
+      "modelBrier": 0.774731
+    },
+    {
+      "id": "epl:401878730",
+      "eventId": "401878730",
+      "league": "Premier League",
+      "home": "Coventry City",
+      "away": "Brentford",
+      "kickoff": "2026-12-30T19:30Z",
+      "modelProbabilities": [
+        0.064,
+        0.151,
+        0.784
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-27T01:23:11.835Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879193",
+      "eventId": "401879193",
+      "league": "Premier League",
+      "home": "Crystal Palace",
+      "away": "AFC Bournemouth",
+      "kickoff": "2026-12-30T19:30Z",
+      "modelProbabilities": [
+        0.535,
+        0.196,
+        0.27
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-27T01:23:11.835Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879191",
+      "eventId": "401879191",
+      "league": "Premier League",
+      "home": "Fulham",
+      "away": "Arsenal",
+      "kickoff": "2026-12-30T19:30Z",
+      "modelProbabilities": [
+        0.047,
+        0.158,
+        0.795
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-27T01:23:11.835Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879188",
+      "eventId": "401879188",
+      "league": "Premier League",
+      "home": "Manchester United",
+      "away": "Sunderland",
+      "kickoff": "2026-12-30T19:30Z",
+      "modelProbabilities": [
+        0.13699999999999998,
+        0.196,
+        0.667
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-27T01:23:11.835Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879187",
+      "eventId": "401879187",
+      "league": "Premier League",
+      "home": "Newcastle United",
+      "away": "Nottingham Forest",
+      "kickoff": "2026-12-30T19:30Z",
+      "modelProbabilities": [
+        0.6,
+        0.23,
+        0.17
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-27T01:23:11.835Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879194",
+      "eventId": "401879194",
+      "league": "Premier League",
+      "home": "Aston Villa",
+      "away": "Liverpool",
+      "kickoff": "2026-12-30T20:15Z",
+      "modelProbabilities": [
+        0.723,
+        0.17,
+        0.10800000000000001
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-27T01:23:11.835Z",
       "actual": null,
       "finalScore": null
     }
   ],
   "summary": {
-    "settledMatches": 53,
+    "settledMatches": 55,
     "model": {
-      "matches": 53,
-      "topPickAccuracyPct": 54.7,
-      "brier": 0.5701
+      "matches": 55,
+      "topPickAccuracyPct": 52.7,
+      "brier": 0.5893
     },
     "market": {
       "matches": 4,
