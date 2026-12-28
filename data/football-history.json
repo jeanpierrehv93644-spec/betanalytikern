@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-27T19:00:34.944Z",
+  "updatedAt": "2026-12-28T01:31:35.347Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -1158,8 +1158,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-24T01:25:18.918Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 1,
+      "finalScore": "1-1",
+      "settledAt": "2026-12-28T01:31:35.347Z",
+      "modelBrier": 0.9666779999999999
     },
     {
       "id": "primeira:401885354",
@@ -1473,11 +1475,11 @@
     }
   ],
   "summary": {
-    "settledMatches": 58,
+    "settledMatches": 59,
     "model": {
-      "matches": 58,
-      "topPickAccuracyPct": 53.4,
-      "brier": 0.5758
+      "matches": 59,
+      "topPickAccuracyPct": 52.5,
+      "brier": 0.5824
     },
     "market": {
       "matches": 4,
