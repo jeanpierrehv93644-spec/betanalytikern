@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T19:11:57.020Z",
+  "updatedAt": "2026-12-29T02:06:55.787Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -1178,8 +1178,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-25T01:26:37.127Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 2,
+      "finalScore": "0-2",
+      "settledAt": "2026-12-29T02:06:55.787Z",
+      "modelBrier": 0.27939800000000004
     },
     {
       "id": "primeira:401885355",
@@ -1196,8 +1198,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-25T01:26:37.127Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 1,
+      "finalScore": "1-1",
+      "settledAt": "2026-12-29T02:06:55.787Z",
+      "modelBrier": 0.7520959999999999
     },
     {
       "id": "primeira:401885352",
@@ -1214,8 +1218,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-25T01:26:37.127Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "3-1",
+      "settledAt": "2026-12-29T02:06:55.787Z",
+      "modelBrier": 0.028502000000000006
     },
     {
       "id": "championship:401879666",
@@ -1472,14 +1478,122 @@
       "savedAt": "2026-12-27T01:23:11.835Z",
       "actual": null,
       "finalScore": null
+    },
+    {
+      "id": "championship:401879660",
+      "eventId": "401879660",
+      "league": "Championship",
+      "home": "Millwall",
+      "away": "Wolverhampton Wanderers",
+      "kickoff": "2027-01-01T12:30Z",
+      "modelProbabilities": [
+        0.35200000000000004,
+        0.379,
+        0.26899999999999996
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-29T02:06:55.787Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401879665",
+      "eventId": "401879665",
+      "league": "Championship",
+      "home": "Birmingham City",
+      "away": "Portsmouth",
+      "kickoff": "2027-01-01T15:00Z",
+      "modelProbabilities": [
+        0.359,
+        0.331,
+        0.31
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-29T02:06:55.787Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401879664",
+      "eventId": "401879664",
+      "league": "Championship",
+      "home": "Bristol City",
+      "away": "West Ham United",
+      "kickoff": "2027-01-01T15:00Z",
+      "modelProbabilities": [
+        0.079,
+        0.15,
+        0.77
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-29T02:06:55.787Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401879662",
+      "eventId": "401879662",
+      "league": "Championship",
+      "home": "Derby County",
+      "away": "Blackburn Rovers",
+      "kickoff": "2027-01-01T15:00Z",
+      "modelProbabilities": [
+        0.802,
+        0.147,
+        0.051
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-29T02:06:55.787Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401879661",
+      "eventId": "401879661",
+      "league": "Championship",
+      "home": "Middlesbrough",
+      "away": "Preston North End",
+      "kickoff": "2027-01-01T15:00Z",
+      "modelProbabilities": [
+        0.462,
+        0.35100000000000003,
+        0.187
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-29T02:06:55.787Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "championship:401879659",
+      "eventId": "401879659",
+      "league": "Championship",
+      "home": "Norwich City",
+      "away": "Lincoln City",
+      "kickoff": "2027-01-01T15:00Z",
+      "modelProbabilities": [
+        0.9079999999999999,
+        0.064,
+        0.027999999999999997
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2026-12-29T02:06:55.787Z",
+      "actual": null,
+      "finalScore": null
     }
   ],
   "summary": {
-    "settledMatches": 59,
+    "settledMatches": 62,
     "model": {
-      "matches": 59,
-      "topPickAccuracyPct": 52.5,
-      "brier": 0.5824
+      "matches": 62,
+      "topPickAccuracyPct": 53.2,
+      "brier": 0.5714
     },
     "market": {
       "matches": 4,
