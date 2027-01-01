@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T13:15:56.992Z",
+  "updatedAt": "2027-01-01T19:07:06.804Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -1518,8 +1518,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-29T02:06:55.787Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "2-0",
+      "settledAt": "2027-01-01T19:07:06.803Z",
+      "modelBrier": 0.6359059999999999
     },
     {
       "id": "championship:401879665",
@@ -1536,8 +1538,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-29T02:06:55.787Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "2-1",
+      "settledAt": "2027-01-01T19:07:06.803Z",
+      "modelBrier": 0.6165419999999999
     },
     {
       "id": "championship:401879664",
@@ -1554,8 +1558,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-29T02:06:55.787Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 2,
+      "finalScore": "1-2",
+      "settledAt": "2027-01-01T19:07:06.803Z",
+      "modelBrier": 0.08164099999999999
     },
     {
       "id": "championship:401879662",
@@ -1572,8 +1578,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-29T02:06:55.787Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 1,
+      "finalScore": "1-1",
+      "settledAt": "2027-01-01T19:07:06.803Z",
+      "modelBrier": 1.3734140000000001
     },
     {
       "id": "championship:401879661",
@@ -1590,8 +1598,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-29T02:06:55.787Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "7-1",
+      "settledAt": "2027-01-01T19:07:06.803Z",
+      "modelBrier": 0.44761400000000007
     },
     {
       "id": "championship:401879659",
@@ -1608,8 +1618,10 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-29T02:06:55.787Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "3-0",
+      "settledAt": "2027-01-01T19:07:06.803Z",
+      "modelBrier": 0.013344000000000016
     },
     {
       "id": "seriea:401875057",
@@ -1866,14 +1878,58 @@
       "savedAt": "2027-01-01T01:29:09.399Z",
       "actual": null,
       "finalScore": null
+    },
+    {
+      "id": "championship:401879663",
+      "eventId": "401879663",
+      "league": "Championship",
+      "home": "Burnley",
+      "away": "Sheffield United",
+      "kickoff": "2027-01-01T17:30Z",
+      "modelProbabilities": [
+        0.55,
+        0.21899999999999997,
+        0.231
+      ],
+      "marketProbabilities": [
+        0.782194613450646,
+        0.1861409403260942,
+        0.031664446223259965
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2027-01-01T19:07:06.804Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879182",
+      "eventId": "401879182",
+      "league": "Premier League",
+      "home": "Leeds United",
+      "away": "Everton",
+      "kickoff": "2027-01-01T20:00Z",
+      "modelProbabilities": [
+        0.961,
+        0.034,
+        0.005
+      ],
+      "marketProbabilities": [
+        0.525140509482376,
+        0.273574915936854,
+        0.20128457458076998
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2027-01-01T19:07:06.804Z",
+      "actual": null,
+      "finalScore": null
     }
   ],
   "summary": {
-    "settledMatches": 74,
+    "settledMatches": 80,
     "model": {
-      "matches": 74,
-      "topPickAccuracyPct": 51.4,
-      "brier": 0.5984
+      "matches": 80,
+      "topPickAccuracyPct": 52.5,
+      "brier": 0.5931
     },
     "market": {
       "matches": 4,
