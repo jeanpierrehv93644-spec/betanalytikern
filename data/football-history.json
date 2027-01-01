@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T19:03:28.621Z",
+  "updatedAt": "2027-01-01T01:29:09.399Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -1824,6 +1824,46 @@
       "marketProbabilities": null,
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2026-12-31T01:21:36.060Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "laliga:401882756",
+      "eventId": "401882756",
+      "league": "La Liga",
+      "home": "Real Betis",
+      "away": "Alavés",
+      "kickoff": "2027-01-04T20:00Z",
+      "modelProbabilities": [
+        0.512,
+        0.237,
+        0.251
+      ],
+      "marketProbabilities": [
+        0.5663317057664464,
+        0.23105062211526525,
+        0.2026176721182884
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2027-01-01T01:29:09.399Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "primeira:401885400",
+      "eventId": "401885400",
+      "league": "Primeira Liga",
+      "home": "Estoril",
+      "away": "Maritimo",
+      "kickoff": "2027-01-04T20:15Z",
+      "modelProbabilities": [
+        0.767,
+        0.152,
+        0.081
+      ],
+      "marketProbabilities": null,
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2027-01-01T01:29:09.399Z",
       "actual": null,
       "finalScore": null
     }
