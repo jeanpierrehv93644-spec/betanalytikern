@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T19:07:06.804Z",
+  "updatedAt": "2027-01-02T01:22:02.906Z",
   "source": "ESPN via BetAnalytikern Worker",
   "forecasts": [
     {
@@ -1898,8 +1898,11 @@
       ],
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2027-01-01T19:07:06.804Z",
-      "actual": null,
-      "finalScore": null
+      "actual": 0,
+      "finalScore": "4-2",
+      "settledAt": "2027-01-02T01:22:02.905Z",
+      "modelBrier": 0.3038219999999999,
+      "marketBrier": 0.0830902732300218
     },
     {
       "id": "epl:401879182",
@@ -1920,21 +1923,156 @@
       ],
       "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
       "savedAt": "2027-01-01T19:07:06.804Z",
+      "actual": 0,
+      "finalScore": "3-1",
+      "settledAt": "2027-01-02T01:22:02.905Z",
+      "modelBrier": 0.0027020000000000026,
+      "marketBrier": 0.3408502503286757
+    },
+    {
+      "id": "seriea:401875126",
+      "eventId": "401875126",
+      "league": "Serie A",
+      "home": "Genoa",
+      "away": "Monza",
+      "kickoff": "2027-01-05T17:30Z",
+      "modelProbabilities": [
+        0.45799999999999996,
+        0.23,
+        0.312
+      ],
+      "marketProbabilities": [
+        0.4047622665529596,
+        0.28586551333098603,
+        0.3093722201160544
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2027-01-02T01:22:02.906Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "seriea:401875099",
+      "eventId": "401875099",
+      "league": "Serie A",
+      "home": "Venezia",
+      "away": "AS Roma",
+      "kickoff": "2027-01-05T17:30Z",
+      "modelProbabilities": [
+        0.204,
+        0.209,
+        0.5870000000000001
+      ],
+      "marketProbabilities": [
+        0.16182288182770443,
+        0.20860300010620347,
+        0.6295741180660921
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2027-01-02T01:22:02.906Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879177",
+      "eventId": "401879177",
+      "league": "Premier League",
+      "home": "Arsenal",
+      "away": "Brentford",
+      "kickoff": "2027-01-05T19:30Z",
+      "modelProbabilities": [
+        0.134,
+        0.188,
+        0.6779999999999999
+      ],
+      "marketProbabilities": [
+        0.6148303735598755,
+        0.21355273137608857,
+        0.17161689506403602
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2027-01-02T01:22:02.906Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879176",
+      "eventId": "401879176",
+      "league": "Premier League",
+      "home": "Brighton & Hove Albion",
+      "away": "AFC Bournemouth",
+      "kickoff": "2027-01-05T19:30Z",
+      "modelProbabilities": [
+        0.7979999999999999,
+        0.14400000000000002,
+        0.057999999999999996
+      ],
+      "marketProbabilities": [
+        0.5531665213097098,
+        0.23417931110973422,
+        0.2126541675805558
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2027-01-02T01:22:02.906Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879174",
+      "eventId": "401879174",
+      "league": "Premier League",
+      "home": "Everton",
+      "away": "Aston Villa",
+      "kickoff": "2027-01-05T19:30Z",
+      "modelProbabilities": [
+        0.026000000000000002,
+        0.1,
+        0.8740000000000001
+      ],
+      "marketProbabilities": [
+        0.31116598961206726,
+        0.26749359346479906,
+        0.42134041692313373
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2027-01-02T01:22:02.906Z",
+      "actual": null,
+      "finalScore": null
+    },
+    {
+      "id": "epl:401879169",
+      "eventId": "401879169",
+      "league": "Premier League",
+      "home": "Nottingham Forest",
+      "away": "Hull City",
+      "kickoff": "2027-01-05T19:30Z",
+      "modelProbabilities": [
+        0.508,
+        0.233,
+        0.259
+      ],
+      "marketProbabilities": [
+        0.5982791605218369,
+        0.2341709394190269,
+        0.1675499000591361
+      ],
+      "model": "Viktad Poisson med hemma-/bortasplit, motståndarkvalitet och sammansatt säsongsstyrka",
+      "savedAt": "2027-01-02T01:22:02.906Z",
       "actual": null,
       "finalScore": null
     }
   ],
   "summary": {
-    "settledMatches": 80,
+    "settledMatches": 82,
     "model": {
-      "matches": 80,
-      "topPickAccuracyPct": 52.5,
-      "brier": 0.5931
+      "matches": 82,
+      "topPickAccuracyPct": 53.7,
+      "brier": 0.5824
     },
     "market": {
-      "matches": 4,
-      "topPickAccuracyPct": 75,
-      "brier": 0.4994
+      "matches": 6,
+      "topPickAccuracyPct": 83.3,
+      "brier": 0.4036
     }
   }
 }
